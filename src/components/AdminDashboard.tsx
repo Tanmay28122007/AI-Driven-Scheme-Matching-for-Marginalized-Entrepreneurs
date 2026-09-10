@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, 
   Users, 
@@ -15,10 +15,33 @@ import {
   RefreshCw,
   LogOut,
   SlidersHorizontal,
-  ChevronRight
+  ChevronRight,
+  Activity,
+  AlertOctagon,
+  UserX,
+  UserCheck,
+  Clock,
+  Laptop,
+  Flame,
+  AlertTriangle,
+  Unlock,
+  Radio
 } from 'lucide-react';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import { CHANNEL_PARTNERS } from '../data/partnersData';
+import { 
+  getAllSessions, 
+  UserSession, 
+  formatDuration, 
+  formatDateTime, 
+  terminateUser, 
+  restoreUser, 
+  isUserTerminated, 
+  getTerminatedIds,
+  getWebsiteLockdown,
+  setWebsiteLockdown,
+  WebsiteLockdownState
+} from '../utils/sessionManager';
 
 interface AdminDashboardProps {
   adminEmail: string;
@@ -31,13 +54,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onBack,
   onLogout
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'schemes' | 'partners' | 'applicants'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'activity' | 'schemes' | 'partners' | 'applicants'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [partnerStateFilter, setPartnerStateFilter] = useState('All');
+  
+  // Real-time session and security state
+  const [sessions, setSessions] = useState<UserSession[]>(getAllSessions());
+  const [terminatedIds, setTerminatedIds] = useState<string[]>(getTerminatedIds());
+  const [lockdownState, setLockdownState] = useState<WebsiteLockdownState>(getWebsiteLockdown());
+  const [tick, setTick] = useState<number>(Date.now());
+  
+  // Modals state
+  const [showKillSwitchModal, setShowKillSwitchModal] = useState(false);
+  const [killSwitchConfirmText, setKillSwitchConfirmText] = useState('');
+  const [killSwitchReason, setKillSwitchReason] = useState('Central emergency shutdown requested by Super Administrator');
+  
+  const [selectedUserToTerminate, setSelectedUserToTerminate] = useState<string | null>(null);
+  const [terminateReasonInput, setTerminateReasonInput] = useState('');
 
-  // Load applicants from localStorage
+  // Live timer for real-time duration updates
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTick(Date.now());
+      setSessions(getAllSessions());
+      setTerminatedIds(getTerminatedIds());
+      setLockdownState(getWebsiteLockdown());
+    }, 1000);
+
+    const handleStorageChange = () => {
+      setSessions(getAllSessions());
+      setTerminatedIds(getTerminatedIds());
+      setLockdownState(getWebsiteLockdown());
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('sahay_sessions_updated', handleStorageChange);
+    window.addEventListener('sahay_user_terminated', handleStorageChange);
+    window.addEventListener('sahay_user_restored', handleStorageChange);
+    window.addEventListener('sahay_lockdown_changed', handleStorageChange);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('sahay_sessions_updated', handleStorageChange);
+      window.removeEventListener('sahay_user_terminated', handleStorageChange);
+      window.removeEventListener('sahay_user_restored', handleStorageChange);
+      window.removeEventListener('sahay_lockdown_changed', handleStorageChange);
+    };
+  }, []);
+
+  // Registered applicants and admin accounts from storage
   const registeredApplicants = JSON.parse(localStorage.getItem('users_Applicant') || '[]');
-  const adminUsers = JSON.parse(localStorage.getItem('users_Admin') || '[]');
 
   const uniqueStates = ['All', ...Array.from(new Set(CHANNEL_PARTNERS.map(p => p.state)))];
 
@@ -56,6 +123,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return matchState && matchQuery;
   });
 
+  const activeSessionsCount = sessions.filter(s => s.status === 'active').length;
+
+  const handleTerminateSubmit = (email: string) => {
+    terminateUser(email, terminateReasonInput || 'Terminated via Admin Portal Command');
+    setSelectedUserToTerminate(null);
+    setTerminateReasonInput('');
+    setSessions(getAllSessions());
+    setTerminatedIds(getTerminatedIds());
+  };
+
+  const handleRestoreUser = (email: string) => {
+    restoreUser(email);
+    setSessions(getAllSessions());
+    setTerminatedIds(getTerminatedIds());
+  };
+
+  const handleTriggerKillSwitch = () => {
+    if (killSwitchConfirmText.trim().toUpperCase() === 'TERMINATE') {
+      setWebsiteLockdown(true, killSwitchReason, adminEmail);
+      setShowKillSwitchModal(false);
+      setKillSwitchConfirmText('');
+      setLockdownState(getWebsiteLockdown());
+    } else {
+      alert("Please type 'TERMINATE' to confirm.");
+    }
+  };
+
+  const handleLiftKillSwitch = () => {
+    setWebsiteLockdown(false);
+    setLockdownState(getWebsiteLockdown());
+  };
+
   return (
     <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
       {/* Top Admin Header Bar */}
@@ -70,25 +169,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-[#467A63]/10 text-[#467A63] text-[10px] font-extrabold uppercase tracking-widest border border-[#467A63]/20">
-                Authorized Admin Session
+              <span className="px-2.5 py-0.5 rounded-md bg-[#467A63]/10 text-[#467A63] text-[10px] font-extrabold uppercase tracking-widest border border-[#467A63]/20 flex items-center gap-1.5">
+                <Radio className="w-3 h-3 animate-pulse text-emerald-600" />
+                Live Control Console
               </span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              {lockdownState.isLocked ? (
+                <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-bold uppercase tracking-wider border border-red-200 animate-pulse">
+                  ⚠️ SYSTEM TERMINATED
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider border border-emerald-200">
+                  Online 🟢
+                </span>
+              )}
             </div>
             <h1 className="text-3xl font-serif text-[#36453B] font-bold mt-1">
-              MoSJE SahayAI Control Center
+              MoSJE SahayAI Command Center
             </h1>
             <p className="text-sm text-[#5A6B5F] mt-0.5">
-              Logged in as <strong className="text-[#36453B]">{adminEmail}</strong> (Super Administrator)
+              Logged in as <strong className="text-[#36453B]">{adminEmail}</strong> (Master Security Administrator)
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 bg-white rounded-xl border border-[#EBE8E0] text-xs font-semibold text-[#5A6B5F] shadow-xs">
-            <ShieldCheck className="w-4 h-4 text-[#467A63]" />
-            <span>SIH26092 Central Node</span>
-          </div>
+          {lockdownState.isLocked ? (
+            <button
+              onClick={handleLiftKillSwitch}
+              className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm"
+            >
+              <Unlock className="w-4 h-4" /> Restore Portal
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowKillSwitchModal(true)}
+              className="flex items-center gap-2 px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm"
+            >
+              <AlertOctagon className="w-4 h-4" /> Terminate Website
+            </button>
+          )}
+
           <button
             onClick={onLogout}
             className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-red-50 text-red-600 border border-[#EBE8E0] hover:border-red-300 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs"
@@ -98,73 +218,118 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
+      {/* Emergency Lockdown Active Alert Banner */}
+      {lockdownState.isLocked && (
+        <div className="bg-red-50 border-2 border-red-500/50 rounded-2xl p-5 text-red-900 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-pulse">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-bold text-base">EMERGENCY KILL SWITCH ACTIVATED</h3>
+              <p className="text-xs text-red-700 mt-0.5">
+                The public portal has been terminated. Public visitors currently see the security lockdown screen.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleLiftKillSwitch}
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 shadow-sm"
+          >
+            Lift Lockdown Now
+          </button>
+        </div>
+      )}
+
       {/* KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#467A63]/40 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-[#5A6B5F] uppercase tracking-wider">Verified Schemes</span>
-            <div className="w-10 h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors">
-              <Building2 className="w-5 h-5 text-[#36453B] group-hover:text-white transition-colors" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* Active Online Sessions */}
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#467A63]/50 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Live Active Sessions</span>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 group-hover:bg-[#467A63] flex items-center justify-center transition-colors">
+              <Activity className="w-4 h-4 text-emerald-600 group-hover:text-white transition-colors" />
+            </div>
+          </div>
+          <div className="text-3xl font-serif font-bold text-[#36453B] flex items-baseline gap-2">
+            {activeSessionsCount}
+            <span className="text-xs font-sans text-emerald-600 font-semibold">Online</span>
+          </div>
+          <p className="text-[11px] text-[#5A6B5F] mt-1">
+            Real-time active connections
+          </p>
+        </div>
+
+        {/* Terminated IDs Count */}
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-red-400 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Terminated IDs</span>
+            <div className="w-9 h-9 rounded-xl bg-red-50 group-hover:bg-red-600 flex items-center justify-center transition-colors">
+              <UserX className="w-4 h-4 text-red-600 group-hover:text-white transition-colors" />
+            </div>
+          </div>
+          <div className="text-3xl font-serif font-bold text-red-600">
+            {terminatedIds.length}
+          </div>
+          <p className="text-[11px] text-[#5A6B5F] mt-1">
+            Accounts banned / blocked
+          </p>
+        </div>
+
+        {/* Verified Schemes */}
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#36453B]/40 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">MoSJE Schemes</span>
+            <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#36453B] flex items-center justify-center transition-colors">
+              <Building2 className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
             </div>
           </div>
           <div className="text-3xl font-serif font-bold text-[#36453B]">{VERIFIED_SCHEMES.length}</div>
-          <p className="text-xs text-[#467A63] font-medium mt-1 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> 100% MoSJE Verified Rules
+          <p className="text-[11px] text-[#467A63] font-medium mt-1 flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3" /> 100% Rules Verified
           </p>
         </div>
 
+        {/* Channel Partners */}
         <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#E87A3E]/40 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-[#5A6B5F] uppercase tracking-wider">Channel Partners</span>
-            <div className="w-10 h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#E87A3E] flex items-center justify-center transition-colors">
-              <Layers className="w-5 h-5 text-[#36453B] group-hover:text-white transition-colors" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Channel Partners</span>
+            <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#E87A3E] flex items-center justify-center transition-colors">
+              <Layers className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
             </div>
           </div>
           <div className="text-3xl font-serif font-bold text-[#36453B]">{CHANNEL_PARTNERS.length}</div>
-          <p className="text-xs text-[#E87A3E] font-medium mt-1 flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5" /> Active in 8 States / UTs
+          <p className="text-[11px] text-[#E87A3E] font-medium mt-1">
+            Active in 8 States / UTs
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#36453B]/40 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-[#5A6B5F] uppercase tracking-wider">Registered Applicants</span>
-            <div className="w-10 h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#36453B] flex items-center justify-center transition-colors">
-              <Users className="w-5 h-5 text-[#36453B] group-hover:text-white transition-colors" />
-            </div>
-          </div>
-          <div className="text-3xl font-serif font-bold text-[#36453B]">{Math.max(registeredApplicants.length, 12)}</div>
-          <p className="text-xs text-[#5A6B5F] font-medium mt-1">
-            Live accounts on portal
-          </p>
-        </div>
-
+        {/* Registered Users */}
         <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#A85832]/40 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-[#5A6B5F] uppercase tracking-wider">Assistance Ceiling</span>
-            <div className="w-10 h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#A85832] flex items-center justify-center transition-colors">
-              <Coins className="w-5 h-5 text-[#36453B] group-hover:text-white transition-colors" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Registered Users</span>
+            <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#A85832] flex items-center justify-center transition-colors">
+              <Users className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
             </div>
           </div>
-          <div className="text-3xl font-serif font-bold text-[#36453B]">₹50 Lakhs</div>
-          <p className="text-xs text-[#A85832] font-medium mt-1">
-            Concessional limit per unit
+          <div className="text-3xl font-serif font-bold text-[#36453B]">{registeredApplicants.length + 1}</div>
+          <p className="text-[11px] text-[#5A6B5F] font-medium mt-1">
+            Applicant & Admin Accounts
           </p>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-[#EBE8E0] gap-4">
+      <div className="flex border-b border-[#EBE8E0] gap-2 sm:gap-6 overflow-x-auto">
         {[
-          { id: 'overview', label: 'System Overview' },
+          { id: 'overview', label: 'Command Overview' },
+          { id: 'activity', label: `Live Activity & Audit Logs (${sessions.length})` },
+          { id: 'applicants', label: `Beneficiary Accounts (${registeredApplicants.length})` },
           { id: 'schemes', label: `Scheme Data (${VERIFIED_SCHEMES.length})` },
-          { id: 'partners', label: `Channel Partners (${CHANNEL_PARTNERS.length})` },
-          { id: 'applicants', label: 'Beneficiary Applications' }
+          { id: 'partners', label: `Channel Partners (${CHANNEL_PARTNERS.length})` }
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
-            className={`pb-3 font-bold text-sm tracking-wide transition-all cursor-pointer ${
+            className={`pb-3 font-bold text-sm tracking-wide transition-all cursor-pointer whitespace-nowrap ${
               activeTab === tab.id
                 ? 'text-[#36453B] border-b-2 border-[#36453B]'
                 : 'text-[#A3A8A4] hover:text-[#36453B]'
@@ -175,8 +340,221 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         ))}
       </div>
 
+      {/* TAB CONTENT: LIVE ACTIVITY & AUDIT LOGS */}
+      {(activeTab === 'overview' || activeTab === 'activity') && (
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden">
+          <div className="p-5 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-serif font-bold text-[#36453B]">
+                  Live User Session & Access Audit Log
+                </h2>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              </div>
+              <p className="text-xs text-[#5A6B5F] mt-0.5">
+                Tracks who logged in, login timestamp, live duration, termination controls, and session closure.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-mono text-[#5A6B5F]">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Live Ticking Duration Active</span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#FAF9F6] text-[#5A6B5F] text-[11px] font-bold uppercase tracking-wider border-b border-[#EBE8E0]">
+                <tr>
+                  <th className="py-3.5 px-5">User / Account ID</th>
+                  <th className="py-3.5 px-4">Role</th>
+                  <th className="py-3.5 px-4">Login Timestamp</th>
+                  <th className="py-3.5 px-4">Session Duration</th>
+                  <th className="py-3.5 px-4">Device / Client</th>
+                  <th className="py-3.5 px-4">Session Status</th>
+                  <th className="py-3.5 px-5 text-right">Administrative Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBE8E0]">
+                {sessions.length > 0 ? (
+                  sessions.map((session) => {
+                    const isTerminated = terminatedIds.some(
+                      t => t.toLowerCase() === session.email.toLowerCase()
+                    );
+                    
+                    // Live dynamic duration calculation
+                    let currentDurationSec = session.durationSeconds;
+                    if (session.status === 'active') {
+                      currentDurationSec = Math.max(0, Math.floor((tick - session.loginTime) / 1000));
+                    }
+
+                    return (
+                      <tr key={session.id} className="hover:bg-[#FAF9F6]/80 transition-colors">
+                        <td className="py-4 px-5">
+                          <div className="font-bold text-[#36453B] font-mono text-xs flex items-center gap-2">
+                            {session.email}
+                            {isTerminated && (
+                              <span className="px-1.5 py-0.5 text-[9px] bg-red-100 text-red-700 font-bold rounded uppercase">
+                                Terminated
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-[#A3A8A4] font-mono">
+                            ID: {session.id}
+                          </div>
+                        </td>
+                        <td className="py-4 px-4">
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                            session.role === 'Admin' 
+                              ? 'bg-[#36453B] text-white' 
+                              : 'bg-[#F5F2EC] text-[#36453B]'
+                          }`}>
+                            {session.role}
+                          </span>
+                        </td>
+                        <td className="py-4 px-4 text-xs text-[#5A6B5F]">
+                          <div className="font-medium">{formatDateTime(session.loginTime)}</div>
+                        </td>
+                        <td className="py-4 px-4 font-mono text-xs font-bold text-[#36453B]">
+                          <div className="flex items-center gap-1.5">
+                            {session.status === 'active' && (
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            )}
+                            {formatDuration(currentDurationSec)}
+                          </div>
+                          {session.logoutTime && (
+                            <div className="text-[10px] text-[#8A908D] font-sans font-normal">
+                              Closed: {formatDateTime(session.logoutTime)}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-4 px-4 text-xs text-[#5A6B5F]">
+                          <div className="flex items-center gap-1.5">
+                            <Laptop className="w-3.5 h-3.5 text-[#8A908D]" />
+                            <span>{session.deviceInfo || 'Desktop Browser'}</span>
+                          </div>
+                        </td>
+                        <td className="py-4 px-4">
+                          {session.status === 'active' && !isTerminated ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                              Active (Online)
+                            </span>
+                          ) : isTerminated || session.status === 'terminated' ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-xs font-semibold border border-red-200">
+                              <UserX className="w-3 h-3" /> Terminated
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200">
+                              Logged Out / Tab Closed
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-4 px-5 text-right">
+                          {isTerminated ? (
+                            <button
+                              onClick={() => handleRestoreUser(session.email)}
+                              className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs inline-flex items-center gap-1"
+                            >
+                              <UserCheck className="w-3.5 h-3.5" /> Restore ID
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                setSelectedUserToTerminate(session.email);
+                                setTerminateReasonInput('');
+                              }}
+                              className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs inline-flex items-center gap-1"
+                            >
+                              <UserX className="w-3.5 h-3.5" /> Terminate ID
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={7} className="text-center py-10 text-sm text-[#5A6B5F]">
+                      No recorded sessions yet in this session window.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB CONTENT: BENEFICIARY ACCOUNTS WITH TERMINATION OPTION */}
+      {activeTab === 'applicants' && (
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-serif font-bold text-[#36453B]">Beneficiary Account Registry</h2>
+              <p className="text-xs text-[#5A6B5F] mt-0.5">Manage registered applicants, view profiles, or terminate account access.</p>
+            </div>
+            <div className="text-xs text-[#5A6B5F]">
+              Total Applicants: <strong>{registeredApplicants.length}</strong>
+            </div>
+          </div>
+          
+          {registeredApplicants.length > 0 ? (
+            <div className="divide-y divide-[#EBE8E0]">
+              {registeredApplicants.map((applicant: any, idx: number) => {
+                const isBanned = isUserTerminated(applicant.email);
+                return (
+                  <div key={idx} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAF9F6] px-3 rounded-xl transition-colors">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-sm text-[#36453B]">{applicant.name || 'Applicant'}</h4>
+                        {isBanned ? (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 uppercase">
+                            Terminated
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 uppercase">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#5A6B5F] font-mono mt-0.5">{applicant.email}</p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      {isBanned ? (
+                        <button
+                          onClick={() => handleRestoreUser(applicant.email)}
+                          className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs flex items-center gap-1.5"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" /> Restore ID
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setSelectedUserToTerminate(applicant.email);
+                            setTerminateReasonInput('');
+                          }}
+                          className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs flex items-center gap-1.5"
+                        >
+                          <UserX className="w-3.5 h-3.5" /> Terminate ID
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-12 text-sm text-[#5A6B5F]">
+              <Users className="w-10 h-10 text-[#A3A8A4] mx-auto mb-2 opacity-50" />
+              <p>No external applicant registrations in this session yet.</p>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* TAB CONTENT: Schemes Table */}
-      {(activeTab === 'overview' || activeTab === 'schemes') && (
+      {activeTab === 'schemes' && (
         <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -251,7 +629,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* TAB CONTENT: Channel Partners */}
-      {(activeTab === 'overview' || activeTab === 'partners') && (
+      {activeTab === 'partners' && (
         <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -294,32 +672,162 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* TAB CONTENT: Beneficiary Applications */}
-      {activeTab === 'applicants' && (
-        <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs p-6">
-          <h2 className="text-xl font-serif font-bold text-[#36453B] mb-2">Beneficiary Onboarding Records</h2>
-          <p className="text-xs text-[#5A6B5F] mb-6">User accounts and submitted profiles stored in local session database.</p>
-          
-          {registeredApplicants.length > 0 ? (
-            <div className="divide-y divide-[#EBE8E0]">
-              {registeredApplicants.map((applicant: any, idx: number) => (
-                <div key={idx} className="py-3.5 flex items-center justify-between">
-                  <div>
-                    <h4 className="font-bold text-sm text-[#36453B]">{applicant.name || 'Applicant'}</h4>
-                    <p className="text-xs text-[#5A6B5F]">{applicant.email}</p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                    Applicant Profile Active
-                  </span>
-                </div>
-              ))}
+      {/* DANGER ZONE / CENTRAL KILL SWITCH CARD */}
+      <div className="bg-red-50/70 border-2 border-red-200 rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+          <div>
+            <div className="flex items-center gap-2 text-red-600 font-bold text-xs uppercase tracking-widest mb-2">
+              <AlertTriangle className="w-4 h-4" /> Danger Zone • Central Emergency Controls
             </div>
-          ) : (
-            <div className="text-center py-10 text-sm text-[#5A6B5F]">
-              <Users className="w-10 h-10 text-[#A3A8A4] mx-auto mb-2 opacity-50" />
-              <p>No external applicant registrations in this session yet.</p>
+            <h3 className="text-2xl font-serif font-bold text-[#36453B]">
+              Emergency Website Termination (Kill Switch)
+            </h3>
+            <p className="text-sm text-[#5A6B5F] mt-1 max-w-2xl leading-relaxed">
+              Instantly terminate public access across the entire website. All active onboarding, matching, and chatbot services will be suspended under MoSJE Central Emergency Lockdown. Can be restored anytime with your Master Admin password.
+            </p>
+          </div>
+
+          <div className="shrink-0">
+            {lockdownState.isLocked ? (
+              <button
+                onClick={handleLiftKillSwitch}
+                className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all hover:scale-105 cursor-pointer shadow-md flex items-center gap-2"
+              >
+                <Unlock className="w-4 h-4" /> Restore Website Operations
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowKillSwitchModal(true)}
+                className="px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-all hover:scale-105 cursor-pointer shadow-md flex items-center gap-2"
+              >
+                <AlertOctagon className="w-4 h-4" /> Terminate Entire Website
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* TERMINATE USER CONFIRMATION MODAL */}
+      {selectedUserToTerminate && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white border border-[#EBE8E0] rounded-2xl p-6 shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 rounded-xl bg-red-50 text-red-600 border border-red-100">
+                <UserX className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#36453B]">Terminate User Account / ID</h3>
+                <p className="text-xs text-[#5A6B5F]">Instantly kill session and revoke portal access</p>
+              </div>
             </div>
-          )}
+
+            <div className="bg-[#FAF9F6] border border-[#EBE8E0] rounded-xl p-3.5 mb-4 text-xs">
+              <div className="text-[#5A6B5F]">Target User ID / Email:</div>
+              <div className="font-mono font-bold text-red-600 text-sm mt-0.5">
+                {selectedUserToTerminate}
+              </div>
+            </div>
+
+            <div className="mb-5">
+              <label className="block text-xs font-bold text-[#36453B] mb-1.5">
+                Termination Reason (Optional):
+              </label>
+              <input
+                type="text"
+                value={terminateReasonInput}
+                onChange={(e) => setTerminateReasonInput(e.target.value)}
+                placeholder="e.g. Policy violation or suspicious activity"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#EBE8E0] focus:ring-2 focus:ring-red-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedUserToTerminate(null)}
+                className="px-4 py-2 rounded-xl border border-[#EBE8E0] text-xs font-bold text-[#5A6B5F] hover:bg-[#F5F2EC] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTerminateSubmit(selectedUserToTerminate)}
+                className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all cursor-pointer shadow-sm"
+              >
+                Confirm Termination
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TERMINATE ENTIRE WEBSITE CONFIRMATION MODAL */}
+      {showKillSwitchModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-lg bg-white border border-red-300 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3.5 rounded-2xl bg-red-100 text-red-600">
+                <AlertOctagon className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-red-600">Confirm Website Kill Switch</h3>
+                <p className="text-xs text-[#5A6B5F]">This action shuts down public access immediately</p>
+              </div>
+            </div>
+
+            <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-900 mb-5 leading-relaxed">
+              <strong className="block mb-1 font-bold">⚠️ Warning: Complete Site Lockdown</strong>
+              Enabling this will immediately lock out all applicants, entrepreneurs, and visitors across all active browser windows. Only you will be able to restore it using the master key.
+            </div>
+
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="block text-xs font-bold text-[#36453B] mb-1">
+                  Reason for Emergency Shutdown:
+                </label>
+                <input
+                  type="text"
+                  value={killSwitchReason}
+                  onChange={(e) => setKillSwitchReason(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#EBE8E0] focus:ring-2 focus:ring-red-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#36453B] mb-1">
+                  Type <span className="font-mono text-red-600 font-extrabold">TERMINATE</span> to authorize shutdown:
+                </label>
+                <input
+                  type="text"
+                  value={killSwitchConfirmText}
+                  onChange={(e) => setKillSwitchConfirmText(e.target.value)}
+                  placeholder="TERMINATE"
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-red-300 bg-red-50/40 text-red-700 font-mono font-bold focus:ring-2 focus:ring-red-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowKillSwitchModal(false);
+                  setKillSwitchConfirmText('');
+                }}
+                className="px-4 py-2.5 rounded-xl border border-[#EBE8E0] text-xs font-bold text-[#5A6B5F] hover:bg-[#F5F2EC] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleTriggerKillSwitch}
+                disabled={killSwitchConfirmText.trim().toUpperCase() !== 'TERMINATE'}
+                className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-all cursor-pointer shadow-md flex items-center gap-1.5"
+              >
+                <AlertOctagon className="w-4 h-4" /> Authorize Lockdown
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

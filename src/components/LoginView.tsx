@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowRight, UserCircle, KeyRound, Sunrise, ArrowLeft, AlertCircle } from 'lucide-react';
+import { ArrowRight, UserCircle, KeyRound, Sunrise, ArrowLeft, AlertCircle, ShieldAlert } from 'lucide-react';
+import { isUserTerminated, startUserSession } from '../utils/sessionManager';
 
 interface LoginViewProps {
-  onLoginSuccess: (email: string) => void;
+  onLoginSuccess: (email: string, sessionId?: string) => void;
   onBack: () => void;
   onNavigateRegister: () => void;
   role: 'Applicant' | 'Admin';
@@ -39,6 +40,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
     setError('');
 
     const trimmedEmail = email.trim().toLowerCase();
+
+    // Check if account ID has been terminated by Admin
+    if (isUserTerminated(trimmedEmail)) {
+      setError('This account ID has been terminated by Central Administration. Access denied.');
+      return;
+    }
     
     // Permanent master admin verification
     const isPermanentAdmin = 
@@ -56,7 +63,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
     );
 
     if (validUser) {
-      onLoginSuccess(isPermanentAdmin ? 'Tanmay123@gmail.com' : email);
+      const finalEmail = isPermanentAdmin ? 'Tanmay123@gmail.com' : email;
+      const session = startUserSession(finalEmail, role);
+      onLoginSuccess(finalEmail, session.id);
     } else {
       setError('Invalid email or password. Please try again or register.');
     }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, UserPlus, ShieldPlus, ArrowLeft } from 'lucide-react';
+import { isUserTerminated } from '../utils/sessionManager';
 
 interface RegisterViewProps {
   onRegisterSuccess: () => void;
@@ -15,13 +16,21 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (name && email && password) {
+      const cleanEmail = email.trim().toLowerCase();
+
+      // Check if user has been terminated
+      if (isUserTerminated(cleanEmail)) {
+        alert('This email / ID has been terminated by the Administrator and cannot be registered.');
+        return;
+      }
+
       // Basic client-side database simulation using localStorage
       const storageKey = `users_${role}`;
       const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
       
       // Check if user already exists
-      const isMasterAdmin = role === 'Admin' && email.trim().toLowerCase() === 'tanmay123@gmail.com';
-      const userExists = isMasterAdmin || existingUsers.some((u: any) => u.email?.trim().toLowerCase() === email.trim().toLowerCase());
+      const isMasterAdmin = role === 'Admin' && cleanEmail === 'tanmay123@gmail.com';
+      const userExists = isMasterAdmin || existingUsers.some((u: any) => u.email?.trim().toLowerCase() === cleanEmail);
       if (userExists) {
         alert('An account with this email already exists. Please log in directly.');
         return;

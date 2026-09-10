@@ -1,11 +1,18 @@
-import React, { useState } from 'react';
-import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle } from 'lucide-react';
 import { LoginView } from './components/LoginView';
 import { RegisterView } from './components/RegisterView';
 import { ApplicantOnboarding, type ApplicantFormData } from './components/ApplicantOnboarding';
 import { SchemeRecommendations } from './components/SchemeRecommendations';
 import { Chatbot } from './components/Chatbot';
 import { AdminDashboard } from './components/AdminDashboard';
+import { EmergencyLockdownView } from './components/EmergencyLockdownView';
+import { 
+  getWebsiteLockdown, 
+  updateSessionHeartbeat, 
+  endUserSession, 
+  isUserTerminated 
+} from './utils/sessionManager';
 
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations';
 
@@ -15,6 +22,84 @@ export function App() {
   const [currentView, setCurrentView] = useState<ViewState>('home');
   const [applicantData, setApplicantData] = useState<ApplicantFormData | null>(null);
   const [loggedInEmail, setLoggedInEmail] = useState<string>('');
+  const [activeSessionId, setActiveSessionId] = useState<string>('');
+  const [isLockedDown, setIsLockedDown] = useState<boolean>(getWebsiteLockdown().isLocked);
+  const [terminatedNotice, setTerminatedNotice] = useState<string>('');
+
+  // Real-time security and session effects
+  useEffect(() => {
+    // Initial check
+    setIsLockedDown(getWebsiteLockdown().isLocked);
+
+    const interval = setInterval(() => {
+      // 1. Session heartbeat
+      if (activeSessionId) {
+        updateSessionHeartbeat(activeSessionId);
+      }
+
+      // 2. Active account termination check
+      if (loggedInEmail && isUserTerminated(loggedInEmail)) {
+        setTerminatedNotice(`Account (${loggedInEmail}) has been terminated by Central Administration.`);
+        if (activeSessionId) {
+          endUserSession(activeSessionId);
+        }
+        setActiveSessionId('');
+        setLoggedInEmail('');
+        setApplicantData(null);
+        setCurrentView('home');
+      }
+
+      // 3. Central lockdown state check
+      const currentLock = getWebsiteLockdown().isLocked;
+      setIsLockedDown(currentLock);
+    }, 2000);
+
+    const handleLockdownEvent = () => {
+      setIsLockedDown(getWebsiteLockdown().isLocked);
+    };
+
+    const handleUserTerminatedEvent = (e: any) => {
+      if (loggedInEmail && loggedInEmail.toLowerCase() === e.detail?.email?.toLowerCase()) {
+        setTerminatedNotice(`Account (${loggedInEmail}) has been terminated by Central Administration.`);
+        if (activeSessionId) {
+          endUserSession(activeSessionId);
+        }
+        setActiveSessionId('');
+        setLoggedInEmail('');
+        setApplicantData(null);
+        setCurrentView('home');
+      }
+    };
+
+    const handleBeforeUnload = () => {
+      if (activeSessionId) {
+        endUserSession(activeSessionId);
+      }
+    };
+
+    window.addEventListener('storage', handleLockdownEvent);
+    window.addEventListener('sahay_lockdown_changed', handleLockdownEvent);
+    window.addEventListener('sahay_user_terminated', handleUserTerminatedEvent as EventListener);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('storage', handleLockdownEvent);
+      window.removeEventListener('sahay_lockdown_changed', handleLockdownEvent);
+      window.removeEventListener('sahay_user_terminated', handleUserTerminatedEvent as EventListener);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [activeSessionId, loggedInEmail]);
+
+  const handleLogout = () => {
+    if (activeSessionId) {
+      endUserSession(activeSessionId);
+    }
+    setActiveSessionId('');
+    setLoggedInEmail('');
+    setApplicantData(null);
+    setCurrentView('home');
+  };
 
   const renderCurrentView = () => {
     switch (currentView) {
@@ -39,8 +124,9 @@ export function App() {
             role="Applicant" 
             onBack={() => setCurrentView('home')} 
             onNavigateRegister={() => setCurrentView('register-applicant')}
-            onLoginSuccess={(email) => {
+            onLoginSuccess={(email, sessId) => {
               setLoggedInEmail(email);
+              if (sessId) setActiveSessionId(sessId);
               const savedData = localStorage.getItem('onboarding_' + email);
               if (savedData) {
                 setApplicantData(JSON.parse(savedData));
@@ -65,8 +151,9 @@ export function App() {
             role="Admin" 
             onBack={() => setCurrentView('home')} 
             onNavigateRegister={() => setCurrentView('register-admin')}
-            onLoginSuccess={(email) => {
+            onLoginSuccess={(email, sessId) => {
               setLoggedInEmail(email);
+              if (sessId) setActiveSessionId(sessId);
               setCurrentView('admin-dashboard');
             }} 
           />
@@ -97,11 +184,7 @@ export function App() {
           <AdminDashboard 
             adminEmail={loggedInEmail || 'Tanmay123@gmail.com'}
             onBack={() => setCurrentView('home')}
-            onLogout={() => {
-              setLoggedInEmail('');
-              setApplicantData(null);
-              setCurrentView('home');
-            }}
+            onLogout={handleLogout}
           />
         );
       case 'home':
@@ -174,6 +257,10 @@ export function App() {
     }
   };
 
+  if (isLockedDown) {
+    return <EmergencyLockdownView onRestored={() => setIsLockedDown(false)} />;
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#36453B] flex flex-col font-sans selection:bg-[#E87A3E] selection:text-white antialiased relative">
       {/* Disclaimer Banner */}
@@ -185,14 +272,23 @@ export function App() {
         </div>
       </div>
 
+      {terminatedNotice && (
+        <div className="bg-red-600 text-white px-4 py-3 text-center text-sm font-bold flex items-center justify-center gap-2 shadow-md relative z-50 animate-fadeIn">
+          <AlertCircle className="w-5 h-5 shrink-0" />
+          <span>{terminatedNotice}</span>
+          <button 
+            onClick={() => setTerminatedNotice('')} 
+            className="ml-4 underline text-xs cursor-pointer opacity-90 hover:opacity-100"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {loggedInEmail && currentView !== 'home' && currentView !== 'login-applicant' && currentView !== 'login-admin' && currentView !== 'register-applicant' && currentView !== 'register-admin' && currentView !== 'admin-dashboard' && (
         <div className="absolute top-16 right-4 sm:top-20 sm:right-8 z-40">
            <button 
-             onClick={() => {
-               setLoggedInEmail('');
-               setApplicantData(null);
-               setCurrentView('home');
-             }}
+             onClick={handleLogout}
              className="px-4 py-2 bg-white hover:bg-red-50 text-red-600 border border-[#EBE8E0] hover:border-red-300 rounded-lg text-sm font-bold transition-all hover:scale-105 hover:-translate-y-0.5 cursor-pointer shadow-sm hover:shadow-md hover:ring-2 hover:ring-red-100"
            >
              Logout
