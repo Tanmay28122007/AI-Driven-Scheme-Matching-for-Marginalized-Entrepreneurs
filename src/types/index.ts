@@ -7,7 +7,9 @@ export type SocialCategory =
   | 'SafaiKaramchari' 
   | 'Divyangjan' 
   | 'Minority' 
-  | 'General_EWS';
+  | 'General_EWS'
+  | 'General'
+  | 'ALL';
 
 export type FinancialRequirementType = 
   | 'start_business' 
@@ -16,7 +18,11 @@ export type FinancialRequirementType =
   | 'large_project' 
   | 'education' 
   | 'sanitation_tech' 
-  | 'transport_green';
+  | 'transport_green'
+  | 'working_capital'
+  | 'equipment_purchase'
+  | 'artisan_toolkit'
+  | 'food_processing';
 
 export type Gender = 'male' | 'female' | 'transgender' | 'prefer_not_to_say';
 
@@ -27,6 +33,20 @@ export type EducationLevel =
   | 'graduate' 
   | 'post_graduate' 
   | 'technical_vocational';
+
+export type JurisdictionLevel = 'national' | 'state' | 'district' | 'town_municipal';
+
+export type SchemeType = 
+  | 'term_loan' 
+  | 'micro_credit' 
+  | 'education_loan' 
+  | 'women_empowerment' 
+  | 'sanitation_tech' 
+  | 'stand_up'
+  | 'subsidy_grant'
+  | 'equipment_toolkit'
+  | 'artisan_craft'
+  | 'working_capital';
 
 export interface ApplicantProfile {
   id?: string;
@@ -105,14 +125,22 @@ export interface SchemeDefinition {
   code: string;
   name: string;
   hindiName: string;
-  issuingAgency: string; // e.g. "NSFDC", "NBCFDC", "NSKFDC", "NMDFC", "MoSJE"
+  issuingAgency: string; // e.g. "NSFDC", "NBCFDC", "NSKFDC", "NMDFC", "MoSJE", "MSME", "MoHUA", "KVIC", "State Govt", etc.
   agencyFullName: string;
-  schemeType: 'term_loan' | 'micro_credit' | 'education_loan' | 'women_empowerment' | 'sanitation_tech' | 'stand_up';
+  schemeType: SchemeType;
   description: string;
   hindiDescription: string;
   keyBenefits: string[];
   hindiKeyBenefits?: string[];
   targetBeneficiaries: string[];
+  
+  // Jurisdiction & Geographic Scope
+  jurisdictionLevel?: JurisdictionLevel; // 'national' | 'state' | 'district' | 'town_municipal'
+  applicableState?: string; // 'All' or specific state name e.g. 'Maharashtra', 'Karnataka', 'Tamil Nadu'
+  applicableDistricts?: string[]; // specific districts or ['All']
+  isOpenToAllCategories?: boolean; // true if general category & all citizens can apply
+  coverageBadge?: string; // e.g. 'National Open Scheme', 'State Priority', 'District DIC Program', 'Urban & Sub-Town Vendor'
+  subsidyType?: 'capital_subsidy' | 'interest_subvention' | 'margin_money' | 'toolkit_grant' | 'concessional_loan';
   
   eligibility: SchemeEligibilityRule;
   financialTerms: SchemeFinancialTerms;

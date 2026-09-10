@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare, ExternalLink } from 'lucide-react';
 import type { ApplicantFormData } from './ApplicantOnboarding';
 import { getRecommendedSchemes, governmentSchemes } from '../data/schemes';
 import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
@@ -9,6 +9,7 @@ interface SchemeRecommendationsProps {
   onBack: () => void;
   onEditProfile: () => void;
   onOpenFinanceLounge?: () => void;
+  onExploreDirectory?: () => void;
 }
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -23,9 +24,16 @@ const IconMap: Record<string, React.ReactNode> = {
   'shield': <Shield className="w-6 h-6 text-[#36453B]" />
 };
 
-export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ applicantData, onBack, onEditProfile, onOpenFinanceLounge }) => {
+export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ 
+  applicantData, 
+  onBack, 
+  onEditProfile, 
+  onOpenFinanceLounge,
+  onExploreDirectory
+}) => {
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
+  const [recommendationFilter, setRecommendationFilter] = useState<'all' | 'open' | 'state' | 'subtown' | 'subsidy'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const timeGreeting = getTimeGreeting();
@@ -33,10 +41,20 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
 
   const recommendations = getRecommendedSchemes(applicantData);
   
+  const filteredRecommendations = recommendations.filter(scheme => {
+    if (recommendationFilter === 'open') return scheme.isOpenToAllCategories;
+    if (recommendationFilter === 'state') return scheme.jurisdictionLevel === 'state' || scheme.jurisdictionLevel === 'district';
+    if (recommendationFilter === 'subtown') return scheme.jurisdictionLevel === 'town_municipal' || scheme.id.includes('svanidhi') || scheme.id.includes('nulm');
+    if (recommendationFilter === 'subsidy') return Boolean(scheme.subsidyDetails && scheme.subsidyDetails.length > 0);
+    return true;
+  });
+
   const searchResults = governmentSchemes.filter(scheme => 
     scheme.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
     scheme.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    scheme.ministry.toLowerCase().includes(searchQuery.toLowerCase())
+    scheme.ministry.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (scheme.applicableState && scheme.applicableState.toLowerCase().includes(searchQuery.toLowerCase())) ||
+    (scheme.coverageBadge && scheme.coverageBadge.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -50,10 +68,25 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
         </button>
         
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-3">
-          <h2 className="text-4xl font-serif text-[#36453B] font-medium tracking-tight">
-            Government Schemes
-          </h2>
-          <div className="flex items-center gap-2.5">
+          <div>
+            <h2 className="text-4xl font-serif text-[#36453B] font-medium tracking-tight">
+              Government Schemes
+            </h2>
+            <p className="text-xs font-semibold text-[#467A63] mt-1 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#467A63] animate-pulse"></span>
+              Verified Database: 36+ Central Open, Apex Concessional & State/District Programs
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onExploreDirectory && (
+              <button 
+                onClick={onExploreDirectory}
+                className="flex items-center gap-2 px-3.5 py-2 bg-white border border-[#36453B] text-[#36453B] hover:bg-[#36453B] hover:text-white rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 shadow-xs cursor-pointer active:scale-95"
+                title="Browse all 36+ schemes across India"
+              >
+                <Search className="w-4 h-4" /> All-India Directory
+              </button>
+            )}
             {onOpenFinanceLounge && (
               <button 
                 onClick={onOpenFinanceLounge}
@@ -73,7 +106,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
         </div>
         
         <p className="text-[#5A6B5F] text-lg mb-6">
-          Welcome, <strong>{applicantName}</strong>! Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong>, here are your best matches.
+          Welcome, <strong>{applicantName}</strong>! Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong> {applicantData.locationState ? `in ${applicantData.locationState}` : ''}, here are your best matches.
         </p>
 
         {onOpenFinanceLounge && (
@@ -103,30 +136,68 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
         )}
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 mb-8 p-1.5 bg-[#F2EFE9] rounded-2xl border border-[#E2DDD3] w-fit shadow-xs">
-        <button 
-          onClick={() => setActiveTab('recommendations')}
-          className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer active:scale-95 ${
-            activeTab === 'recommendations'
-              ? 'bg-[#36453B] text-white shadow-md hover:bg-[#28352D] hover:shadow-xl hover:scale-105 hover:-translate-y-0.5'
-              : 'text-[#5A6B5F] hover:text-[#36453B] hover:bg-white hover:shadow-md hover:scale-105 hover:-translate-y-0.5'
-          }`}
-        >
-          <Sparkles className={`w-4 h-4 transition-transform duration-200 ${activeTab === 'recommendations' ? 'text-[#E87A3E]' : 'text-[#7A877E]'}`} />
-          <span>Your Matches</span>
-        </button>
-        <button 
-          onClick={() => setActiveTab('search')}
-          className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer active:scale-95 ${
-            activeTab === 'search'
-              ? 'bg-[#36453B] text-white shadow-md hover:bg-[#28352D] hover:shadow-xl hover:scale-105 hover:-translate-y-0.5'
-              : 'text-[#5A6B5F] hover:text-[#36453B] hover:bg-white hover:shadow-md hover:scale-105 hover:-translate-y-0.5'
-          }`}
-        >
-          <Search className={`w-4 h-4 transition-transform duration-200 ${activeTab === 'search' ? 'text-[#E87A3E]' : 'text-[#7A877E]'}`} />
-          <span>Need more help? Search more</span>
-        </button>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-2 sm:gap-3 p-1.5 bg-[#F2EFE9] rounded-2xl border border-[#E2DDD3] w-fit shadow-xs">
+          <button 
+            onClick={() => setActiveTab('recommendations')}
+            className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer active:scale-95 ${
+              activeTab === 'recommendations'
+                ? 'bg-[#36453B] text-white shadow-md hover:bg-[#28352D] hover:shadow-xl hover:scale-105 hover:-translate-y-0.5'
+                : 'text-[#5A6B5F] hover:text-[#36453B] hover:bg-white hover:shadow-md hover:scale-105 hover:-translate-y-0.5'
+            }`}
+          >
+            <Sparkles className={`w-4 h-4 transition-transform duration-200 ${activeTab === 'recommendations' ? 'text-[#E87A3E]' : 'text-[#7A877E]'}`} />
+            <span>Your Matches ({recommendations.length})</span>
+          </button>
+          <button 
+            onClick={() => setActiveTab('search')}
+            className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer active:scale-95 ${
+              activeTab === 'search'
+                ? 'bg-[#36453B] text-white shadow-md hover:bg-[#28352D] hover:shadow-xl hover:scale-105 hover:-translate-y-0.5'
+                : 'text-[#5A6B5F] hover:text-[#36453B] hover:bg-white hover:shadow-md hover:scale-105 hover:-translate-y-0.5'
+            }`}
+          >
+            <Search className={`w-4 h-4 transition-transform duration-200 ${activeTab === 'search' ? 'text-[#E87A3E]' : 'text-[#7A877E]'}`} />
+            <span>Search All Schemes ({governmentSchemes.length})</span>
+          </button>
+        </div>
+
+        {onExploreDirectory && (
+          <button
+            onClick={onExploreDirectory}
+            className="text-xs font-bold text-[#E87A3E] hover:underline flex items-center gap-1 cursor-pointer self-start sm:self-center"
+          >
+            <span>View Full Schemes Directory</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
+
+      {activeTab === 'recommendations' && (
+        /* Sub-filter chips for personalized recommendations */
+        <div className="flex flex-wrap items-center gap-2 mb-6 p-3 bg-white rounded-2xl border border-[#EBE8E0] shadow-xs">
+          <span className="text-xs font-bold text-[#5A6B5F] mr-1">Filter Matches:</span>
+          {[
+            { id: 'all', label: `All Matches (${recommendations.length})` },
+            { id: 'open', label: `Open to All (${recommendations.filter(s => s.isOpenToAllCategories).length})` },
+            { id: 'state', label: `State & District (${recommendations.filter(s => s.jurisdictionLevel === 'state' || s.jurisdictionLevel === 'district').length})` },
+            { id: 'subtown', label: `Town & Vendors (${recommendations.filter(s => s.jurisdictionLevel === 'town_municipal' || s.id.includes('svanidhi') || s.id.includes('nulm')).length})` },
+            { id: 'subsidy', label: `Subsidies & Grants (${recommendations.filter(s => Boolean(s.subsidyDetails && s.subsidyDetails.length > 0)).length})` }
+          ].map(chip => (
+            <button
+              key={chip.id}
+              onClick={() => setRecommendationFilter(chip.id as any)}
+              className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer border active:scale-95 ${
+                recommendationFilter === chip.id
+                  ? 'bg-[#36453B] text-white border-[#36453B] shadow-xs'
+                  : 'bg-[#FAF9F6] text-[#5A6B5F] border-[#EBE8E0] hover:border-[#36453B] hover:text-[#36453B]'
+              }`}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {activeTab === 'search' && (
         <div className="space-y-5 mb-8">
@@ -144,7 +215,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                     <span className="text-2xl">👋</span>
                   </h3>
                   <p className="text-sm sm:text-base text-[#5A6B5F] font-medium mt-1">
-                    How can we assist you with government schemes, subsidies, or loan navigation today?
+                    Search over 36 verified national, state, district, and town schemes. Filter by subsidy, open eligibility, or ministry.
                   </p>
                 </div>
               </div>
@@ -163,13 +234,15 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
 
             {/* Quick Assistance Filters */}
             <div className="mt-4 pt-3 border-t border-[#DDD3C1]/80 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[#5A6B5F]">Common Inquiries:</span>
+              <span className="text-xs font-bold text-[#5A6B5F]">Quick Inquiries:</span>
               {[
+                { label: 'Open Schemes', query: 'Open' },
                 { label: 'Subsidies & Grants', query: 'Subsidy' },
-                { label: 'Mudra Loans', query: 'Mudra' },
-                { label: 'PMEGP Subsidy', query: 'PMEGP' },
-                { label: 'Collateral-free Credit', query: 'Collateral' },
-                { label: 'SC / ST Concessions', query: 'SC' }
+                { label: 'Mudra Loans (50k - 20L)', query: 'Mudra' },
+                { label: 'PMEGP (Up to 50L)', query: 'PMEGP' },
+                { label: 'PM Vishwakarma Toolkit', query: 'Vishwakarma' },
+                { label: 'Street Vendors (SVANidhi)', query: 'SVANidhi' },
+                { label: 'State Initiatives', query: 'State' }
               ].map((chip) => (
                 <button
                   key={chip.label}
@@ -203,7 +276,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             </div>
             <input
               type="text"
-              placeholder="Search schemes by name, ministry, or description..."
+              placeholder="Search by scheme name, ministry, state (e.g. Maharashtra, UP), category, or keyword..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-4 bg-white border border-[#EBE8E0] hover:border-[#36453B] hover:shadow-xl focus:shadow-xl rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent text-[#36453B] shadow-xs transition-all duration-200"
@@ -212,8 +285,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
         </div>
       )}
 
+      {/* Schemes Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {(activeTab === 'recommendations' ? recommendations : searchResults).map((scheme, index) => (
+        {(activeTab === 'recommendations' ? filteredRecommendations : searchResults).map((scheme, index) => (
           <div 
             key={scheme.id} 
             className="bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#E87A3E] hover:ring-4 hover:ring-[#E87A3E]/15 p-8 shadow-sm hover:shadow-[0_24px_50px_-12px_rgba(232,122,62,0.22)] hover:-translate-y-3 hover:scale-[1.015] transition-all duration-300 group flex flex-col h-full relative overflow-hidden"
@@ -234,7 +308,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             
             <div className="absolute -top-16 -right-16 w-52 h-52 bg-gradient-to-br from-[#FEEFE7] to-[#E8F2EC] rounded-full opacity-40 group-hover:scale-150 group-hover:opacity-100 group-hover:rotate-45 transition-all duration-700 pointer-events-none blur-xl"></div>
             
-            <div className="flex items-start justify-between mb-6 relative z-10 mt-2">
+            <div className="flex items-start justify-between mb-4 relative z-10 mt-2">
               <div className="w-14 h-14 rounded-2xl bg-[#F5F2EC] group-hover:bg-[#36453B] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-115 group-hover:rotate-3 group-hover:shadow-xl group-hover:shadow-[#36453B]/25 [&>svg]:group-hover:text-white">
                 {IconMap[scheme.iconType] || <Building2 className="w-6 h-6 text-[#36453B]" />}
               </div>
@@ -246,16 +320,44 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
               )}
             </div>
 
+            {/* Jurisdiction, Open/Targeted & Financial Badges */}
+            <div className="flex flex-wrap items-center gap-1.5 mb-3 relative z-10">
+              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                scheme.isOpenToAllCategories 
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' 
+                  : 'bg-amber-100 text-amber-900 border border-amber-300'
+              }`}>
+                {scheme.isOpenToAllCategories ? 'Open to All' : 'Targeted Concession'}
+              </span>
+              {scheme.coverageBadge && (
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  {scheme.coverageBadge}
+                </span>
+              )}
+              {scheme.maxLoanAmount && (
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                  Limit: ₹{scheme.maxLoanAmount >= 10000000 ? `${scheme.maxLoanAmount / 10000000} Cr` : scheme.maxLoanAmount >= 100000 ? `${scheme.maxLoanAmount / 100000} Lakh` : scheme.maxLoanAmount.toLocaleString('en-IN')}
+                </span>
+              )}
+            </div>
+
             <h3 className={`text-2xl font-serif mb-2 relative z-10 transition-colors duration-200 ${scheme.isClosed ? 'text-gray-400' : 'text-[#36453B] group-hover:text-[#A85832]'}`}>
               {scheme.title}
             </h3>
-            <span className={`text-xs font-bold tracking-wider uppercase mb-4 block relative z-10 ${scheme.isClosed ? 'text-gray-400' : 'text-[#A85832]'}`}>
+            <span className={`text-xs font-bold tracking-wider uppercase mb-3 block relative z-10 ${scheme.isClosed ? 'text-gray-400' : 'text-[#A85832]'}`}>
               {scheme.ministry}
             </span>
             
-            <p className={`text-sm leading-relaxed mb-6 relative z-10 flex-grow ${scheme.isClosed ? 'text-gray-400' : 'text-[#5A6B5F]'}`}>
+            <p className={`text-sm leading-relaxed mb-4 relative z-10 flex-grow ${scheme.isClosed ? 'text-gray-400' : 'text-[#5A6B5F]'}`}>
               {scheme.description}
             </p>
+
+            {scheme.subsidyDetails && (
+              <div className="mb-4 text-xs font-medium text-emerald-900 bg-emerald-50/90 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-1.5 relative z-10">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="line-clamp-2">{scheme.subsidyDetails}</span>
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-3 relative z-10 mt-auto">
               <button 
@@ -315,13 +417,46 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                 <X className="w-6 h-6" />
               </button>
             </div>
-            <div className="p-8 overflow-y-auto">
-              <h4 className="text-sm font-bold text-[#36453B] uppercase tracking-wider mb-4 border-b border-[#EBE8E0] pb-2">Scheme Details</h4>
-              <p className="text-[#5A6B5F] text-lg leading-relaxed whitespace-pre-line mb-8">
-                {selectedScheme.fullDetails}
-              </p>
+            <div className="p-8 overflow-y-auto space-y-6">
+              {/* Modal Badges */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
+                  selectedScheme.isOpenToAllCategories 
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' 
+                    : 'bg-amber-100 text-amber-900 border border-amber-300'
+                }`}>
+                  {selectedScheme.isOpenToAllCategories ? 'Open to All Categories' : 'Targeted / Affirmative Action'}
+                </span>
+                {selectedScheme.coverageBadge && (
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    {selectedScheme.coverageBadge}
+                  </span>
+                )}
+                {selectedScheme.maxLoanAmount && (
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                    Max Loan: ₹{selectedScheme.maxLoanAmount.toLocaleString('en-IN')}
+                  </span>
+                )}
+              </div>
+
+              {selectedScheme.subsidyDetails && (
+                <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-emerald-900 text-sm">
+                  <div className="font-bold mb-1 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span>Subsidy & Financial Benefit</span>
+                  </div>
+                  <div>{selectedScheme.subsidyDetails}</div>
+                </div>
+              )}
+
+              <div>
+                <h4 className="text-sm font-bold text-[#36453B] uppercase tracking-wider mb-2 border-b border-[#EBE8E0] pb-2">Full Scheme Details</h4>
+                <p className="text-[#5A6B5F] text-base leading-relaxed whitespace-pre-line">
+                  {selectedScheme.fullDetails}
+                </p>
+              </div>
               
-              <div className="flex gap-4">
+              <div className="pt-4 border-t border-[#EBE8E0] flex flex-col sm:flex-row gap-3">
                 {selectedScheme.isClosed ? (
                   <button 
                     disabled
@@ -334,9 +469,10 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                     href={selectedScheme.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#E87A3E]/35 flex items-center justify-center gap-2 cursor-pointer shadow-md group active:scale-95"
+                    className="w-full bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#E87A3E]/35 flex items-center justify-center gap-2 cursor-pointer shadow-md group active:scale-95 text-center"
                   >
-                    Proceed to Official Portal <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-200" />
+                    <span>Proceed to Official Government Portal</span>
+                    <ExternalLink className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                   </a>
                 )}
               </div>

@@ -97,9 +97,23 @@ export function evaluateSchemeEligibility(
   let maxPossibleScore = 100;
   let isEligible = true;
   
-  // 1. Social Category Check
-  const categoryAllowed = scheme.eligibility.allowedCategories.includes(profile.socialCategory);
-  if (categoryAllowed) {
+  // 1. Social Category & Open Scheme Check
+  const isOpenScheme = scheme.isOpenToAllCategories || 
+    scheme.eligibility.allowedCategories.includes('ALL') || 
+    scheme.eligibility.allowedCategories.includes('General');
+
+  const categoryAllowed = isOpenScheme || scheme.eligibility.allowedCategories.includes(profile.socialCategory);
+  
+  if (isOpenScheme) {
+    score += 25;
+    breakdown.push({
+      criterion: 'Universal Open Scheme',
+      criterionHindi: 'सार्वभौमिक खुली योजना',
+      status: 'passed',
+      detail: `This scheme is officially OPEN to all citizens and categories across India under ${scheme.issuingAgency} guidelines.`,
+      officialRule: `Open to all categories (Universal eligibility).`
+    });
+  } else if (categoryAllowed) {
     score += 25;
     breakdown.push({
       criterion: 'Social Category',
@@ -284,6 +298,40 @@ export function evaluateSchemeEligibility(
     score += 5;
   }
 
+  // 7. Geographic & Jurisdiction Scope Check
+  if (scheme.applicableState && scheme.applicableState !== 'All') {
+    const pState = (profile.state || '').trim().toLowerCase();
+    const sState = scheme.applicableState.toLowerCase();
+    if (pState && (pState.includes(sState) || sState.includes(pState))) {
+      score += 15;
+      breakdown.push({
+        criterion: 'State Jurisdiction Priority',
+        criterionHindi: 'राज्य क्षेत्राधिकार प्राथमिकता',
+        status: 'passed',
+        detail: `Your declared state (${profile.state}) directly matches the target jurisdiction for this ${scheme.applicableState} state program.`,
+        officialRule: `Applicable State: ${scheme.applicableState}`
+      });
+    } else if (pState) {
+      isEligible = false;
+      breakdown.push({
+        criterion: 'State Jurisdiction',
+        criterionHindi: 'राज्य क्षेत्राधिकार',
+        status: 'failed',
+        detail: `This scheme is designated specifically for entrepreneurs in ${scheme.applicableState}. Your declared state is ${profile.state}.`,
+        officialRule: `Restricted to residents of ${scheme.applicableState}.`
+      });
+    }
+  } else {
+    score += 10;
+    breakdown.push({
+      criterion: 'Geographic Coverage',
+      criterionHindi: 'भौगोलिक कवरेज',
+      status: 'passed',
+      detail: `Central / All-India scheme available across all 28 States, 8 Union Territories, and municipal towns.`,
+      officialRule: `Applicable Pan-India across all districts and towns.`
+    });
+  }
+
   // Existing debt overdue check
   if (profile.hasOverdueDefault) {
     score = Math.max(10, score - 20);
@@ -320,9 +368,11 @@ export function evaluateSchemeEligibility(
     : CHANNEL_PARTNERS.filter(p => p.supportedSchemes.includes(scheme.id)).slice(0, 3);
 
   // Why was this recommended? (Explainability text)
-  const whyRecommended = `This scheme was ranked with a ${normalizedScore}% match score because your declared social category (${profile.socialCategory}), income bracket (₹${profile.annualFamilyIncome.toLocaleString('en-IN')}/yr), and project requirement for "${profile.businessType || profile.requirementType.replace('_', ' ')}" align directly with the verified statutory guidelines of ${scheme.agencyFullName}.`;
+  const isAllIndia = !scheme.applicableState || scheme.applicableState === 'All';
+  const scopeTag = isAllIndia ? 'National Open/Central Scheme' : `${scheme.applicableState} State Initiative`;
+  const whyRecommended = `This scheme was ranked with a ${normalizedScore}% match score (${scopeTag}) because your declared category (${profile.socialCategory}), location (${profile.cityTownVillage || profile.district ? `${profile.cityTownVillage || profile.district}, ` : ''}${profile.state || 'India'}), and project requirement for "${profile.businessType || profile.requirementType.replace('_', ' ')}" align directly with the verified statutory guidelines of ${scheme.agencyFullName}.`;
   
-  const whyRecommendedHindi = `यह योजना ${normalizedScore}% मिलान स्कोर के साथ अनुशंसित की गई है क्योंकि आपकी घोषित श्रेणी (${profile.socialCategory}), वार्षिक पारिवारिक आय और परियोजना लागत (${scheme.agencyFullName}) के आधिकारिक नियमों के पूर्णतः अनुकूल है।`;
+  const whyRecommendedHindi = `यह योजना ${normalizedScore}% मिलान स्कोर (${scopeTag}) के साथ अनुशंसित की गई है क्योंकि आपकी घोषित श्रेणी (${profile.socialCategory}), आपका स्थान (${profile.state || 'भारत'}) और परियोजना लागत (${scheme.agencyFullName}) के आधिकारिक नियमों के पूर्णतः अनुकूल है।`;
 
   return {
     scheme,

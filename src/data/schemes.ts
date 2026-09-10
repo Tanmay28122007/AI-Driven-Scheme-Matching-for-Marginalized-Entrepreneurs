@@ -1,4 +1,5 @@
 import type { ApplicantFormData } from '../components/ApplicantOnboarding';
+import { VERIFIED_SCHEMES } from './schemesData';
 
 export interface Scheme {
   id: string;
@@ -10,162 +11,151 @@ export interface Scheme {
   iconType: 'factory' | 'trending' | 'building' | 'check' | 'file' | 'leaf' | 'users' | 'lightbulb' | 'shield';
   isClosed?: boolean;
   matchScore?: number;
+  jurisdictionLevel?: 'national' | 'state' | 'district' | 'town_municipal';
+  applicableState?: string;
+  isOpenToAllCategories?: boolean;
+  coverageBadge?: string;
+  subsidyDetails?: string;
+  maxLoanAmount?: number;
+  interestRate?: number;
   evaluate: (data: ApplicantFormData) => number; // Returns a match score 0-100
 }
 
-export const governmentSchemes: Scheme[] = [
-  {
-    id: 'pmegp',
-    title: "Prime Minister's Employment Generation Programme (PMEGP)",
-    ministry: "Ministry of MSME",
-    description: "Credit-linked subsidy programme for generating employment through establishment of micro-enterprises in non-farm sector.",
-    fullDetails: "The Prime Minister's Employment Generation Programme (PMEGP) is a major credit-linked subsidy scheme implemented by the Ministry of MSME, Government of India. The maximum cost of the project/unit admissible under manufacturing sector is ₹50 lakh and under business/service sector is ₹20 lakh. Subsidy up to 35% is available for Special Categories (SC/ST/Women).",
-    url: "https://www.kviconline.gov.in/pmegpeportal/pmegphome/index.jsp",
-    iconType: 'factory',
-    evaluate: (data) => {
-      let score = 0;
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (data.currentBusinessStatus === 'New Business / Startup') score += 40;
-      if (data.businessType === 'Manufacturing' && loan <= 5000000) score += 40;
-      else if (data.businessType === 'Service' && loan <= 2000000) score += 40;
-      else if (loan <= 5000000) score += 20; // partially fits
-      if (data.applicantCategory === 'SC' || data.gender === 'Female') score += 20;
-      return score;
-    }
-  },
-  {
-    id: 'standup',
-    title: "Stand-Up India Scheme",
-    ministry: "Department of Financial Services (DFS)",
-    description: "Facilitates bank loans between ₹10 lakh and ₹1 Crore. (Currently Closed)",
-    fullDetails: "The Stand-Up India Scheme aims to promote entrepreneurship among women and Scheduled Castes (SC) / Scheduled Tribes (ST). The scheme facilitates bank loans between ₹10 lakh and ₹1 Crore for setting up a greenfield enterprise in manufacturing, services, agri-allied activities, or the trading sector. Note: The Stand-Up India scheme has closed on 31.03.2025 and is no longer accepting applications.",
-    url: "https://www.standupmitra.in/",
-    iconType: 'trending',
-    isClosed: true,
-    evaluate: (data) => 0
-  },
-  {
-    id: 'mudra',
-    title: "Pradhan Mantri Mudra Yojana (PMMY)",
-    ministry: "Department of Financial Services (DFS)",
-    description: "Loans up to ₹10 Lakhs to non-corporate, non-farm small/micro enterprises without collateral.",
-    fullDetails: "Pradhan Mantri Mudra Yojana (PMMY) provides loans up to ₹10 Lakhs to the non-corporate, non-farm small/micro enterprises. These loans are classified as MUDRA loans under PMMY (Shishu up to ₹50k, Kishore up to ₹5L, Tarun up to ₹10L). No collateral security is required.",
-    url: "https://www.mudra.org.in/",
-    iconType: 'building',
-    evaluate: (data) => {
-      let score = 0;
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (loan <= 1000000) score += 60;
-      if (data.businessType !== 'Agriculture / Allied') score += 40;
-      return score;
-    }
-  },
-  {
-    id: 'startup-seed',
-    title: "Startup India Seed Fund Scheme (SISFS)",
-    ministry: "DPIIT",
-    description: "Provides financial assistance to startups for proof of concept, prototype development, product trials, market entry, and commercialization.",
-    fullDetails: "SISFS provides financial assistance to startups for proof of concept, prototype development, product trials, market entry, and commercialization. Eligible startups can receive up to ₹20 Lakhs as grant for validation of Proof of Concept, or prototype development, or product trials. Up to ₹50 Lakhs of investment for market entry, commercialization, or scaling up through convertible debentures or debt. Please note that the last date for submission of startup applications under the Startup India Seed Fund Scheme (SISFS) is 31 May 2026. All eligible startups are advised to complete and submit their applications on the SISFS Portal before the stipulated deadline.",
-    url: "https://seedfund.startupindia.gov.in/",
-    iconType: 'lightbulb',
-    evaluate: (data) => {
-      let score = 0;
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (data.currentBusinessStatus === 'New Business / Startup') score += 60;
-      if (loan <= 5000000) score += 40;
-      return score;
-    }
-  },
-  {
-    id: 'cgtmse',
-    title: "Credit Guarantee Fund Trust for Micro and Small Enterprises (CGTMSE)",
-    ministry: "Ministry of MSME",
-    description: "Provides collateral-free credit to the micro and small enterprise sector.",
-    fullDetails: "CGTMSE offers collateral-free loans up to ₹5 Crore for MSMEs. The scheme covers both term loans and working capital facilities. It is highly beneficial for first-generation entrepreneurs who lack collateral security but have a viable business plan.",
-    url: "https://www.cgtmse.in/",
-    iconType: 'shield',
-    evaluate: (data) => {
-      let score = 0;
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (loan <= 50000000) score += 50; // up to 5 crore
-      if (data.purposeOfFunding === 'Working capital' || data.purposeOfFunding === 'Business expansion') score += 30;
-      if (data.currentBusinessStatus === 'Existing Business' || data.currentBusinessStatus === 'Expansion of Existing Business') score += 20;
-      return score;
-    }
-  },
-  {
-    id: 'nsfdc',
-    title: "NSFDC Term Loan Scheme",
-    ministry: "Ministry of Social Justice & Empowerment",
-    description: "Concessional finance for income generating activities for Scheduled Caste persons.",
-    fullDetails: "NSFDC provides financial assistance in the form of concessional loans to families belonging to Scheduled Castes. The Term Loan Scheme provides term loans for project costs up to ₹50 Lakhs, covering up to 90% of the project cost at highly concessional interest rates (6-10% p.a.).",
-    url: "https://nsfdc.nic.in/en/term-loan-scheme",
-    iconType: 'check',
-    evaluate: (data) => {
-      let score = 0;
-      if (data.applicantCategory === 'SC') score += 70;
-      else return 0; // strict requirement
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (loan <= 5000000) score += 30;
-      return score;
-    }
-  },
-  {
-    id: 'pmfme',
-    title: "PM Formalisation of Micro food processing Enterprises (PMFME)",
-    ministry: "Ministry of Food Processing Industries",
-    description: "Financial, technical and business support for micro food processing enterprises.",
-    fullDetails: "The PMFME scheme offers financial, technical and business support for upgradation of existing micro food processing enterprises. It provides credit-linked capital subsidy at 35% of the eligible project cost with a maximum ceiling of ₹10 lakh per unit.",
-    url: "https://pmfme.mofpi.gov.in/",
-    iconType: 'leaf',
-    evaluate: (data) => {
-      let score = 0;
-      if (data.businessType === 'Agriculture / Allied' || data.businessType === 'Manufacturing') score += 50;
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (loan <= 1000000) score += 30;
-      if (data.currentBusinessStatus === 'Existing Business' || data.currentBusinessStatus === 'Expansion of Existing Business') score += 20;
-      return score;
-    }
-  },
-  {
-    id: 'mahila-samriddhi',
-    title: "Mahila Samriddhi Yojana",
-    ministry: "Ministry of Social Justice & Empowerment",
-    description: "Micro-finance scheme for women entrepreneurs belonging to marginalized categories.",
-    fullDetails: "Provided through NSFDC or NBCFDC, this scheme aims to empower women by providing loans up to ₹1,40,000 at highly concessional interest rates (approx 4% p.a.) for setting up small businesses or income-generating activities.",
-    url: "https://nsfdc.nic.in/en/mahila-samriddhi-yojana",
-    iconType: 'users',
-    evaluate: (data) => {
-      let score = 0;
-      if (data.gender === 'Female') score += 60;
-      else return 0;
-      const loan = parseFloat(data.loanAmountRequired) || 0;
-      if (loan <= 140000) score += 40;
-      return score;
-    }
-  },
-  {
-    id: 'clcss',
-    title: "Credit Linked Capital Subsidy Scheme (CLCSS)",
-    ministry: "Ministry of MSME",
-    description: "Technology upgradation scheme for MSEs. (Currently Closed)",
-    fullDetails: "The CLCSS provided 15% capital subsidy for technology upgradation of Micro and Small Enterprises. Note: This scheme has been officially closed by the government under new MSME Champion schemes and is no longer accepting new applications.",
-    url: "#",
-    iconType: 'factory',
-    isClosed: true,
-    evaluate: (data) => 0 // Never recommend closed schemes
-  }
-];
+function getIconForScheme(schemeId: string, schemeType: string): 'factory' | 'trending' | 'building' | 'check' | 'file' | 'leaf' | 'users' | 'lightbulb' | 'shield' {
+  if (schemeId.includes('vishwakarma') || schemeId.includes('artisan') || schemeId.includes('kalyan')) return 'lightbulb';
+  if (schemeId.includes('svanidhi') || schemeId.includes('street') || schemeId.includes('town')) return 'trending';
+  if (schemeId.includes('food') || schemeId.includes('agri')) return 'leaf';
+  if (schemeId.includes('women') || schemeId.includes('mahila') || schemeId.includes('swarnima') || schemeId.includes('udyogini')) return 'users';
+  if (schemeId.includes('mudra') || schemeId.includes('bank') || schemeId.includes('nulm') || schemeId.includes('patil')) return 'building';
+  if (schemeId.includes('guarantee') || schemeId.includes('cgtmse')) return 'shield';
+  if (schemeId.includes('pmegp') || schemeId.includes('manufacturing') || schemeId.includes('industry')) return 'factory';
+  return 'check';
+}
 
-export const getRecommendedSchemes = (data: ApplicantFormData) => {
+function evaluateSchemeForApplicant(vs: typeof VERIFIED_SCHEMES[0], data: ApplicantFormData): number {
+  let score = 0;
+  const loanReq = parseFloat(data.loanAmountRequired) || 0;
+  const projectCost = parseFloat(data.estimatedProjectCost) || loanReq;
+  const userCat = (data.applicantCategory || '').toUpperCase();
+  const userGender = (data.gender || '').toLowerCase();
+  const userState = (data.locationState || '').trim().toLowerCase();
+  const userCity = (data.locationCity || '').trim().toLowerCase();
+
+  // 1. Social Category & Universal Open Eligibility Check
+  const isOpen = vs.isOpenToAllCategories || vs.eligibility.allowedCategories.includes('ALL') || vs.eligibility.allowedCategories.includes('General');
+  const catMatches = vs.eligibility.allowedCategories.some(c => 
+    c === 'ALL' || 
+    c === 'General' || 
+    c.toUpperCase() === userCat ||
+    (userCat.includes('SC') && c === 'SC') ||
+    (userCat.includes('ST') && c === 'ST') ||
+    (userCat.includes('OBC') && c === 'OBC') ||
+    (userCat.includes('MINORITY') && c === 'Minority') ||
+    (userCat.includes('DIVYANG') && c === 'Divyangjan') ||
+    (userCat.includes('SAFAI') && c === 'SafaiKaramchari')
+  );
+
+  if (isOpen) {
+    score += 35; // Universal accessibility points
+  } else if (catMatches) {
+    score += 40; // Targeted affirmative-action points
+  } else if (vs.id === 'stand-up-india-scheme' && userGender === 'female') {
+    score += 35; // Stand-Up India women provision
+  } else {
+    // If strict targeted corporation scheme and category doesn't match
+    return 0;
+  }
+
+  // 2. Geographic & Jurisdiction Match
+  if (vs.applicableState && vs.applicableState !== 'All') {
+    const schemeState = vs.applicableState.toLowerCase();
+    if (userState && (userState.includes(schemeState) || schemeState.includes(userState))) {
+      score += 25; // Priority State Match!
+    } else if (userState) {
+      // Scheme is state-specific to another state
+      return 0;
+    } else {
+      score += 10;
+    }
+  } else {
+    // National / Central scheme
+    score += 20;
+  }
+
+  // 3. Loan Amount / Project Cost Band Match
+  const maxLoan = vs.financialTerms.maxLoanAmount;
+  const minLoan = vs.financialTerms.minLoanAmount;
+  if (loanReq >= minLoan && loanReq <= maxLoan) {
+    score += 25;
+  } else if (loanReq <= maxLoan * 1.5) {
+    score += 15;
+  } else if (loanReq > 0) {
+    score += 8;
+  } else {
+    score += 15;
+  }
+
+  // 4. Gender & Women Priorities
+  if (vs.eligibility.genderPreference === 'female_only') {
+    if (userGender === 'female') score += 15;
+    else return 0;
+  } else if (vs.eligibility.genderPreference === 'female_priority' && userGender === 'female') {
+    score += 10;
+  }
+
+  // 5. Purpose & Business Type Synergy
+  const bType = (data.businessType || '').toLowerCase();
+  const projType = (data.businessProjectType || '').toLowerCase();
+  const purpose = (data.purposeOfFunding || '').toLowerCase();
+
+  if (vs.id.includes('food') && (bType.includes('food') || bType.includes('agri') || projType.includes('food') || projType.includes('dairy') || projType.includes('flour') || projType.includes('bakery'))) {
+    score += 15;
+  } else if (vs.id.includes('vishwakarma') && (projType.includes('craft') || projType.includes('artisan') || projType.includes('carpenter') || projType.includes('tailor') || projType.includes('barber') || projType.includes('smith') || projType.includes('potter'))) {
+    score += 15;
+  } else if (vs.id.includes('svanidhi') && (projType.includes('vendor') || projType.includes('street') || projType.includes('thela') || projType.includes('hawker') || projType.includes('stall') || bType.includes('trade'))) {
+    score += 15;
+  } else if (vs.id.includes('transport') && (projType.includes('vehicle') || projType.includes('rickshaw') || projType.includes('taxi') || projType.includes('transport') || purpose.includes('vehicle'))) {
+    score += 15;
+  } else if (bType.includes('manufacturing') && vs.eligibility.allowedPurposes.includes('large_project')) {
+    score += 10;
+  } else if (bType.includes('service') && vs.eligibility.allowedPurposes.includes('micro_project')) {
+    score += 10;
+  }
+
+  return Math.min(99, Math.max(0, score));
+}
+
+// Map each verified scheme into the Scheme format for the recommendation and search components
+export const governmentSchemes: Scheme[] = VERIFIED_SCHEMES.map(vs => ({
+  id: vs.id,
+  title: `${vs.name} (${vs.hindiName})`,
+  ministry: vs.issuingAgency,
+  description: vs.description,
+  fullDetails: `${vs.description}\n\nKey Benefits:\n${vs.keyBenefits.map(b => `• ${b}`).join('\n')}\n\nSubsidy Details:\n${vs.financialTerms.subsidyDetails || 'Concessional institutional financing.'}\n\nFinancial Terms:\n• Maximum Loan: ₹${(vs.financialTerms.maxLoanAmount / 100000).toFixed(1)} Lakhs\n• Interest Rate: ${vs.financialTerms.interestRateStandard}% p.a. (Women Concession: ${vs.financialTerms.interestRateConcessionalWomen}% p.a.)\n• Tenure: Up to ${vs.financialTerms.maxTenureYears} Years\n\nOfficial Gazette/Reference: ${vs.gazetteNotificationRef}\nOfficial Government Portal: ${vs.officialSourceUrl}`,
+  url: vs.officialSourceUrl,
+  iconType: getIconForScheme(vs.id, vs.schemeType),
+  isClosed: false,
+  jurisdictionLevel: vs.jurisdictionLevel,
+  applicableState: vs.applicableState,
+  isOpenToAllCategories: vs.isOpenToAllCategories,
+  coverageBadge: vs.coverageBadge,
+  subsidyDetails: vs.financialTerms.subsidyDetails,
+  maxLoanAmount: vs.financialTerms.maxLoanAmount,
+  interestRate: vs.financialTerms.interestRateStandard,
+  evaluate: (data: ApplicantFormData) => evaluateSchemeForApplicant(vs, data)
+}));
+
+export const getRecommendedSchemes = (data: ApplicantFormData): Scheme[] => {
   const scoredSchemes = governmentSchemes.map(scheme => ({
     ...scheme,
     matchScore: scheme.isClosed ? 0 : scheme.evaluate(data)
   }));
   
   // Filter out schemes with a score of 0 and sort by highest score
-  return scoredSchemes
-    .filter(scheme => scheme.matchScore > 0)
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, 4); // return top 4 best matches
+  const eligible = scoredSchemes
+    .filter(scheme => (scheme.matchScore || 0) > 0)
+    .sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+
+  // Return top 8 best matches to give rich choice across central, state, and local schemes
+  return eligible.slice(0, 8);
 };

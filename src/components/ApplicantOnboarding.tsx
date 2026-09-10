@@ -93,8 +93,15 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
 
             <div>
               <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">3. Applicant Category *</label>
-              <select name="applicantCategory" required value={formData.applicantCategory} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] hover:border-[#36453B] hover:shadow-sm transition-all text-[#36453B] cursor-pointer">
-                <option value="SC">SC</option>
+              <select name="applicantCategory" required value={formData.applicantCategory} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] hover:border-[#36453B] hover:shadow-sm transition-all text-[#36453B] cursor-pointer font-medium">
+                <option value="SC">SC (Scheduled Caste)</option>
+                <option value="ST">ST (Scheduled Tribe)</option>
+                <option value="OBC">OBC (Other Backward Classes - Non Creamy Layer)</option>
+                <option value="Minority">Minority (Muslim, Christian, Sikh, Buddhist, Jain, Parsi)</option>
+                <option value="SafaiKaramchari">Safai Karamchari / Sanitation Worker</option>
+                <option value="Divyangjan">Divyangjan (Person with Disability 40%+)</option>
+                <option value="EBC">EBC / DNT (Economically Backward / De-notified Tribes)</option>
+                <option value="General">General / Open (Open Schemes for All Citizens)</option>
                 <option value="Other eligible category / as applicable">Other eligible category / as applicable</option>
               </select>
             </div>
@@ -187,12 +194,46 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
 
             {/* 14. Business Location */}
             <div className="md:col-span-2 mt-2">
-              <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-3">14. Business Location *</label>
+              <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-3">14. Enterprise Location (State, District, City/Sub-Town) *</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <input type="text" name="locationState" required value={formData.locationState} onChange={handleChange} placeholder="State" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
-                <input type="text" name="locationDistrict" required value={formData.locationDistrict} onChange={handleChange} placeholder="District" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
-                <input type="text" name="locationCity" required value={formData.locationCity} onChange={handleChange} placeholder="City / Village" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
-                <input type="text" name="locationPin" required value={formData.locationPin} onChange={handleChange} placeholder="PIN Code" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
+                <div>
+                  <input 
+                    type="text" 
+                    name="locationState" 
+                    required 
+                    list="indian-states-list" 
+                    value={formData.locationState} 
+                    onChange={handleChange} 
+                    placeholder="Select or Type State" 
+                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" 
+                  />
+                  <datalist id="indian-states-list">
+                    <option value="Andhra Pradesh" />
+                    <option value="Assam" />
+                    <option value="Bihar" />
+                    <option value="Chhattisgarh" />
+                    <option value="Delhi" />
+                    <option value="Gujarat" />
+                    <option value="Haryana" />
+                    <option value="Himachal Pradesh" />
+                    <option value="Jharkhand" />
+                    <option value="Karnataka" />
+                    <option value="Kerala" />
+                    <option value="Madhya Pradesh" />
+                    <option value="Maharashtra" />
+                    <option value="Odisha" />
+                    <option value="Punjab" />
+                    <option value="Rajasthan" />
+                    <option value="Tamil Nadu" />
+                    <option value="Telangana" />
+                    <option value="Uttar Pradesh" />
+                    <option value="Uttarakhand" />
+                    <option value="West Bengal" />
+                  </datalist>
+                </div>
+                <input type="text" name="locationDistrict" required value={formData.locationDistrict} onChange={handleChange} placeholder="District (e.g. Pune, Lucknow)" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
+                <input type="text" name="locationCity" required value={formData.locationCity} onChange={handleChange} placeholder="City / Sub-Town / Village" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
+                <input type="text" name="locationPin" required value={formData.locationPin} onChange={handleChange} placeholder="PIN Code (e.g. 411001)" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
               </div>
             </div>
           </div>
