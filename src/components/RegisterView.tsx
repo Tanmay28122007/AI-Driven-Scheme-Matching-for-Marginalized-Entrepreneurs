@@ -20,9 +20,10 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
       const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
       
       // Check if user already exists
-      const userExists = existingUsers.some((u: any) => u.email === email);
+      const isMasterAdmin = role === 'Admin' && email.trim().toLowerCase() === 'tanmay123@gmail.com';
+      const userExists = isMasterAdmin || existingUsers.some((u: any) => u.email?.trim().toLowerCase() === email.trim().toLowerCase());
       if (userExists) {
-        alert('An account with this email already exists. Please login.');
+        alert('An account with this email already exists. Please log in directly.');
         return;
       }
 

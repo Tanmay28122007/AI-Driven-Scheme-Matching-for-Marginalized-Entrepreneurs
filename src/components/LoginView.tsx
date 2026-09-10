@@ -13,19 +13,50 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
+  // Permanently seed Master Admin in localStorage if not present
+  React.useEffect(() => {
+    if (role === 'Admin') {
+      const storageKey = 'users_Admin';
+      const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      const hasMasterAdmin = existingUsers.some(
+        (u: any) => u.email?.trim().toLowerCase() === 'tanmay123@gmail.com'
+      );
+      if (!hasMasterAdmin) {
+        existingUsers.push({
+          name: 'Tanmay (Super Administrator)',
+          email: 'Tanmay123@gmail.com',
+          password: '123@123',
+          role: 'Admin',
+          isPermanent: true
+        });
+        localStorage.setItem(storageKey, JSON.stringify(existingUsers));
+      }
+    }
+  }, [role]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    const trimmedEmail = email.trim().toLowerCase();
+    
+    // Permanent master admin verification
+    const isPermanentAdmin = 
+      role === 'Admin' && 
+      trimmedEmail === 'tanmay123@gmail.com' && 
+      password === '123@123';
 
     // Fetch users for this specific role from our "database"
     const storageKey = `users_${role}`;
     const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
     
     // Find a match
-    const validUser = existingUsers.find((u: any) => u.email === email && u.password === password);
+    const validUser = isPermanentAdmin || existingUsers.find(
+      (u: any) => u.email?.trim().toLowerCase() === trimmedEmail && u.password === password
+    );
 
     if (validUser) {
-      onLoginSuccess(email);
+      onLoginSuccess(isPermanentAdmin ? 'Tanmay123@gmail.com' : email);
     } else {
       setError('Invalid email or password. Please try again or register.');
     }
@@ -45,7 +76,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
           <ArrowLeft className="w-6 h-6" />
         </button>
         
-        <div className="flex flex-col items-center mb-10 mt-6 relative z-10">
+        <div className="flex flex-col items-center mb-8 mt-6 relative z-10">
           <div className="w-16 h-16 rounded-2xl bg-[#F5F2EC] hover:scale-110 hover:bg-[#36453B] group/icon flex items-center justify-center mb-4 transition-all duration-300 shadow-sm cursor-default">
             {role === 'Applicant' ? (
               <UserCircle className="w-8 h-8 text-[#36453B] group-hover/icon:text-white transition-colors duration-300" />
@@ -58,6 +89,26 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
             Please enter your credentials to access the {role.toLowerCase()} portal.
           </p>
         </div>
+
+        {/* Master Admin Quick-Fill Banner */}
+        {role === 'Admin' && (
+          <div className="mb-6 relative z-10 bg-[#FAF9F6] border border-[#EBE8E0] hover:border-[#36453B]/40 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-colors shadow-xs">
+            <div className="text-[#5A6B5F] leading-tight">
+              <span className="font-bold text-[#36453B] block">Permanent Master Admin:</span>
+              <span className="text-[#467A63] font-mono font-semibold">Tanmay123@gmail.com</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('Tanmay123@gmail.com');
+                setPassword('123@123');
+              }}
+              className="px-2.5 py-1.5 bg-[#36453B] hover:bg-[#2A362E] text-white rounded-lg font-bold text-[11px] transition-all hover:scale-105 active:scale-95 cursor-pointer shrink-0 shadow-xs"
+            >
+              Auto-fill
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
           {error && (

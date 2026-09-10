@@ -5,6 +5,7 @@ import { RegisterView } from './components/RegisterView';
 import { ApplicantOnboarding, type ApplicantFormData } from './components/ApplicantOnboarding';
 import { SchemeRecommendations } from './components/SchemeRecommendations';
 import { Chatbot } from './components/Chatbot';
+import { AdminDashboard } from './components/AdminDashboard';
 
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations';
 
@@ -93,10 +94,15 @@ export function App() {
         );
       case 'admin-dashboard':
         return (
-          <div className="flex-1 flex items-center justify-center flex-col gap-4">
-            <h2 className="text-3xl font-serif text-[#36453B]">Admin Dashboard Placeholder</h2>
-            <button onClick={() => setCurrentView('home')} className="text-[#E87A3E] underline cursor-pointer">Back to Home</button>
-          </div>
+          <AdminDashboard 
+            adminEmail={loggedInEmail || 'Tanmay123@gmail.com'}
+            onBack={() => setCurrentView('home')}
+            onLogout={() => {
+              setLoggedInEmail('');
+              setApplicantData(null);
+              setCurrentView('home');
+            }}
+          />
         );
       case 'home':
       default:
@@ -179,7 +185,7 @@ export function App() {
         </div>
       </div>
 
-      {loggedInEmail && currentView !== 'home' && currentView !== 'login-applicant' && currentView !== 'login-admin' && currentView !== 'register-applicant' && currentView !== 'register-admin' && (
+      {loggedInEmail && currentView !== 'home' && currentView !== 'login-applicant' && currentView !== 'login-admin' && currentView !== 'register-applicant' && currentView !== 'register-admin' && currentView !== 'admin-dashboard' && (
         <div className="absolute top-16 right-4 sm:top-20 sm:right-8 z-40">
            <button 
              onClick={() => {
