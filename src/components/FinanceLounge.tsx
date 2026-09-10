@@ -216,8 +216,18 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
   const [loanAmount, setLoanAmount] = useState<number>(fundingGap);
   // Requested Interest in %
   const [interestRate, setInterestRate] = useState<number>(9.5);
-  // Loan Tenure in years
+  // Loan Tenure in years and months (manual input)
   const [tenureYears, setTenureYears] = useState<number>(5);
+  const [tenureMonths, setTenureMonths] = useState<number>(0);
+
+  const totalTenureMonths = Math.max(1, (tenureYears * 12) + tenureMonths);
+
+  const getTenureDisplay = (yrs: number, mos: number) => {
+    if (yrs === 0 && mos === 0) return '1 Month';
+    if (yrs > 0 && mos > 0) return `${yrs} Yr${yrs > 1 ? 's' : ''} ${mos} Mo${mos > 1 ? 's' : ''}`;
+    if (yrs > 0) return `${yrs} Year${yrs > 1 ? 's' : ''}`;
+    return `${mos} Month${mos > 1 ? 's' : ''}`;
+  };
 
   // Reference concessional rate for comparison
   const [concessionalRate, setConcessionalRate] = useState<number>(6.0);
@@ -255,12 +265,12 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
   }, []);
 
   // Standard Loan EMI Calculation: E = P * r * (1+r)^n / ((1+r)^n - 1)
-  const calculateLoanMetrics = (principal: number, annualRatePct: number, years: number) => {
-    if (principal <= 0 || years <= 0) {
+  const calculateLoanMetrics = (principal: number, annualRatePct: number, totalMonths: number) => {
+    if (principal <= 0 || totalMonths <= 0) {
       return { monthlyEmi: 0, totalPayment: 0, totalInterest: 0 };
     }
     const r = annualRatePct / 12 / 100;
-    const n = years * 12;
+    const n = totalMonths;
     
     if (r === 0) {
       const emi = principal / n;
@@ -279,10 +289,10 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
   };
 
   // Calculations for commercial bank loan (at user's entered interest rate)
-  const bankMetrics = calculateLoanMetrics(loanAmount, interestRate, tenureYears);
+  const bankMetrics = calculateLoanMetrics(loanAmount, interestRate, totalTenureMonths);
 
   // Calculations for government concessional loan (at concessional rate, e.g. 6%)
-  const govtMetrics = calculateLoanMetrics(loanAmount, concessionalRate, tenureYears);
+  const govtMetrics = calculateLoanMetrics(loanAmount, concessionalRate, totalTenureMonths);
 
   // Net interest saved by choosing government scheme
   const interestSaved = Math.max(0, bankMetrics.totalInterest - govtMetrics.totalInterest);
@@ -695,40 +705,101 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                 </div>
               </div>
 
-              {/* Loan Tenure in Years */}
-              <div className="bg-[#FAF9F6] border border-[#EBE8E0] rounded-2xl p-5">
+              {/* Manual Repayment Tenure in Years and Months */}
+              <div className="bg-[#FAF9F6] border border-[#EBE8E0] rounded-2xl p-5 hover:border-[#467A63]/50 transition-colors">
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-sm font-bold text-[#36453B]">
                     Repayment Tenure
                   </label>
-                  <span className="text-base font-bold text-[#36453B] font-mono">
-                    {tenureYears} Years ({tenureYears * 12} Mos)
+                  <span className="text-xs bg-[#EAF3EE] text-[#467A63] font-bold px-2 py-0.5 rounded font-mono">
+                    {totalTenureMonths} Mos Total
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="10"
-                  step="1"
-                  value={tenureYears}
-                  onChange={(e) => setTenureYears(Number(e.target.value))}
-                  className="w-full h-2 bg-[#D5DDD6] rounded-lg appearance-none cursor-pointer accent-[#467A63] mb-3"
-                />
-                <div className="flex items-center justify-between gap-1 text-xs">
-                  {[3, 5, 7, 10].map((yr) => (
-                    <button
-                      key={yr}
-                      type="button"
-                      onClick={() => setTenureYears(yr)}
-                      className={`px-3 py-1 rounded-lg border font-medium transition-all ${
-                        tenureYears === yr
-                          ? 'bg-[#36453B] text-white border-[#36453B]'
-                          : 'bg-white text-[#556358] border-[#D5DDD6] hover:bg-[#F0ECE1]'
-                      }`}
-                    >
-                      {yr} Yrs
-                    </button>
-                  ))}
+
+                {/* Manual number input boxes: Years and Months */}
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  {/* Years Manual Input */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5A6B5F] mb-1">
+                      Years
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="0"
+                        max="30"
+                        step="1"
+                        value={tenureYears === 0 && tenureMonths > 0 ? 0 : (tenureYears || '')}
+                        onChange={(e) => {
+                          const val = Math.max(0, Math.min(30, parseInt(e.target.value) || 0));
+                          setTenureYears(val);
+                        }}
+                        placeholder="0"
+                        className="w-full pl-3 pr-10 py-2.5 bg-white border border-[#D5DDD6] rounded-xl text-base font-bold text-[#36453B] focus:outline-none focus:ring-2 focus:ring-[#467A63]"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#7A877E] pointer-events-none">
+                        Yrs
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Months Manual Input */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#5A6B5F] mb-1">
+                      Months
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="0"
+                        max="11"
+                        step="1"
+                        value={tenureMonths}
+                        onChange={(e) => {
+                          const val = Math.max(0, Math.min(11, parseInt(e.target.value) || 0));
+                          setTenureMonths(val);
+                        }}
+                        placeholder="0"
+                        className="w-full pl-3 pr-10 py-2.5 bg-white border border-[#D5DDD6] rounded-xl text-base font-bold text-[#36453B] focus:outline-none focus:ring-2 focus:ring-[#467A63]"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#7A877E] pointer-events-none">
+                        Mos
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[11px] text-[#7A877E] font-medium mr-1">Presets:</span>
+                  {[
+                    { label: '6 Mos', yrs: 0, mos: 6 },
+                    { label: '1 Yr', yrs: 1, mos: 0 },
+                    { label: '2 Yrs', yrs: 2, mos: 0 },
+                    { label: '3 Yrs', yrs: 3, mos: 0 },
+                    { label: '5 Yrs', yrs: 5, mos: 0 },
+                    { label: '7 Yrs', yrs: 7, mos: 0 },
+                    { label: '10 Yrs', yrs: 10, mos: 0 }
+                  ].map((preset) => {
+                    const isSelected = tenureYears === preset.yrs && tenureMonths === preset.mos;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => {
+                          setTenureYears(preset.yrs);
+                          setTenureMonths(preset.mos);
+                        }}
+                        className={`text-xs px-2 py-1 rounded-lg border font-medium transition-all ${
+                          isSelected
+                            ? 'bg-[#36453B] text-white border-[#36453B]'
+                            : 'bg-white text-[#556358] border-[#D5DDD6] hover:bg-[#F0ECE1]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -750,7 +821,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                       {formatCurrency(bankMetrics.monthlyEmi)}
                     </div>
                     <div className="text-[11px] text-[#A7F3D0] mt-1 font-medium">
-                      At {interestRate.toFixed(2)}% over {tenureYears} yrs
+                      At {interestRate.toFixed(2)}% over {getTenureDisplay(tenureYears, tenureMonths)}
                     </div>
                   </div>
 
@@ -819,6 +890,10 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                       <span className="font-bold text-[#36453B]">{interestRate.toFixed(2)}%</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-[#EAE6DD]">
+                      <span className="text-[#667085]">Repayment Tenure:</span>
+                      <span className="font-bold text-[#36453B]">{getTenureDisplay(tenureYears, tenureMonths)} ({totalTenureMonths} Mos)</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-[#EAE6DD]">
                       <span className="text-[#667085]">Monthly Installment (EMI):</span>
                       <span className="font-bold text-[#36453B]">{formatCurrency(bankMetrics.monthlyEmi)} / mo</span>
                     </div>
@@ -852,6 +927,10 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     <div className="flex justify-between py-1 border-b border-[#EAE6DD]">
                       <span className="text-[#667085]">Subsidized Interest Rate:</span>
                       <span className="font-bold text-[#276749]">{concessionalRate.toFixed(2)}% (MoSJE)</span>
+                    </div>
+                    <div className="flex justify-between py-1 border-b border-[#EAE6DD]">
+                      <span className="text-[#667085]">Repayment Tenure:</span>
+                      <span className="font-bold text-[#276749]">{getTenureDisplay(tenureYears, tenureMonths)} ({totalTenureMonths} Mos)</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-[#EAE6DD]">
                       <span className="text-[#667085]">Monthly Installment (EMI):</span>
