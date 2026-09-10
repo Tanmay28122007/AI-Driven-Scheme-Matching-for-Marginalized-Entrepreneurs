@@ -282,6 +282,23 @@ export function App() {
           />
         );
       case 'admin-dashboard':
+        if (userRole === 'Applicant') {
+          return (
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-[60vh]">
+              <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-4">
+                <AlertCircle className="w-8 h-8" />
+              </div>
+              <h2 className="text-2xl font-serif text-[#36453B] font-bold mb-2">Access Restricted</h2>
+              <p className="text-sm text-[#556358] max-w-md mb-6">The Admin Dashboard is only accessible to authorized administrators. You are currently logged in as an Applicant.</p>
+              <button 
+                onClick={() => setCurrentView('scheme-recommendations')}
+                className="px-5 py-2.5 bg-[#467A63] hover:bg-[#36604D] text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+              >
+                Return to Government Schemes
+              </button>
+            </div>
+          );
+        }
         return (
           <AdminDashboard 
             adminEmail={loggedInEmail || 'Tanmay123@gmail.com'}
@@ -502,17 +519,31 @@ export function App() {
               <span>{loggedInEmail && userRole === 'Applicant' ? 'My Portal' : 'Applicant'}</span>
             </button>
 
-            <button
-              onClick={() => setCurrentView('login-admin')}
-              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                currentView === 'login-admin' || currentView === 'admin-dashboard'
-                  ? 'bg-[#A85832] text-white'
-                  : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358]'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Admin
-            </button>
+            {/* Admin Button - Hidden once user clicks Applicant or is in the Applicant tab/portal */}
+            {userRole !== 'Applicant' && 
+             currentView !== 'login-applicant' && 
+             currentView !== 'register-applicant' && 
+             currentView !== 'onboarding-applicant' && 
+             currentView !== 'scheme-recommendations' && 
+             currentView !== 'finance-lounge' && (
+              <button
+                onClick={() => {
+                  if (loggedInEmail && userRole === 'Admin') {
+                    setCurrentView('admin-dashboard');
+                  } else {
+                    setCurrentView('login-admin');
+                  }
+                }}
+                className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  currentView === 'login-admin' || currentView === 'admin-dashboard'
+                    ? 'bg-[#A85832] text-white'
+                    : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358]'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Admin
+              </button>
+            )}
 
             {/* User Session & Logout if logged in */}
             {loggedInEmail && (
