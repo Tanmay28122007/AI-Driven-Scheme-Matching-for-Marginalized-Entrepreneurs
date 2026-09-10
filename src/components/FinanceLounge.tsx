@@ -808,179 +808,179 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
             <div className="border border-[#E2DDD3] rounded-2xl overflow-hidden shadow-sm">
               {/* Top Banner: Repayment Metrics Comparison */}
               {/* Top Banner: Repayment Metrics Comparison */}
-              <div className="bg-gradient-to-r from-[#1E2922] via-[#2A372E] to-[#1E2922] text-white p-6 sm:p-8">
-                <div className="text-xs sm:text-sm font-bold text-[#9AE6B4] uppercase tracking-wider mb-3">
+              <div className="bg-gradient-to-r from-[#1E2922] via-[#2A372E] to-[#1E2922] text-white p-5 sm:p-6">
+                <div className="text-xs font-bold text-[#9AE6B4] uppercase tracking-wider mb-3">
                   Financial Repayment Breakdown Summary
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Monthly EMI */}
-                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
-                    <div className="text-xs sm:text-sm text-[#CBD5E1] uppercase font-semibold mb-1">
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+                    <div className="text-xs text-[#CBD5E1] uppercase font-semibold mb-1">
                       Monthly EMI (Bank)
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    <div className="text-xl sm:text-2xl font-bold text-white tracking-tight tabular-nums">
                       {formatCurrency(bankMetrics.monthlyEmi)}
                     </div>
-                    <div className="text-xs text-[#A7F3D0] mt-1 font-medium">
+                    <div className="text-[11px] text-[#A7F3D0] mt-1 font-medium">
                       At {interestRate.toFixed(2)}% over {getTenureDisplay(tenureYears, tenureMonths)}
                     </div>
                   </div>
 
                   {/* Total Interest Paid to Bank */}
-                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
-                    <div className="text-xs sm:text-sm text-[#CBD5E1] uppercase font-semibold mb-1">
-                      Total Interest Paid to Bank
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+                    <div className="text-xs text-[#CBD5E1] uppercase font-semibold mb-1">
+                      Total Interest (Bank)
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-[#FCA5A5] tracking-tight">
+                    <div className="text-xl sm:text-2xl font-bold text-[#FCA5A5] tracking-tight tabular-nums">
                       {formatCurrency(bankMetrics.totalInterest)}
                     </div>
-                    <div className="text-xs text-[#CBD5E1] mt-1">
+                    <div className="text-[11px] text-[#CBD5E1] mt-1">
                       Cost of borrowing
                     </div>
                   </div>
 
                   {/* Total Amount (Principal + Interest) */}
-                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
-                    <div className="text-xs sm:text-sm text-[#CBD5E1] uppercase font-semibold mb-1">
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10">
+                    <div className="text-xs text-[#CBD5E1] uppercase font-semibold mb-1">
                       Total Payable (Bank)
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    <div className="text-xl sm:text-2xl font-bold text-white tracking-tight tabular-nums">
                       {formatCurrency(bankMetrics.totalPayment)}
                     </div>
-                    <div className="text-xs text-[#CBD5E1] mt-1">
+                    <div className="text-[11px] text-[#CBD5E1] mt-1">
                       Principal + Bank Interest
                     </div>
                   </div>
 
                   {/* Total Interest Saved under Government Scheme */}
-                  <div className="bg-gradient-to-br from-[#059669] to-[#047857] text-white rounded-xl p-4 border border-[#34D399]/40 shadow-lg">
-                    <div className="text-xs sm:text-sm text-[#D1FAE5] uppercase font-extrabold flex items-center gap-1.5 mb-1">
-                      <Sparkles className="w-4 h-4 text-yellow-300" />
-                      Interest Saved with Govt!
+                  <div className="bg-gradient-to-br from-[#059669] to-[#047857] text-white rounded-xl p-3.5 border border-[#34D399]/40 shadow-md">
+                    <div className="text-xs text-[#D1FAE5] uppercase font-bold flex items-center gap-1 mb-1">
+                      <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+                      Interest Saved!
                     </div>
-                    <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    <div className="text-xl sm:text-2xl font-extrabold text-white tracking-tight tabular-nums">
                       {formatCurrency(interestSaved)}
                     </div>
-                    <div className="text-xs text-[#ECFDF5] mt-1 font-semibold">
+                    <div className="text-[11px] text-[#ECFDF5] mt-1 font-medium">
                       Under {concessionalRate}% MoSJE Scheme
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Detailed Comparative Row with Large High-Contrast Typography */}
-              <div className="bg-white p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
+              {/* Detailed Comparative Row with Balanced Typography */}
+              <div className="bg-white p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
                 {/* Column 1: Commercial Bank Breakdown */}
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#FDF2EC] text-[#C2410C] flex items-center justify-center">
-                        <Building2 className="w-5 h-5" />
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-[#FDF2EC] text-[#C2410C] flex items-center justify-center">
+                        <Building2 className="w-4 h-4" />
                       </div>
-                      <span className="text-lg sm:text-xl font-bold text-[#1F2937]">
+                      <span className="text-base font-bold text-[#1F2937]">
                         Commercial Bank Loan Option
                       </span>
                     </div>
-                    <span className="text-xs sm:text-sm bg-[#FDF2EC] text-[#C2410C] font-bold px-3 py-1 rounded-full border border-[#FED7AA]">
+                    <span className="text-xs bg-[#FDF2EC] text-[#C2410C] font-semibold px-2.5 py-0.5 rounded-full border border-[#FED7AA]">
                       Standard Market Rate
                     </span>
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Loan Principal:</span>
-                      <span className="text-base sm:text-xl font-bold text-[#111827] tabular-nums">{formatCurrency(loanAmount)}</span>
+                  <div className="space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Loan Principal:</span>
+                      <span className="font-semibold text-[#111827] tabular-nums">{formatCurrency(loanAmount)}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Interest Rate (% p.a.):</span>
-                      <span className="text-base sm:text-xl font-bold text-[#111827] tabular-nums">{interestRate.toFixed(2)}%</span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Interest Rate (% p.a.):</span>
+                      <span className="font-semibold text-[#111827] tabular-nums">{interestRate.toFixed(2)}%</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Repayment Tenure:</span>
-                      <span className="text-base sm:text-lg font-bold text-[#111827] tabular-nums">{getTenureDisplay(tenureYears, tenureMonths)} ({totalTenureMonths} Mos)</span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Repayment Tenure:</span>
+                      <span className="font-semibold text-[#111827] tabular-nums">{getTenureDisplay(tenureYears, tenureMonths)} ({totalTenureMonths} Mos)</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Monthly Installment (EMI):</span>
-                      <span className="text-lg sm:text-2xl font-black text-[#111827] tabular-nums">{formatCurrency(bankMetrics.monthlyEmi)} <span className="text-sm font-semibold text-[#6B7280]">/ mo</span></span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Monthly Installment (EMI):</span>
+                      <span className="text-base font-bold text-[#111827] tabular-nums">{formatCurrency(bankMetrics.monthlyEmi)} <span className="text-xs font-normal text-[#6B7280]">/ mo</span></span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-bold text-[#DC2626]">Total Interest Paid to Bank:</span>
-                      <span className="text-lg sm:text-2xl font-black text-[#DC2626] tabular-nums">{formatCurrency(bankMetrics.totalInterest)}</span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-semibold text-[#DC2626]">Total Interest Paid to Bank:</span>
+                      <span className="text-base font-bold text-[#DC2626] tabular-nums">{formatCurrency(bankMetrics.totalInterest)}</span>
                     </div>
 
-                    {/* Prominent Highlight Box for Total Amount Payable */}
-                    <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-4 mt-3 flex items-center justify-between">
-                      <span className="text-base sm:text-lg font-extrabold text-[#1F2937]">Total Amount Payable:</span>
-                      <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#111827] tabular-nums">{formatCurrency(bankMetrics.totalPayment)}</span>
+                    {/* Highlight Box for Total Amount Payable */}
+                    <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-3 mt-2 flex items-center justify-between">
+                      <span className="text-sm font-bold text-[#1F2937]">Total Amount Payable:</span>
+                      <span className="text-lg font-bold text-[#111827] tabular-nums">{formatCurrency(bankMetrics.totalPayment)}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Column 2: MoSJE Concessional Scheme Breakdown */}
-                <div className="pt-6 md:pt-0 md:pl-8 space-y-4">
+                <div className="pt-5 md:pt-0 md:pl-6 space-y-3.5">
                   <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
-                        <Landmark className="w-5 h-5" />
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
+                        <Landmark className="w-4 h-4" />
                       </div>
-                      <span className="text-lg sm:text-xl font-bold text-[#064E3B]">
+                      <span className="text-base font-bold text-[#064E3B]">
                         MoSJE Government Scheme Option
                       </span>
                     </div>
-                    <span className="text-xs sm:text-sm bg-[#ECFDF5] text-[#047857] font-bold px-3 py-1 rounded-full border border-[#A7F3D0]">
+                    <span className="text-xs bg-[#ECFDF5] text-[#047857] font-semibold px-2.5 py-0.5 rounded-full border border-[#A7F3D0]">
                       Concessional {concessionalRate}% p.a.
                     </span>
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Loan Principal:</span>
-                      <span className="text-base sm:text-xl font-bold text-[#111827] tabular-nums">{formatCurrency(loanAmount)}</span>
+                  <div className="space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Loan Principal:</span>
+                      <span className="font-semibold text-[#111827] tabular-nums">{formatCurrency(loanAmount)}</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Subsidized Interest Rate:</span>
-                      <span className="text-base sm:text-xl font-bold text-[#047857] tabular-nums">{concessionalRate.toFixed(2)}% (MoSJE)</span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Subsidized Interest Rate:</span>
+                      <span className="font-semibold text-[#047857] tabular-nums">{concessionalRate.toFixed(2)}% (MoSJE)</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Repayment Tenure:</span>
-                      <span className="text-base sm:text-lg font-bold text-[#047857] tabular-nums">{getTenureDisplay(tenureYears, tenureMonths)} ({totalTenureMonths} Mos)</span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Repayment Tenure:</span>
+                      <span className="font-semibold text-[#047857] tabular-nums">{getTenureDisplay(tenureYears, tenureMonths)} ({totalTenureMonths} Mos)</span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-semibold text-[#4B5563]">Monthly Installment (EMI):</span>
-                      <span className="text-lg sm:text-2xl font-black text-[#047857] tabular-nums">{formatCurrency(govtMetrics.monthlyEmi)} <span className="text-sm font-semibold text-[#6B7280]">/ mo</span></span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-medium text-[#4B5563]">Monthly Installment (EMI):</span>
+                      <span className="text-base font-bold text-[#047857] tabular-nums">{formatCurrency(govtMetrics.monthlyEmi)} <span className="text-xs font-normal text-[#6B7280]">/ mo</span></span>
                     </div>
 
-                    <div className="flex items-center justify-between py-2 border-b border-[#F3F4F6]">
-                      <span className="text-base sm:text-lg font-bold text-[#047857]">Interest Paid with Scheme:</span>
-                      <span className="text-lg sm:text-2xl font-black text-[#047857] tabular-nums">{formatCurrency(govtMetrics.totalInterest)}</span>
+                    <div className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6]">
+                      <span className="font-semibold text-[#047857]">Interest Paid with Scheme:</span>
+                      <span className="text-base font-bold text-[#047857] tabular-nums">{formatCurrency(govtMetrics.totalInterest)}</span>
                     </div>
 
-                    {/* Prominent Highlight Box for Total Amount with Scheme */}
-                    <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-4 mt-3 flex items-center justify-between">
-                      <span className="text-base sm:text-lg font-extrabold text-[#064E3B]">Total Amount with Scheme:</span>
-                      <span className="text-xl sm:text-2xl lg:text-3xl font-black text-[#047857] tabular-nums">{formatCurrency(govtMetrics.totalPayment)}</span>
+                    {/* Highlight Box for Total Amount with Scheme */}
+                    <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3 mt-2 flex items-center justify-between">
+                      <span className="text-sm font-bold text-[#064E3B]">Total Amount with Scheme:</span>
+                      <span className="text-lg font-bold text-[#047857] tabular-nums">{formatCurrency(govtMetrics.totalPayment)}</span>
                     </div>
                   </div>
 
                   {/* Net Savings Callout Card */}
-                  <div className="bg-gradient-to-r from-[#ECFDF5] via-[#D1FAE5] to-[#E6F4EA] border-2 border-[#10B981]/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm mt-4">
+                  <div className="bg-gradient-to-r from-[#ECFDF5] via-[#D1FAE5] to-[#E6F4EA] border border-[#10B981]/40 rounded-xl p-3.5 flex items-center justify-between gap-3 shadow-xs mt-3">
                     <div>
-                      <div className="text-sm sm:text-base font-extrabold text-[#065F46] uppercase tracking-wider flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-emerald-600" />
-                        Your Total Net Benefit
+                      <div className="text-xs font-bold text-[#065F46] uppercase tracking-wider flex items-center gap-1">
+                        <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                        Total Net Benefit
                       </div>
-                      <div className="text-sm font-semibold text-[#047857] mt-0.5">
-                        Lower EMI by {formatCurrency(emiSaved)} every month
+                      <div className="text-xs font-medium text-[#047857] mt-0.5">
+                        Save {formatCurrency(emiSaved)}/month on EMI
                       </div>
                     </div>
-                    <div className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#064E3B] tabular-nums">
+                    <div className="text-lg sm:text-xl font-black text-[#064E3B] tabular-nums">
                       Save {formatCurrency(interestSaved)}
                     </div>
                   </div>
