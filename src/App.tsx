@@ -81,9 +81,21 @@ export function App() {
       }
     };
 
+    const handleSessionTerminatedEvent = (e: any) => {
+      const sessId = e.detail?.sessionId;
+      if (activeSessionId && activeSessionId === sessId) {
+        setTerminatedNotice(`Session (${sessId}) was terminated.`);
+        setActiveSessionId('');
+        setLoggedInEmail('');
+        setApplicantData(null);
+        setCurrentView('home');
+      }
+    };
+
     window.addEventListener('storage', handleLockdownEvent);
     window.addEventListener('sahay_lockdown_changed', handleLockdownEvent);
     window.addEventListener('sahay_user_terminated', handleUserTerminatedEvent as EventListener);
+    window.addEventListener('sahay_session_terminated', handleSessionTerminatedEvent as EventListener);
     window.addEventListener('beforeunload', handleBeforeUnload);
 
     return () => {
@@ -91,6 +103,7 @@ export function App() {
       window.removeEventListener('storage', handleLockdownEvent);
       window.removeEventListener('sahay_lockdown_changed', handleLockdownEvent);
       window.removeEventListener('sahay_user_terminated', handleUserTerminatedEvent as EventListener);
+      window.removeEventListener('sahay_session_terminated', handleSessionTerminatedEvent as EventListener);
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, [activeSessionId, loggedInEmail]);

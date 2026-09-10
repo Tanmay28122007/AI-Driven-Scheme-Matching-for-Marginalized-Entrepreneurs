@@ -1,3 +1,9 @@
+import { 
+  syncSessionToSupabase, 
+  terminateSessionInSupabase, 
+  syncLockdownToSupabase 
+} from '../lib/supabaseClient';
+
 export interface UserSession {
   id: string;
   email: string;
@@ -18,6 +24,7 @@ export interface WebsiteLockdownState {
 }
 
 const STORAGE_SESSIONS = 'sahay_sessions';
+const STORAGE_CURRENT_SESSION_ID = 'sahay_current_session_id';
 const STORAGE_TERMINATED_IDS = 'sahay_terminated_ids';
 const STORAGE_LOCKDOWN = 'sahay_website_lockdown';
 
@@ -78,9 +85,20 @@ export function startUserSession(email: string, role: 'Applicant' | 'Admin'): Us
     deviceInfo: getClientDeviceInfo()
   };
 
+  // Set as current active session
+  try {
+    localStorage.setItem(STORAGE_CURRENT_SESSION_ID, sessionId);
+  } catch (e) {
+    // ignore
+  }
+
   // Prepend to top of list
   sessions.unshift(newSession);
   saveSessions(sessions);
+
+  // Sync to Supabase Primary DB
+  syncSessionToSupabase(newSession).catch(() => {});
+
   return newSession;
 }
 
@@ -93,6 +111,8 @@ export function updateSessionHeartbeat(sessionId: string): void {
     sessions[idx].lastHeartbeat = now;
     sessions[idx].durationSeconds = Math.max(0, Math.floor((now - sessions[idx].loginTime) / 1000));
     saveSessions(sessions);
+    // Background sync to Supabase
+    syncSessionToSupabase(sessions[idx]).catch(() => {});
   }
 }
 
@@ -106,7 +126,70 @@ export function endUserSession(sessionId: string): void {
     sessions[idx].durationSeconds = Math.max(0, Math.floor((now - sessions[idx].loginTime) / 1000));
     sessions[idx].status = 'logged_out';
     saveSessions(sessions);
+    syncSessionToSupabase(sessions[idx]).catch(() => {});
   }
+  if (localStorage.getItem(STORAGE_CURRENT_SESSION_ID) === sessionId) {
+    localStorage.removeItem(STORAGE_CURRENT_SESSION_ID);
+  }
+}
+
+/**
+ * Terminate a specific session by its unique session ID.
+ * Updates Supabase Primary Database, marks session terminated locally,
+ * and notifies active windows.
+ */
+export function terminateSessionById(sessionId: string, reason: string = 'Terminated via Admin Portal'): void {
+  if (!sessionId) return;
+  const sessions = getAllSessions();
+  const idx = sessions.findIndex(s => s.id === sessionId);
+  const now = Date.now();
+
+  let targetEmail = '';
+  if (idx !== -1) {
+    targetEmail = sessions[idx].email;
+    sessions[idx].logoutTime = now;
+    sessions[idx].durationSeconds = Math.max(0, Math.floor((now - sessions[idx].loginTime) / 1000));
+    sessions[idx].status = 'terminated';
+    saveSessions(sessions);
+  }
+
+  // Clear current active session pointer if matched
+  if (localStorage.getItem(STORAGE_CURRENT_SESSION_ID) === sessionId) {
+    localStorage.removeItem(STORAGE_CURRENT_SESSION_ID);
+  }
+
+  // Sync termination to Supabase user_sessions table
+  terminateSessionInSupabase(sessionId).catch(() => {});
+
+  // Dispatch custom event for UI reactivity
+  window.dispatchEvent(new CustomEvent('sahay_session_terminated', { 
+    detail: { sessionId, email: targetEmail, reason } 
+  }));
+}
+
+/**
+ * Get or initialize the singular active session for the currently logged-in person.
+ */
+export function getCurrentUserActiveSession(email: string, role: 'Applicant' | 'Admin' = 'Admin'): UserSession {
+  const cleanEmail = (email || 'Tanmay123@gmail.com').trim().toLowerCase();
+  const currentId = localStorage.getItem(STORAGE_CURRENT_SESSION_ID);
+  const sessions = getAllSessions();
+
+  if (currentId) {
+    const found = sessions.find(s => s.id === currentId && s.status === 'active');
+    if (found) return found;
+  }
+
+  const existingActive = sessions.find(
+    s => s.email.trim().toLowerCase() === cleanEmail && s.status === 'active'
+  );
+  if (existingActive) {
+    localStorage.setItem(STORAGE_CURRENT_SESSION_ID, existingActive.id);
+    return existingActive;
+  }
+
+  // Clean initialization of single active session for logged-in user
+  return startUserSession(cleanEmail, role);
 }
 
 const MASTER_ADMIN_EMAIL = 'tanmay123@gmail.com';
@@ -219,6 +302,7 @@ export function setWebsiteLockdown(locked: boolean, reason?: string, by?: string
     reason: locked ? (reason || 'Emergency shutdown triggered via Central MoSJE Admin Console') : undefined
   };
   localStorage.setItem(STORAGE_LOCKDOWN, JSON.stringify(state));
+  syncLockdownToSupabase(state).catch(() => {});
   window.dispatchEvent(new CustomEvent('sahay_lockdown_changed', { detail: state }));
 }
 

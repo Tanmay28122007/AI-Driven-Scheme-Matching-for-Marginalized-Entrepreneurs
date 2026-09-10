@@ -201,15 +201,16 @@ export async function saveApplicantProfileToDatabase(
       updated_at: new Date().toISOString()
     }, { onConflict: 'email' });
 
-    // Upsert applicant profile
+    // Safely save applicant profile
+    await supabase.from('applicant_profiles').delete().eq('user_email', normalizedEmail);
     const { error } = await supabase
       .from('applicant_profiles')
-      .upsert({
+      .insert({
         user_email: normalizedEmail,
         profile_data: profileData,
         matched_schemes: matchedSchemes,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'user_email' });
+      });
 
     if (error) {
       console.warn('Failed to save profile to Supabase:', error.message);
@@ -420,12 +421,100 @@ export async function getDatabaseStatus(): Promise<{
 }
 
 /**
+ * Sync active user session to Supabase user_sessions table.
+ */
+export async function syncSessionToSupabase(session: any): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase || !session?.id) return;
+
+  try {
+    await supabase.from('user_sessions').upsert({
+      id: session.id,
+      email: session.email,
+      role: session.role,
+      login_time: session.loginTime,
+      last_heartbeat: session.lastHeartbeat,
+      logout_time: session.logoutTime || null,
+      duration_seconds: session.durationSeconds || 0,
+      status: session.status || 'active',
+      device_info: session.deviceInfo || 'Desktop Web Client'
+    }, { onConflict: 'id' });
+  } catch (err) {
+    // Non-blocking background sync
+  }
+}
+
+/**
+ * Mark a specific session as terminated in Supabase.
+ */
+export async function terminateSessionInSupabase(sessionId: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase || !sessionId) return;
+
+  try {
+    const now = Date.now();
+    await supabase
+      .from('user_sessions')
+      .update({
+        status: 'terminated',
+        logout_time: now
+      })
+      .eq('id', sessionId);
+  } catch (err) {
+    // Non-blocking
+  }
+}
+
+/**
+ * Sync website lockdown state to Supabase system_settings table.
+ */
+export async function syncLockdownToSupabase(lockdownState: any): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+
+  try {
+    await supabase.from('system_settings').upsert({
+      key: 'website_lockdown',
+      value: lockdownState,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+  } catch (err) {
+    // Non-blocking
+  }
+}
+
+/**
+ * Fetch remote website lockdown state from Supabase.
+ */
+export async function getLockdownFromDatabase(): Promise<any | null> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('system_settings')
+      .select('value')
+      .eq('key', 'website_lockdown')
+      .maybeSingle();
+
+    if (!error && data?.value) {
+      return data.value;
+    }
+  } catch (err) {
+    // Non-blocking
+  }
+  return null;
+}
+
+/**
  * Trigger transfer of the local dataset to Supabase via backend API or direct client.
  */
 export async function transferDatasetToSupabase(): Promise<{
   success: boolean;
   schemesCount?: number;
   partnersCount?: number;
+  usersCount?: number;
+  sessionsCount?: number;
   error?: string;
 }> {
   try {
@@ -493,13 +582,46 @@ export async function transferDatasetToSupabase(): Promise<{
       online_portal_url: p.onlinePortalUrl
     }));
 
+    // Upsert schemes & partners
     await supabase.from('schemes').upsert(formattedSchemes, { onConflict: 'id' });
     await supabase.from('channel_partners').upsert(formattedPartners, { onConflict: 'id' });
+
+    // Sync Master Admin & registered users
+    const usersToSync = [
+      {
+        email: 'tanmay123@gmail.com',
+        name: 'Tanmay (Super Administrator)',
+        password: '123@123',
+        role: 'Admin',
+        is_permanent: true,
+        is_terminated: false,
+        updated_at: new Date().toISOString()
+      },
+      {
+        email: 'applicant@demo.in',
+        name: 'Ramesh Kumar (SC Entrepreneur)',
+        password: 'demo@123',
+        role: 'Applicant',
+        is_permanent: false,
+        is_terminated: false,
+        updated_at: new Date().toISOString()
+      }
+    ];
+    await supabase.from('app_users').upsert(usersToSync, { onConflict: 'email' });
+
+    // Sync system settings
+    await supabase.from('system_settings').upsert({
+      key: 'website_lockdown',
+      value: { isLocked: false, reason: '', updatedBy: 'tanmay123@gmail.com' },
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
 
     return {
       success: true,
       schemesCount: formattedSchemes.length,
-      partnersCount: formattedPartners.length
+      partnersCount: formattedPartners.length,
+      usersCount: usersToSync.length,
+      sessionsCount: 1
     };
   } catch (err: any) {
     return { success: false, error: err.message };

@@ -104,11 +104,10 @@ export async function transferDatasetToSupabase() {
     }
     console.log(`✅ Successfully transferred ${partnersData?.length || formattedPartners.length} channel partners to 'channel_partners' table.`);
 
-    // 3. Ensure Master Admin in app_users
-    console.log(`\n⏳ Ensuring Master Admin (tanmay123@gmail.com) in 'app_users'...`);
-    const { error: userError } = await supabase
-      .from('app_users')
-      .upsert({
+    // 3. Ensure Master Admin & Default Applicant in app_users
+    console.log(`\n⏳ Transferring Accounts to 'app_users'...`);
+    const usersToSync = [
+      {
         email: 'tanmay123@gmail.com',
         name: 'Tanmay (Super Administrator)',
         password: '123@123',
@@ -116,29 +115,122 @@ export async function transferDatasetToSupabase() {
         is_permanent: true,
         is_terminated: false,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'email' });
+      },
+      {
+        email: 'applicant@demo.in',
+        name: 'Ramesh Kumar (SC Entrepreneur)',
+        password: 'demo@123',
+        role: 'Applicant',
+        is_permanent: false,
+        is_terminated: false,
+        updated_at: new Date().toISOString()
+      }
+    ];
+
+    const { error: userError } = await supabase
+      .from('app_users')
+      .upsert(usersToSync, { onConflict: 'email' });
 
     if (userError) {
       console.warn(`Note on app_users seed: ${userError.message}`);
     } else {
-      console.log(`✅ Master Admin verified in Supabase.`);
+      console.log(`✅ App users (${usersToSync.length}) synchronized with Supabase.`);
     }
 
-    // 4. Verify Final Counts
+    // 4. Transfer Applicant Profile Sample to applicant_profiles
+    console.log(`\n⏳ Transferring Applicant Profiles to 'applicant_profiles'...`);
+    const sampleProfile = {
+      fullName: 'Ramesh Kumar',
+      socialCategory: 'SC',
+      annualFamilyIncome: '180000',
+      gender: 'Male',
+      state: 'Maharashtra',
+      district: 'Pune',
+      city: 'Pune',
+      pincode: '411001',
+      requirementType: 'Service Enterprise Expansion',
+      estimatedProjectCost: '500000',
+      educationLevel: 'Graduate',
+      hasExistingBankLoan: false,
+      priorDefaultRecord: false
+    };
+
+    await supabase.from('applicant_profiles').delete().eq('user_email', 'applicant@demo.in');
+    const { error: profileError } = await supabase
+      .from('applicant_profiles')
+      .insert({
+        user_email: 'applicant@demo.in',
+        profile_data: sampleProfile,
+        matched_schemes: ['nsfdc_tl_01', 'pm_mudra_kishore'],
+        updated_at: new Date().toISOString()
+      });
+
+    if (profileError) {
+      console.warn(`Note on applicant_profiles sync: ${profileError.message}`);
+    } else {
+      console.log(`✅ Sample applicant profile synchronized with Supabase.`);
+    }
+
+    // 5. Transfer Active Admin Session to user_sessions
+    console.log(`\n⏳ Transferring Initial Session to 'user_sessions'...`);
+    const now = Date.now();
+    const { error: sessionError } = await supabase
+      .from('user_sessions')
+      .upsert({
+        id: 'sess_admin_primary_' + now,
+        email: 'tanmay123@gmail.com',
+        role: 'Admin',
+        login_time: now,
+        last_heartbeat: now,
+        duration_seconds: 0,
+        status: 'active',
+        device_info: 'Primary Cloud Session',
+        created_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+
+    if (sessionError) {
+      console.warn(`Note on user_sessions sync: ${sessionError.message}`);
+    } else {
+      console.log(`✅ Active master session logged in Supabase user_sessions.`);
+    }
+
+    // 6. Transfer System Settings (website_lockdown)
+    console.log(`\n⏳ Initializing System Settings in 'system_settings'...`);
+    const { error: settingsError } = await supabase
+      .from('system_settings')
+      .upsert({
+        key: 'website_lockdown',
+        value: { isLocked: false, reason: '', updatedBy: 'tanmay123@gmail.com' },
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+
+    if (settingsError) {
+      console.warn(`Note on system_settings sync: ${settingsError.message}`);
+    } else {
+      console.log(`✅ System settings (website_lockdown) active in Supabase.`);
+    }
+
+    // 7. Verify Final Counts
     const { count: countSchemes } = await supabase.from('schemes').select('*', { count: 'exact', head: true });
     const { count: countPartners } = await supabase.from('channel_partners').select('*', { count: 'exact', head: true });
+    const { count: countUsers } = await supabase.from('app_users').select('*', { count: 'exact', head: true });
+    const { count: countSessions } = await supabase.from('user_sessions').select('*', { count: 'exact', head: true });
 
     console.log('\n======================================================');
-    console.log('🎉 Transfer Complete! Supabase is now Primary Database');
+    console.log('🎉 Transfer Complete! ALL Datasets Synced to Supabase');
     console.log('======================================================');
     console.log(`📊 Schemes in Supabase:          ${countSchemes ?? formattedSchemes.length}`);
     console.log(`🏛️ Channel Partners in Supabase: ${countPartners ?? formattedPartners.length}`);
+    console.log(`👤 Users in Supabase:            ${countUsers ?? usersToSync.length}`);
+    console.log(`🕒 Sessions in Supabase:         ${countSessions ?? 1}`);
     console.log('======================================================\n');
 
     return {
       success: true,
       schemesCount: countSchemes ?? formattedSchemes.length,
-      partnersCount: countPartners ?? formattedPartners.length
+      partnersCount: countPartners ?? formattedPartners.length,
+      usersCount: countUsers ?? usersToSync.length,
+      sessionsCount: countSessions ?? 1
     };
   } catch (err: any) {
     console.error('❌ Error during Supabase transfer:', err.message || err);

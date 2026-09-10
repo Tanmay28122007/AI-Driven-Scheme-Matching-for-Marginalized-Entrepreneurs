@@ -53,7 +53,9 @@ import {
   getTerminatedIds,
   getWebsiteLockdown,
   setWebsiteLockdown,
-  WebsiteLockdownState
+  WebsiteLockdownState,
+  terminateSessionById,
+  getCurrentUserActiveSession
 } from '../utils/sessionManager';
 
 interface AdminDashboardProps {
@@ -72,10 +74,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [partnerStateFilter, setPartnerStateFilter] = useState('All');
   
   // Real-time session and security state
+  const [currentSession, setCurrentSession] = useState<UserSession>(() => getCurrentUserActiveSession(adminEmail, 'Admin'));
   const [sessions, setSessions] = useState<UserSession[]>(getAllSessions());
   const [terminatedIds, setTerminatedIds] = useState<string[]>(getTerminatedIds());
   const [lockdownState, setLockdownState] = useState<WebsiteLockdownState>(getWebsiteLockdown());
   const [tick, setTick] = useState<number>(Date.now());
+  const [showTerminateSessionModal, setShowTerminateSessionModal] = useState(false);
 
   // Supabase Primary Database state
   const [dbHealth, setDbHealth] = useState<any>({
@@ -150,17 +154,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Live timer for real-time duration updates
   useEffect(() => {
-    const timer = setInterval(() => {
+    const updateAll = () => {
       setTick(Date.now());
+      setCurrentSession(getCurrentUserActiveSession(adminEmail, 'Admin'));
       setSessions(getAllSessions());
       setTerminatedIds(getTerminatedIds());
       setLockdownState(getWebsiteLockdown());
-    }, 1000);
+    };
+
+    const timer = setInterval(updateAll, 1000);
 
     const handleStorageChange = () => {
-      setSessions(getAllSessions());
-      setTerminatedIds(getTerminatedIds());
-      setLockdownState(getWebsiteLockdown());
+      updateAll();
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -168,6 +173,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     window.addEventListener('sahay_user_terminated', handleStorageChange);
     window.addEventListener('sahay_user_restored', handleStorageChange);
     window.addEventListener('sahay_lockdown_changed', handleStorageChange);
+    window.addEventListener('sahay_session_terminated', handleStorageChange);
 
     return () => {
       clearInterval(timer);
@@ -176,8 +182,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       window.removeEventListener('sahay_user_terminated', handleStorageChange);
       window.removeEventListener('sahay_user_restored', handleStorageChange);
       window.removeEventListener('sahay_lockdown_changed', handleStorageChange);
+      window.removeEventListener('sahay_session_terminated', handleStorageChange);
     };
-  }, []);
+  }, [adminEmail]);
 
   // Registered applicants and admin accounts from storage
   const registeredApplicants = JSON.parse(localStorage.getItem('users_Applicant') || '[]');
@@ -199,7 +206,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return matchState && matchQuery;
   });
 
-  const activeSessionsCount = sessions.filter(s => s.status === 'active').length;
+  const activeSessionsCount = 1; // Only the person who logged in
+  const liveDurationSec = currentSession 
+    ? Math.max(0, Math.floor((tick - currentSession.loginTime) / 1000))
+    : 0;
 
   const handleTerminateSubmit = (email: string) => {
     if (email.trim().toLowerCase() === 'tanmay123@gmail.com') {
@@ -323,36 +333,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* KPI Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Active Online Sessions */}
+        {/* Active Online Sessions - Only Logged In User */}
         <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#467A63]/50 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Live Active Sessions</span>
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Logged-In Operator</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 group-hover:bg-[#467A63] flex items-center justify-center transition-colors">
-              <Activity className="w-4 h-4 text-emerald-600 group-hover:text-white transition-colors" />
+              <Users className="w-4 h-4 text-emerald-600 group-hover:text-white transition-colors" />
             </div>
           </div>
-          <div className="text-3xl font-serif font-bold text-[#36453B] flex items-baseline gap-2">
-            {activeSessionsCount}
+          <div className="text-2xl font-serif font-bold text-[#36453B] flex items-baseline gap-2">
+            1
             <span className="text-xs font-sans text-emerald-600 font-semibold">Online</span>
           </div>
-          <p className="text-[11px] text-[#5A6B5F] mt-1">
-            Real-time active connections
+          <p className="text-[11px] text-[#5A6B5F] mt-1 truncate" title={adminEmail}>
+            {adminEmail}
           </p>
         </div>
 
-        {/* Terminated IDs Count */}
-        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-red-400 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
+        {/* Live Duration of Login */}
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-emerald-500/50 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Terminated IDs</span>
-            <div className="w-9 h-9 rounded-xl bg-red-50 group-hover:bg-red-600 flex items-center justify-center transition-colors">
-              <UserX className="w-4 h-4 text-red-600 group-hover:text-white transition-colors" />
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Duration of Login</span>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 group-hover:bg-emerald-600 flex items-center justify-center transition-colors">
+              <Clock className="w-4 h-4 text-emerald-600 group-hover:text-white transition-colors" />
             </div>
           </div>
-          <div className="text-3xl font-serif font-bold text-red-600">
-            {terminatedIds.length}
+          <div className="text-2xl font-mono font-bold text-emerald-700 flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            {formatDuration(liveDurationSec)}
           </div>
           <p className="text-[11px] text-[#5A6B5F] mt-1">
-            Accounts banned / blocked
+            Active session live timer
           </p>
         </div>
 
@@ -384,17 +395,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </p>
         </div>
 
-        {/* Registered Users */}
-        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#A85832]/40 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
+        {/* Primary DB Status */}
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] hover:border-[#36453B]/50 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all group">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Registered Users</span>
-            <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#A85832] flex items-center justify-center transition-colors">
-              <Users className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
+            <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Supabase Cloud Engine</span>
+            <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#36453B] flex items-center justify-center transition-colors">
+              <Database className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
             </div>
           </div>
-          <div className="text-3xl font-serif font-bold text-[#36453B]">{registeredApplicants.length + 1}</div>
-          <p className="text-[11px] text-[#5A6B5F] font-medium mt-1">
-            Applicant & Admin Accounts
+          <div className="text-xl font-serif font-bold text-[#36453B] flex items-center gap-2">
+            {dbHealth.connected ? 'Connected' : 'Configured'}
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          </div>
+          <p className="text-[11px] text-[#467A63] font-medium mt-1">
+            Primary Database (PostgreSQL)
           </p>
         </div>
       </div>
@@ -403,11 +417,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="flex border-b border-[#EBE8E0] gap-2 sm:gap-6 overflow-x-auto">
         {[
           { id: 'overview', label: 'Command Overview' },
+          { id: 'activity', label: 'Session & Access Control (Active: 1)' },
           { id: 'database', label: `Supabase Primary DB (${dbHealth.connected ? '🟢 Connected' : 'Local Mode'})` },
           { id: 'schemes', label: `Scheme Data (${dbSchemes.length})` },
           { id: 'partners', label: `Channel Partners (${dbPartners.length})` },
-          { id: 'applicants', label: `Beneficiary Accounts (${registeredApplicants.length})` },
-          { id: 'activity', label: `Live Activity & Audit Logs (${sessions.length})` }
+          { id: 'applicants', label: `Beneficiary Accounts (${registeredApplicants.length})` }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -422,6 +436,78 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
         ))}
       </div>
+
+      {/* ACTIVE LOGGED-IN OPERATOR & SESSION CONSOLE */}
+      {activeTab === 'overview' && (
+        <div className="bg-white rounded-2xl border-2 border-[#36453B]/10 shadow-xs p-6 relative overflow-hidden">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  Active Logged-In Operator
+                </span>
+                <span className="text-xs text-[#8A908D] font-mono">
+                  Session ID: <strong className="text-[#36453B]">{currentSession.id}</strong>
+                </span>
+              </div>
+
+              <h2 className="text-2xl font-serif font-bold text-[#36453B]">
+                {adminEmail}
+              </h2>
+              <p className="text-xs text-[#5A6B5F]">
+                Authorized administrator credentials logged into the MoSJE SahayAI Command Center.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                <div className="bg-[#FAF9F6] p-3 rounded-xl border border-[#EBE8E0]">
+                  <div className="text-[#8A908D] font-medium mb-0.5">Login Timestamp</div>
+                  <div className="font-bold text-[#36453B] font-mono">
+                    {formatDateTime(currentSession.loginTime)}
+                  </div>
+                </div>
+
+                <div className="bg-emerald-50/80 p-3 rounded-xl border border-emerald-200">
+                  <div className="text-emerald-800 font-medium mb-0.5 flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Duration of Login</span>
+                  </div>
+                  <div className="font-extrabold text-emerald-700 text-base font-mono flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    {formatDuration(liveDurationSec)}
+                  </div>
+                </div>
+
+                <div className="bg-[#FAF9F6] p-3 rounded-xl border border-[#EBE8E0]">
+                  <div className="text-[#8A908D] font-medium mb-0.5">Device & Environment</div>
+                  <div className="font-semibold text-[#36453B] flex items-center gap-1.5">
+                    <Laptop className="w-3.5 h-3.5 text-[#8A908D]" />
+                    <span className="truncate">{currentSession.deviceInfo || 'Desktop Browser'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <button
+                onClick={() => setShowTerminateSessionModal(true)}
+                className="px-5 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border-2 border-red-200 hover:border-red-300 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs flex items-center justify-center gap-2"
+              >
+                <UserX className="w-4 h-4 text-red-600" />
+                <span>Terminate Session ID</span>
+              </button>
+
+              <button
+                onClick={() => setShowKillSwitchModal(true)}
+                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm flex items-center justify-center gap-2"
+              >
+                <AlertOctagon className="w-4 h-4" />
+                <span>Terminate Website</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* SUPABASE PRIMARY DATABASE & TRANSFER HUB */}
       {(activeTab === 'overview' || activeTab === 'database') && (
@@ -545,151 +631,99 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* TAB CONTENT: LIVE ACTIVITY & AUDIT LOGS */}
+      {/* TAB CONTENT: SESSION & ACCESS CONTROL (ONLY LOGGED-IN OPERATOR) */}
       {activeTab === 'activity' && (
         <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden">
-          <div className="p-5 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-6 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-serif font-bold text-[#36453B]">
-                  Live User Session & Access Audit Log
+                  Active Logged-In Operator & Session Console
                 </h2>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               </div>
               <p className="text-xs text-[#5A6B5F] mt-0.5">
-                Tracks who logged in, login timestamp, live duration, termination controls, and session closure.
+                Displays exclusively the authenticated person currently logged in, with live login duration and administrative termination options.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#5A6B5F]">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Live Ticking Duration Active</span>
+            <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200">
+              <Clock className="w-4 h-4 text-emerald-600 animate-pulse" />
+              <span>Live Duration: {formatDuration(liveDurationSec)}</span>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#FAF9F6] text-[#5A6B5F] text-[11px] font-bold uppercase tracking-wider border-b border-[#EBE8E0]">
-                <tr>
-                  <th className="py-3.5 px-5">User / Account ID</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 px-4">Login Timestamp</th>
-                  <th className="py-3.5 px-4">Session Duration</th>
-                  <th className="py-3.5 px-4">Device / Client</th>
-                  <th className="py-3.5 px-4">Session Status</th>
-                  <th className="py-3.5 px-5 text-right">Administrative Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EBE8E0]">
-                {sessions.length > 0 ? (
-                  sessions.map((session) => {
-                    const isTerminated = terminatedIds.some(
-                      t => t.toLowerCase() === session.email.toLowerCase()
-                    );
-                    
-                    // Live dynamic duration calculation
-                    let currentDurationSec = session.durationSeconds;
-                    if (session.status === 'active') {
-                      currentDurationSec = Math.max(0, Math.floor((tick - session.loginTime) / 1000));
-                    }
+          <div className="p-6 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#EBE8E0]">
+                <span className="text-[10px] font-bold text-[#8A908D] uppercase tracking-wider">Logged In Account</span>
+                <div className="font-bold text-[#36453B] text-sm mt-1 truncate" title={adminEmail}>{adminEmail}</div>
+                <div className="text-[11px] text-[#467A63] font-semibold mt-0.5">Master Security Administrator</div>
+              </div>
 
-                    return (
-                      <tr key={session.id} className="hover:bg-[#FAF9F6]/80 transition-colors">
-                        <td className="py-4 px-5">
-                          <div className="font-bold text-[#36453B] font-mono text-xs flex items-center gap-2">
-                            {session.email}
-                            {isTerminated && (
-                              <span className="px-1.5 py-0.5 text-[9px] bg-red-100 text-red-700 font-bold rounded uppercase">
-                                Terminated
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[10px] text-[#A3A8A4] font-mono">
-                            ID: {session.id}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                            session.role === 'Admin' 
-                              ? 'bg-[#36453B] text-white' 
-                              : 'bg-[#F5F2EC] text-[#36453B]'
-                          }`}>
-                            {session.role}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 text-xs text-[#5A6B5F]">
-                          <div className="font-medium">{formatDateTime(session.loginTime)}</div>
-                        </td>
-                        <td className="py-4 px-4 font-mono text-xs font-bold text-[#36453B]">
-                          <div className="flex items-center gap-1.5">
-                            {session.status === 'active' && (
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                            )}
-                            {formatDuration(currentDurationSec)}
-                          </div>
-                          {session.logoutTime && (
-                            <div className="text-[10px] text-[#8A908D] font-sans font-normal">
-                              Closed: {formatDateTime(session.logoutTime)}
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-4 px-4 text-xs text-[#5A6B5F]">
-                          <div className="flex items-center gap-1.5">
-                            <Laptop className="w-3.5 h-3.5 text-[#8A908D]" />
-                            <span>{session.deviceInfo || 'Desktop Browser'}</span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-4">
-                          {session.status === 'active' && !isTerminated ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                              Active (Online)
-                            </span>
-                          ) : isTerminated || session.status === 'terminated' ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-xs font-semibold border border-red-200">
-                              <UserX className="w-3 h-3" /> Terminated
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold border border-slate-200">
-                              Logged Out / Tab Closed
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-4 px-5 text-right">
-                          {session.email?.trim().toLowerCase() === 'tanmay123@gmail.com' ? (
-                            <span className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
-                              <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Super Admin
-                            </span>
-                          ) : isTerminated ? (
-                            <button
-                              onClick={() => handleRestoreUser(session.email)}
-                              className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs inline-flex items-center gap-1"
-                            >
-                              <UserCheck className="w-3.5 h-3.5" /> Restore ID
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                setSelectedUserToTerminate(session.email);
-                                setTerminateReasonInput('');
-                              }}
-                              className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs inline-flex items-center gap-1"
-                            >
-                              <UserX className="w-3.5 h-3.5" /> Terminate ID
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="text-center py-10 text-sm text-[#5A6B5F]">
-                      No recorded sessions yet in this session window.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#EBE8E0]">
+                <span className="text-[10px] font-bold text-[#8A908D] uppercase tracking-wider">Active Session ID</span>
+                <div className="font-mono font-bold text-red-600 text-xs mt-1 truncate" title={currentSession.id}>
+                  {currentSession.id}
+                </div>
+                <div className="text-[10px] text-[#8A908D] mt-0.5">Primary DB (Supabase)</div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#EBE8E0]">
+                <span className="text-[10px] font-bold text-[#8A908D] uppercase tracking-wider">Login Timestamp</span>
+                <div className="font-medium text-[#36453B] text-xs mt-1">
+                  {formatDateTime(currentSession.loginTime)}
+                </div>
+                <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">Connection Established</div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Live Duration of Login</span>
+                <div className="font-mono font-extrabold text-emerald-700 text-xl mt-1 flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  {formatDuration(liveDurationSec)}
+                </div>
+                <div className="text-[10px] text-emerald-600 mt-0.5">Ticking live continuously</div>
+              </div>
+            </div>
+
+            {/* Operator Details & Action Ribbon */}
+            <div className="p-6 rounded-2xl bg-[#FAF9F6] border border-[#EBE8E0] flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-serif font-bold text-base text-[#36453B]">
+                    Administrative Action & Termination Controls
+                  </h4>
+                  <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded">
+                    Active
+                  </span>
+                </div>
+                <p className="text-xs text-[#5A6B5F] max-w-xl">
+                  Terminate your current session ID immediately to invalidate database credentials, or activate the emergency website kill switch to lockdown public access.
+                </p>
+                <div className="text-[11px] text-[#8A908D] flex items-center gap-2 pt-1 font-mono">
+                  <Laptop className="w-3.5 h-3.5 text-[#5A6B5F]" />
+                  <span>Device: {currentSession.deviceInfo || 'Desktop Browser'}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch gap-3 shrink-0">
+                <button
+                  onClick={() => setShowTerminateSessionModal(true)}
+                  className="px-5 py-3 bg-red-50 hover:bg-red-100 text-red-700 border-2 border-red-200 hover:border-red-300 rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs flex items-center justify-center gap-2"
+                >
+                  <UserX className="w-4 h-4 text-red-600" />
+                  <span>Terminate Session ID</span>
+                </button>
+
+                <button
+                  onClick={() => setShowKillSwitchModal(true)}
+                  className="px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm flex items-center justify-center gap-2"
+                >
+                  <AlertOctagon className="w-4 h-4" />
+                  <span>Terminate Entire Website</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -968,6 +1002,63 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all cursor-pointer shadow-sm"
               >
                 Confirm Termination
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TERMINATE ACTIVE SESSION ID MODAL */}
+      {showTerminateSessionModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white border border-[#EBE8E0] rounded-2xl p-6 shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 rounded-xl bg-red-50 text-red-600 border border-red-100">
+                <UserX className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-[#36453B]">Terminate Active Session ID</h3>
+                <p className="text-xs text-[#5A6B5F]">Revoke session credentials immediately</p>
+              </div>
+            </div>
+
+            <div className="bg-[#FAF9F6] border border-[#EBE8E0] rounded-xl p-3.5 mb-4 text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-[#5A6B5F]">Logged In User:</span>
+                <span className="font-bold text-[#36453B]">{adminEmail}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#5A6B5F]">Session ID:</span>
+                <span className="font-mono font-bold text-red-600">{currentSession.id}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#5A6B5F]">Duration of Login:</span>
+                <span className="font-mono font-bold text-emerald-700">{formatDuration(liveDurationSec)}</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#5A6B5F] mb-5 leading-relaxed">
+              Terminating this session will mark it as terminated in the Supabase primary database, clear the active connection, and immediately sign you out.
+            </p>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowTerminateSessionModal(false)}
+                className="px-4 py-2 rounded-xl border border-[#EBE8E0] text-xs font-bold text-[#5A6B5F] hover:bg-[#F5F2EC] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  terminateSessionById(currentSession.id, 'Session terminated from Admin Console');
+                  setShowTerminateSessionModal(false);
+                  onLogout();
+                }}
+                className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center gap-1.5"
+              >
+                <UserX className="w-4 h-4" /> Terminate Session ID Now
               </button>
             </div>
           </div>
