@@ -16,6 +16,51 @@
   <body class="bg-[#FDFCF8] text-[#36453B] antialiased font-sans selection:bg-orange-500 selection:text-white min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function() {
+        const removeWatermark = () => {
+          const selectors = [
+            '#ai-studio-badge',
+            '.ai-studio-badge',
+            '#aistudio-badge',
+            '.aistudio-badge',
+            '[class*="aistudio"]',
+            '[id*="aistudio"]',
+            '[class*="ai-studio"]',
+            '[id*="ai-studio"]',
+            '[class*="makersuite"]',
+            '[id*="makersuite"]',
+            'a[href*="aistudio.google.com"]',
+            'a[href*="makersuite.google.com"]',
+            '[data-aistudio]'
+          ];
+          
+          selectors.forEach(sel => {
+            document.querySelectorAll(sel).forEach(el => {
+              if (el.id !== 'root' && !el.closest('#root')) {
+                el.remove();
+              }
+            });
+          });
+
+          document.querySelectorAll('body > *:not(#root):not(script):not(style)').forEach(el => {
+            const text = (el.textContent || '').toLowerCase();
+            if (text.includes('ai studio') || text.includes('google ai') || text.includes('makersuite') || text.includes('built with')) {
+              el.remove();
+            }
+          });
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', removeWatermark);
+        } else {
+          removeWatermark();
+        }
+
+        const observer = new MutationObserver(removeWatermark);
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    </script>
   </body>
 </html>
 
