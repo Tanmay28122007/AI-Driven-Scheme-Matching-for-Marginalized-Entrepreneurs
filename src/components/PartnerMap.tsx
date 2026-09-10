@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ChannelPartner, LocationCoordinates } from '../types';
-import { Layers, MapPin, Navigation, ExternalLink, Globe, Compass } from 'lucide-react';
+import { ExternalLink, Compass, AlertCircle, RotateCcw } from 'lucide-react';
 
 interface PartnerMapProps {
   partners: ChannelPartner[];
@@ -11,9 +11,11 @@ interface PartnerMapProps {
   applicantLocation?: LocationCoordinates | null;
   applicantLocationLabel?: string;
   className?: string;
+  isFallbackAll?: boolean;
+  onResetFilter?: () => void;
 }
 
-type MapLayerType = 'google_streets' | 'google_satellite' | 'google_terrain' | 'osm';
+export type MapLayerType = 'google_streets' | 'google_satellite' | 'google_terrain' | 'osm';
 
 const TILE_CONFIGS: Record<MapLayerType, { url: string; subdomains?: string[]; attribution: string; maxZoom: number; label: string }> = {
   google_streets: {
@@ -51,7 +53,9 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
   onSelectPartner,
   applicantLocation,
   applicantLocationLabel = 'Your Location',
-  className = 'h-[460px] w-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm relative'
+  className = 'h-[480px] w-full rounded-3xl overflow-hidden border border-slate-200 shadow-md relative',
+  isFallbackAll = false,
+  onResetFilter
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -60,7 +64,6 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
 
   const [activeLayer, setActiveLayer] = useState<MapLayerType>('google_streets');
-  const [viewMode, setViewMode] = useState<'map' | 'google_embed'>('map');
 
   // Initialize map once
   useEffect(() => {
@@ -70,12 +73,12 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     const map = L.map(mapContainerRef.current, {
       center: [22.5937, 78.9629],
       zoom: 5,
-      zoomControl: false, // We'll add custom positioned zoom control
+      zoomControl: false,
       attributionControl: true,
       scrollWheelZoom: true,
     });
 
-    // Custom positioned zoom control at bottom right
+    // Zoom control at bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     // Initial Google Maps Roadmap Tile Layer
@@ -134,31 +137,42 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
       const userIcon = L.divIcon({
         className: 'custom-user-pin',
         html: `
-          <div class="relative flex items-center justify-center">
-            <span class="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-blue-400 opacity-75"></span>
-            <div class="w-7 h-7 rounded-full bg-blue-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs font-black z-10">
+          <div class="relative flex flex-col items-center">
+            <span class="animate-ping absolute -top-1 inline-flex h-9 w-9 rounded-full bg-blue-500 opacity-75"></span>
+            <div class="w-8 h-8 rounded-full bg-blue-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs font-black z-10">
               📍
+            </div>
+            <div class="bg-blue-700 text-white font-bold text-[9px] px-2 py-0.5 rounded-full shadow-md mt-0.5 whitespace-nowrap border border-white">
+              ${applicantLocationLabel}
             </div>
           </div>
         `,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14],
+        iconSize: [100, 50],
+        iconAnchor: [50, 25],
       });
 
-      const userMarker = L.marker([applicantLocation.lat, applicantLocation.lng], { icon: userIcon })
-        .addTo(map)
-        .bindPopup(`
-          <div class="text-xs p-1 font-sans">
-            <strong class="font-bold text-blue-700 block text-sm">${applicantLocationLabel}</strong>
-            <span class="text-slate-500 text-[11px]">Your detected location coordinates</span>
-          </div>
-        `);
+      const uMarker = L.marker([applicantLocation.lat, applicantLocation.lng], {
+        icon: userIcon,
+        zIndexOffset: 1000
+      });
 
-      userMarkerRef.current = userMarker;
+      uMarker.bindPopup(`
+        <div class="text-xs p-1 font-sans">
+          <div class="flex items-center gap-1 text-blue-700 font-bold mb-1">
+            <span>📍</span>
+            <span>Applicant Reference Point</span>
+          </div>
+          <p class="text-slate-800 font-semibold">${applicantLocationLabel}</p>
+          <p class="text-[10px] text-slate-500 mt-1 font-mono">${applicantLocation.lat.toFixed(4)}, ${applicantLocation.lng.toFixed(4)}</p>
+        </div>
+      `);
+
+      uMarker.addTo(map);
+      userMarkerRef.current = uMarker;
     }
   }, [applicantLocation, applicantLocationLabel]);
 
-  // Render partner markers and handle auto-bounds
+  // Update partner markers when partners array or active partner changes
   useEffect(() => {
     const map = mapInstanceRef.current;
     const markersLayer = markersLayerRef.current;
@@ -166,16 +180,16 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
 
     markersLayer.clearLayers();
 
-    const validPartners = partners.filter(
-      (p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat !== 0 && p.lng !== 0
-    );
-
     const bounds = L.latLngBounds([]);
 
-    // Include applicant location in bounds if present
+    // Add user marker to bounds if present
     if (applicantLocation && Number.isFinite(applicantLocation.lat) && Number.isFinite(applicantLocation.lng)) {
       bounds.extend([applicantLocation.lat, applicantLocation.lng]);
     }
+
+    const validPartners = partners.filter(p => 
+      Number.isFinite(p.lat) && Number.isFinite(p.lng) && p.lat !== 0 && p.lng !== 0
+    );
 
     validPartners.forEach((partner) => {
       const isSelected = activePartner?.id === partner.id;
@@ -184,28 +198,43 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
       const isBlocked = partner.status === 'PAUSED' || partner.overdueBlocked === true || partner.fundUtilization === 100;
       const isAvailable = !isBlocked && (partner.status === 'AVAILABLE' || partner.statusVerified);
       
-      const pinBg = isBlocked 
+      const pinColor = isBlocked 
         ? '#EF4444' // Red
         : isAvailable 
-        ? '#10B981' // Emerald
-        : '#F59E0B'; // Amber
+        ? '#059669' // Emerald Green
+        : '#EA580C'; // Warm Amber/Orange
 
-      const pinType = partner.type || 'SCA';
+      const pinLabel = partner.type ? partner.type.slice(0, 4) : 'SCA';
 
+      // Authentic Google Maps Teardrop SVG Pin
       const customIcon = L.divIcon({
         className: 'custom-partner-marker',
         html: `
-          <div class="relative cursor-pointer transition-transform duration-200 hover:scale-115 ${isSelected ? 'scale-125 z-50' : 'z-20'}">
-            ${isSelected ? '<span class="absolute -inset-2 rounded-full bg-orange-400/40 animate-ping"></span>' : ''}
-            <div style="background-color: ${pinBg}; border-color: ${isSelected ? '#FF9933' : '#FFFFFF'};" 
-                 class="px-2.5 py-1 rounded-full text-white font-extrabold text-[10px] shadow-lg border-2 flex items-center gap-1 whitespace-nowrap">
-              <span>${pinType}</span>
-              ${partner.isDemo ? '<span class="text-[8px] opacity-90">• DEMO</span>' : ''}
+          <div class="relative flex flex-col items-center cursor-pointer group select-none ${isSelected ? 'z-50 scale-115' : 'z-20 hover:scale-110'} transition-transform duration-150">
+            <div class="relative flex items-center justify-center">
+              <svg width="32" height="38" viewBox="0 0 32 38" fill="none" xmlns="http://www.w3.org/2000/svg" class="filter drop-shadow-md">
+                <!-- Google Maps Teardrop Pin Body -->
+                <path d="M16 0C7.163 0 0 7.163 0 16C0 27.5 16 38 16 38C16 38 32 27.5 32 16C32 7.163 24.837 0 16 0Z" 
+                      fill="${pinColor}" 
+                      stroke="${isSelected ? '#FACC15' : '#FFFFFF'}" 
+                      stroke-width="${isSelected ? '2.5' : '1.5'}"/>
+                <!-- Inner White Badge -->
+                <circle cx="16" cy="15" r="9.5" fill="white"/>
+                <!-- Agency Type Text -->
+                <text x="16" y="18" text-anchor="middle" font-size="7.5" font-weight="900" fill="${pinColor}" font-family="system-ui, -apple-system, sans-serif">
+                  ${pinLabel}
+                </text>
+              </svg>
+              ${isSelected ? '<span class="absolute -inset-1 rounded-full bg-yellow-400/50 animate-ping pointer-events-none"></span>' : ''}
+            </div>
+            <!-- City / Center Tag Pill -->
+            <div class="mt-0.5 bg-slate-900/90 text-white font-bold text-[9px] px-2 py-0.5 rounded-full shadow-md whitespace-nowrap border border-white/20">
+              ${partner.city || partner.state}
             </div>
           </div>
         `,
-        iconSize: [64, 28],
-        iconAnchor: [32, 14],
+        iconSize: [80, 50],
+        iconAnchor: [40, 38],
       });
 
       const marker = L.marker([partner.lat, partner.lng], { icon: customIcon });
@@ -218,23 +247,23 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
       const googleMapsDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${partner.lat},${partner.lng}${applicantLocation ? `&origin=${applicantLocation.lat},${applicantLocation.lng}` : ''}`;
 
       marker.bindPopup(`
-        <div class="text-xs p-1 max-w-[240px] font-sans">
+        <div class="text-xs p-1 max-w-[250px] font-sans">
           <div class="flex items-center gap-1.5 mb-1.5">
-            <span style="background-color: ${pinBg};" class="w-2.5 h-2.5 rounded-full inline-block"></span>
+            <span style="background-color: ${pinColor};" class="w-2.5 h-2.5 rounded-full inline-block"></span>
             <span class="font-black text-slate-800 text-[11px] uppercase tracking-wide">${partner.typeName || partner.type}</span>
-            ${partner.isDemo ? '<span class="text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">DEMO</span>' : '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">GOVT</span>'}
+            ${partner.isDemo ? '<span class="text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">DEMO</span>' : '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">MoSJE GOVT</span>'}
           </div>
           <h4 class="font-bold text-slate-900 text-xs mb-1 leading-snug">${partner.name}</h4>
           <p class="text-slate-600 text-[11px] mb-2 leading-tight">${partner.address}</p>
           ${partner.distanceKm ? `<div class="text-emerald-700 font-bold text-[10px] mb-2 bg-emerald-50 px-2 py-0.5 rounded">~${partner.distanceKm.toFixed(1)} km straight-line distance</div>` : ''}
           <div class="pt-2 border-t border-slate-100 flex flex-col gap-1.5">
             <a href="${googleMapsSearchUrl}" target="_blank" rel="noopener noreferrer" 
-               class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg transition-colors text-center">
-               <span>📍 Open in Google Maps</span> &nearr;
+               class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg transition-colors text-center cursor-pointer">
+               <span>📍 View on Google Maps</span> &nearr;
             </a>
             <a href="${googleMapsDirUrl}" target="_blank" rel="noopener noreferrer" 
-               class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 rounded-lg transition-colors text-center shadow-xs">
-               <span>🚗 Google Directions</span>
+               class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 rounded-lg transition-colors text-center shadow-xs cursor-pointer">
+               <span>🚗 Google Maps Navigation</span>
             </a>
           </div>
         </div>
@@ -247,7 +276,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     // Auto-fit bounds if we have points
     if (bounds.isValid() && validPartners.length > 0) {
       map.fitBounds(bounds, {
-        padding: [45, 45],
+        padding: [50, 50],
         maxZoom: 14,
         animate: true,
       });
@@ -266,46 +295,36 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     }
   }, [activePartner]);
 
-  // Embed URL for active partner or general search
-  const embedTarget = activePartner || partners[0];
-  const googleEmbedUrl = embedTarget
-    ? `https://maps.google.com/maps?q=${embedTarget.lat},${embedTarget.lng}&hl=en&z=15&output=embed`
-    : `https://maps.google.com/maps?q=government+offices+india&hl=en&z=6&output=embed`;
-
   return (
     <div className={className}>
       {/* Top Controls Bar */}
       <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         {/* Google Maps Live Badge */}
-        <div className="pointer-events-auto flex items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-slate-200/80 text-xs font-bold text-slate-800">
+        <div className="pointer-events-auto flex items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-lg border border-slate-200/80 text-xs font-bold text-slate-800">
           <div className="flex items-center gap-0.5">
-            <span className="text-[#4285F4] font-black text-sm">G</span>
-            <span className="text-[#EA4335] font-black text-sm">o</span>
-            <span className="text-[#FBBC05] font-black text-sm">o</span>
-            <span className="text-[#4285F4] font-black text-sm">g</span>
-            <span className="text-[#34A853] font-black text-sm">l</span>
-            <span className="text-[#EA4335] font-black text-sm">e</span>
+            <span className="text-[#4285F4] font-black text-base">G</span>
+            <span className="text-[#EA4335] font-black text-base">o</span>
+            <span className="text-[#FBBC05] font-black text-base">o</span>
+            <span className="text-[#4285F4] font-black text-base">g</span>
+            <span className="text-[#34A853] font-black text-base">l</span>
+            <span className="text-[#EA4335] font-black text-base">e</span>
           </div>
-          <span className="text-slate-600 font-bold">Maps</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
-            {partners.length} Govt Places
+          <span className="text-slate-700 font-extrabold">Maps</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span className="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
+            {partners.length} Government Places Plotted
           </span>
         </div>
 
         {/* View Mode & Map Layer Selector */}
-        <div className="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1 rounded-xl shadow-md border border-slate-200/80">
-          {/* Layer switcher */}
+        <div className="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border border-slate-200/80">
           {(['google_streets', 'google_satellite', 'google_terrain', 'osm'] as MapLayerType[]).map((layer) => (
             <button
               key={layer}
               type="button"
-              onClick={() => {
-                setActiveLayer(layer);
-                setViewMode('map');
-              }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                activeLayer === layer && viewMode === 'map'
+              onClick={() => setActiveLayer(layer)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeLayer === layer
                   ? 'bg-[#0A2540] text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
@@ -316,84 +335,66 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
             </button>
           ))}
 
-          <div className="w-px h-4 bg-slate-200 mx-0.5"></div>
+          <div className="w-px h-5 bg-slate-200 mx-1"></div>
 
-          {/* Direct Google Live View Toggle */}
-          <button
-            type="button"
-            onClick={() => setViewMode(viewMode === 'google_embed' ? 'map' : 'google_embed')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
-              viewMode === 'google_embed'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200'
-            }`}
-            title="Switch to Google Maps Live Embed Frame"
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              activePartner 
+                ? `${activePartner.name}, ${activePartner.address}` 
+                : 'National Scheduled Castes Finance and Development Corporation channelising partners India'
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
+            title="Open in Official Google Maps Application"
           >
-            <span>Live Embed</span>
+            <span>Google Maps App</span>
             <ExternalLink className="w-3 h-3" />
-          </button>
+          </a>
         </div>
       </div>
 
-      {/* Main Map Rendering Area */}
-      {viewMode === 'map' ? (
-        <div ref={mapContainerRef} className="w-full h-full z-10" />
-      ) : (
-        <div className="w-full h-full relative z-10 bg-slate-100">
-          <iframe
-            title="Google Maps Live Government Place Embed"
-            width="100%"
-            height="100%"
-            style={{ border: 0 }}
-            loading="lazy"
-            allowFullScreen
-            referrerPolicy="no-referrer-when-downgrade"
-            src={googleEmbedUrl}
-          />
-          <div className="absolute top-14 left-3 z-20 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-2">
-            <span>📍 Showing: <strong>{embedTarget?.name || 'Selected Government Place'}</strong></span>
+      {/* Main Map Rendering Canvas */}
+      <div ref={mapContainerRef} className="w-full h-full z-10" />
+
+      {/* Floating Notice when Filter Yielded 0 and We Are Displaying All Centers */}
+      {isFallbackAll && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-20 bg-amber-500/95 text-white px-4 py-2 rounded-2xl shadow-xl border border-amber-300 text-xs font-bold flex items-center gap-2.5 backdrop-blur-sm pointer-events-auto">
+          <span>📍 Showing all 47 verified government places across India</span>
+          {onResetFilter && (
             <button
-              onClick={() => setViewMode('map')}
-              className="text-blue-600 font-bold hover:underline cursor-pointer ml-1"
+              type="button"
+              onClick={onResetFilter}
+              className="bg-white text-amber-900 px-2.5 py-1 rounded-lg text-[11px] font-black hover:bg-amber-100 cursor-pointer shadow-xs flex items-center gap-1"
             >
-              Switch to Pin View
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset Filter</span>
             </button>
-          </div>
+          )}
         </div>
       )}
 
       {/* Floating Modern Map Legend */}
-      <div className="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-md rounded-xl p-2.5 shadow-md border border-slate-200/80 text-[11px] font-medium text-slate-700 flex flex-wrap items-center gap-3">
+      <div className="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border border-slate-200/80 text-[11px] font-medium text-slate-700 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span>Available</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span className="font-bold">Available / Sanctioned</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-          <span>Needs Confirmation</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
+          <span className="font-bold">Needs Confirmation</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-          <span>Paused / Cap Reached</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+          <span className="font-bold">Paused / Allocation Full</span>
         </div>
         {applicantLocation && (
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-            <span>Your Point</span>
+            <span className="font-bold">Your Location</span>
           </div>
         )}
       </div>
-
-      {/* Empty State Overlay */}
-      {partners.length === 0 && (
-        <div className="absolute inset-0 z-20 bg-white/80 backdrop-blur-xs flex items-center justify-center p-6 text-center">
-          <div className="max-w-xs space-y-1">
-            <span className="text-2xl">🗺️</span>
-            <p className="font-bold text-sm text-[#0A2540]">No Channel Partners on Map</p>
-            <p className="text-xs text-slate-500">No centers match the active filter criteria. Try adjusting your state or partner type.</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

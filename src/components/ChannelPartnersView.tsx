@@ -51,11 +51,38 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
   const resolvedProfileState = applicantData?.locationState || applicantState || '';
   const resolvedProfileCategory = applicantData?.applicantCategory || applicantData?.socialCategory || applicantData?.category || '';
 
-  const [selectedState, setSelectedState] = useState<string>(resolvedProfileState || 'All');
+  // Check if profile state is a valid Indian state in our partner network
+  const isProfileStateKnown = useMemo(() => {
+    if (!resolvedProfileState) return false;
+    const clean = resolvedProfileState.trim().toLowerCase();
+    return ALL_PARTNERS.some(p => p.state.toLowerCase() === clean);
+  }, [resolvedProfileState]);
+
+  // If profile state is unrecognized (e.g. typo "wjn"), default to 'All'
+  const matchedState = useMemo(() => {
+    if (!resolvedProfileState) return 'All';
+    const found = ALL_PARTNERS.find(p => p.state.toLowerCase() === resolvedProfileState.trim().toLowerCase());
+    return found ? found.state : 'All';
+  }, [resolvedProfileState]);
+
+  const [selectedState, setSelectedState] = useState<string>(matchedState);
   const [selectedType, setSelectedType] = useState<string>('All');
   const [selectedSchemeId, setSelectedSchemeId] = useState<string>(initialScheme?.id || 'All');
   const [selectedDataset, setSelectedDataset] = useState<'all' | 'official' | 'demo'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Sync selectedState if matchedState changes
+  useEffect(() => {
+    setSelectedState(matchedState);
+  }, [matchedState]);
+
+  const handleResetFilters = () => {
+    setSelectedState('All');
+    setSelectedType('All');
+    setSelectedSchemeId('All');
+    setSelectedDataset('all');
+    setSearchQuery('');
+  };
 
   // Geolocation reference point (no assumption of Pune)
   const [userLocation, setUserLocation] = useState<LocationCoordinates | null>(null);
@@ -291,7 +318,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                 )}
                 {resolvedProfileState && (
                   <span className="font-semibold text-orange-800 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">
-                    State: {resolvedProfileState}
+                    State: {resolvedProfileState} {!isProfileStateKnown && '(Showing All Centers)'}
                   </span>
                 )}
                 {initialScheme && (
@@ -417,9 +444,30 @@ Generated on: ${new Date().toLocaleString('en-IN')}
             </span>
           </div>
         </div>
+
+        {/* Filter Alert if 0 results */}
+        {filteredPartners.length === 0 && (
+          <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>
+                No centers found for state <strong>"{selectedState}"</strong>. Displaying all 47 verified government centers across India on the Google Map.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-1.5 rounded-xl cursor-pointer transition-colors shadow-xs"
+            >
+              Show All 47 Centers
+            </button>
+          </div>
+        )}
         
         <PartnerMap
-          partners={displayPartners}
+          partners={filteredPartners.length > 0 ? displayPartners : ALL_PARTNERS}
+          isFallbackAll={filteredPartners.length === 0}
+          onResetFilter={handleResetFilters}
           activePartner={activePartner}
           onSelectPartner={(partner) => setActivePartner(partner)}
           applicantLocation={userLocation}
@@ -764,12 +812,19 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                 )}
               </div>
 
-              {/* Interactive Real Google Maps Place Embed */}
+              {/* Interactive Google Maps Place Card & Preview */}
               <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-slate-50">
-                <div className="bg-slate-100/90 px-3.5 py-2 border-b border-slate-200 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-slate-700">
-                    <MapPin className="w-3.5 h-3.5 text-red-500" />
-                    <span>Real Google Maps Location View</span>
+                <div className="bg-slate-100/90 px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                    <div className="flex items-center gap-0.5">
+                      <span className="text-[#4285F4] font-black text-xs">G</span>
+                      <span className="text-[#EA4335] font-black text-xs">o</span>
+                      <span className="text-[#FBBC05] font-black text-xs">o</span>
+                      <span className="text-[#4285F4] font-black text-xs">g</span>
+                      <span className="text-[#34A853] font-black text-xs">l</span>
+                      <span className="text-[#EA4335] font-black text-xs">e</span>
+                    </div>
+                    <span className="text-slate-600 font-bold">Maps Location</span>
                   </div>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activePartner.name}, ${activePartner.address}`)}`}
@@ -781,17 +836,27 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
-                <div className="h-44 w-full relative">
+
+                <div className="h-44 w-full relative bg-slate-200">
                   <iframe
-                    title={`Google Maps - ${activePartner.name}`}
+                    title={`Map - ${activePartner.name}`}
                     width="100%"
                     height="100%"
                     style={{ border: 0 }}
                     loading="lazy"
-                    allowFullScreen
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src={`https://maps.google.com/maps?q=${activePartner.lat},${activePartner.lng}&hl=en&z=16&output=embed`}
+                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${activePartner.lng - 0.02},${activePartner.lat - 0.02},${activePartner.lng + 0.02},${activePartner.lat + 0.02}&layer=mapnik&marker=${activePartner.lat},${activePartner.lng}`}
                   />
+                  <div className="absolute bottom-2 right-2 z-10">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activePartner.name}, ${activePartner.address}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-white/95 backdrop-blur-sm text-[#0A2540] hover:text-blue-700 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-md border border-slate-300 flex items-center gap-1 transition-colors"
+                    >
+                      <span>📍 Google Maps View</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
 
