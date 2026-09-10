@@ -27,6 +27,17 @@ export function App() {
   const [currentView, setCurrentView] = useState<ViewState>('home');
   const [applicantData, setApplicantData] = useState<ApplicantFormData | null>(null);
   const [loggedInEmail, setLoggedInEmail] = useState<string>('');
+  const [userRole, setUserRole] = useState<'Applicant' | 'Admin' | null>(() => {
+    try {
+      const curId = localStorage.getItem('sahay_current_session_id');
+      if (curId) {
+        const all = JSON.parse(localStorage.getItem('sahay_sessions') || '[]');
+        const found = all.find((s: any) => s.id === curId && s.status === 'active');
+        if (found) return found.role;
+      }
+    } catch {}
+    return null;
+  });
   const [activeSessionId, setActiveSessionId] = useState<string>('');
   const [isLockedDown, setIsLockedDown] = useState<boolean>(getWebsiteLockdown().isLocked);
   const [terminatedNotice, setTerminatedNotice] = useState<string>('');
@@ -50,6 +61,7 @@ export function App() {
         }
         setActiveSessionId('');
         setLoggedInEmail('');
+        setUserRole(null);
         setApplicantData(null);
         setCurrentView('home');
       }
@@ -71,6 +83,7 @@ export function App() {
         }
         setActiveSessionId('');
         setLoggedInEmail('');
+        setUserRole(null);
         setApplicantData(null);
         setCurrentView('home');
       }
@@ -88,6 +101,7 @@ export function App() {
         setTerminatedNotice(`Session (${sessId}) was terminated.`);
         setActiveSessionId('');
         setLoggedInEmail('');
+        setUserRole(null);
         setApplicantData(null);
         setCurrentView('home');
       }
@@ -115,6 +129,7 @@ export function App() {
     }
     setActiveSessionId('');
     setLoggedInEmail('');
+    setUserRole(null);
     setApplicantData(null);
     setCurrentView('home');
   };
@@ -128,6 +143,7 @@ export function App() {
               applicantData={applicantData}
               onBack={() => setCurrentView('home')}
               onEditProfile={() => setCurrentView('onboarding-applicant')}
+              onOpenFinanceLounge={() => setCurrentView('finance-lounge')}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center">
@@ -144,6 +160,7 @@ export function App() {
             onNavigateRegister={() => setCurrentView('register-applicant')}
             onLoginSuccess={async (email, sessId) => {
               setLoggedInEmail(email);
+              setUserRole('Applicant');
               if (sessId) setActiveSessionId(sessId);
               try {
                 const profile = await getApplicantProfileFromDatabase(email);
@@ -181,6 +198,7 @@ export function App() {
             onNavigateRegister={() => setCurrentView('register-admin')}
             onLoginSuccess={(email, sessId) => {
               setLoggedInEmail(email);
+              setUserRole('Admin');
               if (sessId) setActiveSessionId(sessId);
               setCurrentView('admin-dashboard');
             }} 
@@ -221,68 +239,62 @@ export function App() {
           />
         );
       case 'finance-lounge':
+        if (userRole !== 'Applicant' || !loggedInEmail) {
+          return (
+            <LoginView 
+              role="Applicant" 
+              onBack={() => setCurrentView('home')} 
+              onNavigateRegister={() => setCurrentView('register-applicant')}
+              onLoginSuccess={async (email, sessId) => {
+                setLoggedInEmail(email);
+                setUserRole('Applicant');
+                if (sessId) setActiveSessionId(sessId);
+                try {
+                  const profile = await getApplicantProfileFromDatabase(email);
+                  if (profile) setApplicantData(profile);
+                } catch (e) {
+                  console.warn('Could not load profile from Supabase:', e);
+                }
+                setCurrentView('finance-lounge');
+              }} 
+            />
+          );
+        }
         return (
           <FinanceLounge 
-            onBack={() => setCurrentView('home')}
+            onBack={() => {
+              if (applicantData) setCurrentView('scheme-recommendations');
+              else setCurrentView('home');
+            }}
             onExploreSchemes={() => {
               if (applicantData) {
                 setCurrentView('scheme-recommendations');
-              } else if (loggedInEmail) {
-                setCurrentView('onboarding-applicant');
               } else {
-                setCurrentView('login-applicant');
+                setCurrentView('onboarding-applicant');
               }
             }}
+            initialProjectCost={applicantData?.loanAmountRequired ? parseInt(applicantData.loanAmountRequired) : undefined}
           />
         );
       case 'home':
       default:
         return (
-          <main className="flex-1 relative flex flex-col items-center pt-16 px-4 pb-32">
+          <main className="flex-1 relative flex flex-col items-center pt-24 px-4 pb-32">
             
             {/* Headings */}
-            <h1 className="text-5xl md:text-6xl font-serif text-[#36453B] font-medium tracking-tight text-center mb-4">
+            <h1 className="text-5xl md:text-6xl font-serif text-[#36453B] font-medium tracking-tight text-center mb-6">
               SahayAI Financial OS
             </h1>
-            <p className="text-[#5A6B5F] text-lg md:text-xl text-center max-w-2xl mx-auto mb-10 font-medium">
-              Digital Scheme Matching, Bank Startup Loans & Concessional Credit Navigator.
+            <p className="text-[#5A6B5F] text-lg md:text-xl text-center max-w-2xl mx-auto mb-20 font-medium">
+              Welcome to the Digital Assistant. Please select your role to continue.
             </p>
-
-            {/* Featured: Finance Lounge Hero Card */}
-            <div className="w-full max-w-4xl px-2 mb-8">
-              <button
-                onClick={() => setCurrentView('finance-lounge')}
-                className="w-full bg-gradient-to-r from-[#203126] via-[#2A4032] to-[#1E2922] text-white rounded-[2rem] p-8 sm:p-10 border border-[#467A63]/50 shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 text-left relative overflow-hidden group cursor-pointer"
-              >
-                <div className="absolute -top-16 -right-16 w-96 h-96 bg-[#467A63]/25 rounded-full blur-3xl group-hover:scale-110 transition-all pointer-events-none"></div>
-                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="max-w-xl">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#467A63]/40 border border-[#7CB096]/40 rounded-full text-xs font-bold text-[#BDE2CE] mb-3">
-                      <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-                      FEATURED: FINANCE LOUNGE
-                    </div>
-                    <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-2">
-                      Startup Capital & Loan Gap Calculator
-                    </h2>
-                    <p className="text-[#C5D2C9] text-sm sm:text-base leading-relaxed">
-                      Enter your project cost and available funds to automatically compute your funding gap. Compare commercial bank startup loans against 4%–6% MoSJE concessional schemes and view full interest breakdowns.
-                    </p>
-                  </div>
-                  <div className="shrink-0">
-                    <span className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#467A63] to-[#36614E] hover:from-[#528C72] hover:to-[#41745E] text-white font-bold text-sm rounded-xl shadow-md group-hover:scale-105 transition-all">
-                      Open Finance Lounge <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  </div>
-                </div>
-              </button>
-            </div>
 
             {/* Role Selection Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-2">
               {/* Applicant Card */}
               <button 
                 onClick={() => setCurrentView('login-applicant')}
-                className="relative bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#467A63]/60 p-10 overflow-hidden cursor-pointer shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group text-left flex flex-col h-full min-h-[300px] hover:ring-1 hover:ring-[#467A63]/20"
+                className="relative bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#467A63]/60 p-10 overflow-hidden cursor-pointer shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group text-left flex flex-col h-full min-h-[320px] hover:ring-1 hover:ring-[#467A63]/20"
               >
                 {/* Decorative top right corner */}
                 <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#F4F7F4] rounded-full opacity-60 group-hover:scale-125 group-hover:bg-[#E8F2EC] group-hover:opacity-90 transition-all duration-500 pointer-events-none"></div>
@@ -375,22 +387,24 @@ export function App() {
 
           {/* Navigation Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* PROMINENT FINANCE LOUNGE BUTTON */}
-            <button
-              onClick={() => setCurrentView('finance-lounge')}
-              className={`relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs ${
-                currentView === 'finance-lounge'
-                  ? 'bg-[#276749] text-white ring-2 ring-[#276749]/30 shadow-md'
-                  : 'bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] text-[#166534] border border-[#86EFAC] hover:border-[#4ADE80] hover:shadow-md hover:scale-105'
-              }`}
-            >
-              <Landmark className="w-4 h-4 text-[#15803D]" />
-              <span>Finance Lounge</span>
-              <span className="hidden lg:inline-block text-[10px] uppercase tracking-wider bg-[#BBF7D0] text-[#14532D] px-1.5 py-0.5 rounded-full font-black border border-[#86EFAC]">
-                Loans & Rates
-              </span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping absolute -top-0.5 -right-0.5"></span>
-            </button>
+            {/* FINANCE LOUNGE BUTTON - ONLY VISIBLE IF SIGNED IN AS APPLICANT */}
+            {userRole === 'Applicant' && loggedInEmail && (
+              <button
+                onClick={() => setCurrentView('finance-lounge')}
+                className={`relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs ${
+                  currentView === 'finance-lounge'
+                    ? 'bg-[#276749] text-white ring-2 ring-[#276749]/30 shadow-md'
+                    : 'bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] text-[#166534] border border-[#86EFAC] hover:border-[#4ADE80] hover:shadow-md hover:scale-105'
+                }`}
+              >
+                <Landmark className="w-4 h-4 text-[#15803D]" />
+                <span>Finance Lounge</span>
+                <span className="hidden lg:inline-block text-[10px] uppercase tracking-wider bg-[#BBF7D0] text-[#14532D] px-1.5 py-0.5 rounded-full font-black border border-[#86EFAC]">
+                  Loans & Rates
+                </span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping absolute -top-0.5 -right-0.5"></span>
+              </button>
+            )}
 
             {/* Quick View Switches */}
             {currentView !== 'home' && (

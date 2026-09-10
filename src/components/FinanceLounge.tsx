@@ -40,6 +40,8 @@ interface BankLoanOffer {
 interface FinanceLoungeProps {
   onBack: () => void;
   onExploreSchemes?: () => void;
+  initialProjectCost?: number;
+  initialOwnCapital?: number;
 }
 
 const FALLBACK_BANK_OFFERS: BankLoanOffer[] = [
@@ -199,11 +201,11 @@ const GOVT_CONCESSIONAL_SCHEMES = [
   }
 ];
 
-export function FinanceLounge({ onBack, onExploreSchemes }: FinanceLoungeProps) {
+export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, initialOwnCapital }: FinanceLoungeProps) {
   // Input 1: Cost of project
-  const [projectCost, setProjectCost] = useState<number>(1000000); // 10 Lakhs
+  const [projectCost, setProjectCost] = useState<number>(initialProjectCost || 1000000);
   // Input 2: Current money you have
-  const [currentMoney, setCurrentMoney] = useState<number>(250000); // 2.5 Lakhs
+  const [currentMoney, setCurrentMoney] = useState<number>(initialOwnCapital || 250000);
   // Difference (Gap)
   const fundingGap = Math.max(0, projectCost - currentMoney);
 

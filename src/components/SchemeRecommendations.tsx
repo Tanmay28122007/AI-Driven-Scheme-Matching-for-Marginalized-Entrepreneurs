@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark } from 'lucide-react';
 import type { ApplicantFormData } from './ApplicantOnboarding';
 import { getRecommendedSchemes, governmentSchemes } from '../data/schemes';
 
@@ -7,6 +7,7 @@ interface SchemeRecommendationsProps {
   applicantData: ApplicantFormData;
   onBack: () => void;
   onEditProfile: () => void;
+  onOpenFinanceLounge?: () => void;
 }
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -21,7 +22,7 @@ const IconMap: Record<string, React.ReactNode> = {
   'shield': <Shield className="w-6 h-6 text-[#36453B]" />
 };
 
-export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ applicantData, onBack, onEditProfile }) => {
+export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ applicantData, onBack, onEditProfile, onOpenFinanceLounge }) => {
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
   const [searchQuery, setSearchQuery] = useState('');
@@ -48,17 +49,54 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
           <h2 className="text-4xl font-serif text-[#36453B] font-medium tracking-tight">
             Government Schemes
           </h2>
-          <button 
-            onClick={onEditProfile}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#36453B] rounded-lg text-sm font-bold text-[#36453B] hover:bg-[#36453B] hover:text-white transition-all hover:scale-105 shadow-sm hover:shadow-md cursor-pointer"
-          >
-            <Edit className="w-4 h-4" /> Edit Profile
-          </button>
+          <div className="flex items-center gap-2.5">
+            {onOpenFinanceLounge && (
+              <button 
+                onClick={onOpenFinanceLounge}
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#276749] to-[#1E4D37] hover:from-[#317D59] hover:to-[#276749] text-white rounded-lg text-sm font-bold transition-all hover:scale-105 shadow-sm hover:shadow-md cursor-pointer"
+                title="Calculate project funding gap, startup bank loans, and interest savings"
+              >
+                <Landmark className="w-4 h-4" /> Finance Lounge
+              </button>
+            )}
+            <button 
+              onClick={onEditProfile}
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#36453B] rounded-lg text-sm font-bold text-[#36453B] hover:bg-[#36453B] hover:text-white transition-all hover:scale-105 shadow-sm hover:shadow-md cursor-pointer"
+            >
+              <Edit className="w-4 h-4" /> Edit Profile
+            </button>
+          </div>
         </div>
         
-        <p className="text-[#5A6B5F] text-lg">
+        <p className="text-[#5A6B5F] text-lg mb-6">
           Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong>, here are your best matches.
         </p>
+
+        {onOpenFinanceLounge && (
+          <div className="bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] border border-[#86EFAC] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-[#276749] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <Landmark className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="font-bold text-[#14532D] text-sm sm:text-base flex items-center gap-2">
+                  <span>Applicant Finance Lounge & Loan Calculator</span>
+                  <span className="text-[10px] bg-[#BBF7D0] text-[#14532D] px-2 py-0.5 rounded-full font-bold uppercase">Applicant Access</span>
+                </div>
+                <div className="text-xs text-[#166534]">
+                  Evaluate project budget, calculate your capital shortfall, and compare commercial bank startup rates with 4%–6% concessional MoSJE credit.
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={onOpenFinanceLounge}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#276749] hover:bg-[#1E4D37] text-white text-xs font-bold rounded-xl shadow-xs transition-all hover:scale-105 shrink-0 cursor-pointer"
+            >
+              <span>Open Finance Lounge</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="flex gap-4 mb-8 border-b border-[#EBE8E0]">
