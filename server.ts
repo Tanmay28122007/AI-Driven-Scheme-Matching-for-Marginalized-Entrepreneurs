@@ -4,7 +4,9 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { VERIFIED_SCHEMES } from './src/data/schemesData';
-import { CHANNEL_PARTNERS } from './src/data/partnersData';
+import { CHANNEL_PARTNERS, ALL_PARTNERS, DEMO_PARTNERS } from './src/data/partnersData';
+import { routePartners, normalizePartnerType } from './src/services/partnerRouting';
+import { ChannelPartner } from './src/types';
 
 dotenv.config();
 
@@ -133,10 +135,11 @@ function mapDbRowToScheme(row: any) {
 }
 
 // Helper: Map database row to ChannelPartner
-function mapDbRowToPartner(row: any) {
+function mapDbRowToPartner(row: any): ChannelPartner {
   return {
     id: row.id,
     name: row.name,
+    nameHi: row.name_hi || row.nameHi,
     type: row.type,
     typeName: row.type_name || row.typeName,
     state: row.state,
@@ -148,14 +151,25 @@ function mapDbRowToPartner(row: any) {
     email: row.email || '',
     nodalOfficer: row.nodal_officer || row.nodalOfficer || '',
     supportedSchemes: row.supported_schemes || row.supportedSchemes || [],
+    schemeIds: row.scheme_ids || row.schemeIds || row.supported_schemes || row.supportedSchemes || [],
+    categories: row.categories || [],
     supportedAgencies: row.supported_agencies || row.supportedAgencies || [],
     lat: Number(row.lat) || 0,
     lng: Number(row.lng) || 0,
     statusVerified: Boolean(row.status_verified ?? row.statusVerified),
     statusNote: row.status_note || row.statusNote || '',
-    onlinePortalUrl: row.online_portal_url || row.onlinePortalUrl || ''
+    onlinePortalUrl: row.online_portal_url || row.onlinePortalUrl || '',
+    status: row.status || 'AVAILABLE',
+    fundUtilization: row.fund_utilization !== undefined ? Number(row.fund_utilization) : (row.fundUtilization !== undefined ? Number(row.fundUtilization) : undefined),
+    overdueBlocked: row.overdue_blocked !== undefined ? Boolean(row.overdue_blocked) : (row.overdueBlocked !== undefined ? Boolean(row.overdueBlocked) : false),
+    statusUpdatedAt: row.status_updated_at || row.statusUpdatedAt,
+    isDemo: Boolean(row.is_demo ?? row.isDemo),
+    dataset: row.dataset || (Boolean(row.is_demo ?? row.isDemo) ? 'demo' : 'official')
   };
 }
+
+// In-memory partner store to support persistent admin edits even in local fallback mode
+let inMemoryPartners: ChannelPartner[] = [...ALL_PARTNERS];
 
 // API Routes
 app.get('/api/health', async (req, res) => {
@@ -216,7 +230,7 @@ app.get('/api/schemes', async (req, res) => {
 
 // Primary Database Channel Partners Endpoint
 app.get('/api/partners', async (req, res) => {
-  const { state, type, schemeId } = req.query;
+  const { state, type, schemeId, dataset } = req.query;
   const supabase = getSupabaseServerClient();
 
   if (supabase) {
@@ -225,15 +239,22 @@ app.get('/api/partners', async (req, res) => {
       if (state && typeof state === 'string' && state !== 'All') {
         query = query.ilike('state', state);
       }
-      if (type && typeof type === 'string') {
+      if (type && typeof type === 'string' && type !== 'All') {
         query = query.eq('type', type);
+      }
+      if (dataset === 'official') {
+        query = query.eq('is_demo', false);
+      } else if (dataset === 'demo') {
+        query = query.eq('is_demo', true);
       }
 
       const { data, error } = await query;
       if (!error && data && data.length > 0) {
         let partners = data.map(mapDbRowToPartner);
-        if (schemeId && typeof schemeId === 'string') {
-          partners = partners.filter((p: any) => p.supportedSchemes.includes(schemeId));
+        if (schemeId && typeof schemeId === 'string' && schemeId !== 'All') {
+          partners = partners.filter((p: any) => 
+            (p.supportedSchemes || []).includes(schemeId) || (p.schemeIds || []).includes(schemeId)
+          );
         }
 
         return res.json({
@@ -245,28 +266,167 @@ app.get('/api/partners', async (req, res) => {
         });
       }
     } catch (err) {
-      console.warn('Supabase query error on /api/partners, using local fallback:', err);
+      console.warn('Supabase query error on /api/partners, using local store fallback:', err);
     }
   }
 
-  let partners = [...CHANNEL_PARTNERS];
+  let partners = [...inMemoryPartners];
+  if (dataset === 'official') {
+    partners = partners.filter(p => !p.isDemo);
+  } else if (dataset === 'demo') {
+    partners = partners.filter(p => !!p.isDemo);
+  }
+
   if (state && typeof state === 'string' && state !== 'All') {
     partners = partners.filter(p => p.state.toLowerCase() === state.toLowerCase());
   }
-  if (type && typeof type === 'string') {
-    partners = partners.filter(p => p.type.toLowerCase() === type.toLowerCase());
+  if (type && typeof type === 'string' && type !== 'All') {
+    partners = partners.filter(p => normalizePartnerType(p.type) === normalizePartnerType(type));
   }
-  if (schemeId && typeof schemeId === 'string') {
-    partners = partners.filter(p => p.supportedSchemes.includes(schemeId));
+  if (schemeId && typeof schemeId === 'string' && schemeId !== 'All') {
+    partners = partners.filter(p => 
+      (p.supportedSchemes || []).includes(schemeId) || (p.schemeIds || []).includes(schemeId)
+    );
   }
 
   res.json({
     success: true,
     count: partners.length,
-    source: 'local_fallback',
+    source: 'local_store',
     isPrimaryDatabase: false,
     partners
   });
+});
+
+// Deterministic Explainable Partner Routing Endpoint
+app.post('/api/partners/route', (req, res) => {
+  try {
+    const { applicantLocation, applicantState, applicantCategory, selectedScheme, dataset, weights } = req.body;
+
+    if (!applicantState || !applicantCategory) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing mandatory applicant state or category for candidate routing'
+      });
+    }
+
+    let candidates = [...inMemoryPartners];
+    if (dataset === 'official') {
+      candidates = candidates.filter(p => !p.isDemo);
+    } else if (dataset === 'demo') {
+      candidates = candidates.filter(p => !!p.isDemo);
+    }
+
+    const targetScheme = selectedScheme || { id: 'all' };
+    const routed = routePartners(
+      { state: applicantState, socialCategory: applicantCategory },
+      targetScheme,
+      candidates,
+      applicantLocation,
+      weights
+    );
+
+    res.json({
+      success: true,
+      count: routed.length,
+      partners: routed
+    });
+  } catch (err: any) {
+    console.error('Error in /api/partners/route:', err);
+    res.status(500).json({ success: false, error: err.message || 'Routing failed' });
+  }
+});
+
+// Admin Update Channel Partner Status / Utilization / Overdue Restrictions
+app.patch('/api/partners/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const adminRole = req.headers['x-admin-role'];
+    const adminEmail = req.headers['x-admin-email'];
+
+    // Enforce authorization
+    if (adminRole !== 'Admin' && (!adminEmail || !String(adminEmail).toLowerCase().includes('admin'))) {
+      return res.status(403).json({
+        success: false,
+        error: 'Unauthorized. Partner administrative controls require Admin privileges.'
+      });
+    }
+
+    const partnerIndex = inMemoryPartners.findIndex(p => p.id === id);
+    if (partnerIndex === -1) {
+      return res.status(404).json({ success: false, error: `Partner ${id} not found` });
+    }
+
+    const currentPartner = inMemoryPartners[partnerIndex];
+    const { status, fundUtilization, overdueBlocked, nodalOfficer, contactPhone, email } = req.body;
+
+    // Validate status values
+    if (status !== undefined) {
+      const allowed = ['AVAILABLE', 'PAUSED', 'EXHAUSTED', 'OVERDUE_BLOCKED', 'UNKNOWN'];
+      if (!allowed.includes(status)) {
+        return res.status(400).json({
+          success: false,
+          error: `Invalid status "${status}". Allowed: ${allowed.join(', ')}`
+        });
+      }
+    }
+
+    // Validate fundUtilization
+    if (fundUtilization !== undefined) {
+      const util = Number(fundUtilization);
+      if (isNaN(util) || util < 0 || util > 100) {
+        return res.status(400).json({
+          success: false,
+          error: 'fundUtilization must be a number between 0 and 100'
+        });
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const updatedPartner: ChannelPartner = {
+      ...currentPartner,
+      ...(status !== undefined ? { status } : {}),
+      ...(fundUtilization !== undefined ? { fundUtilization: Number(fundUtilization) } : {}),
+      ...(overdueBlocked !== undefined ? { overdueBlocked: Boolean(overdueBlocked) } : {}),
+      ...(nodalOfficer ? { nodalOfficer } : {}),
+      ...(contactPhone ? { contactPhone } : {}),
+      ...(email ? { email } : {}),
+      statusUpdatedAt: nowIso
+    };
+
+    inMemoryPartners[partnerIndex] = updatedPartner;
+
+    // Sync to Supabase if connected
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        await supabase
+          .from('channel_partners')
+          .update({
+            status: updatedPartner.status,
+            fund_utilization: updatedPartner.fundUtilization,
+            overdue_blocked: updatedPartner.overdueBlocked,
+            nodal_officer: updatedPartner.nodalOfficer,
+            contact_phone: updatedPartner.contactPhone,
+            email: updatedPartner.email,
+            status_updated_at: nowIso
+          })
+          .eq('id', id);
+      } catch (err) {
+        console.warn('Could not persist partner update to Supabase:', err);
+      }
+    }
+
+    console.log(`[Admin Update] Partner ${id} (${updatedPartner.name}) updated by ${adminEmail || 'admin'}`);
+
+    res.json({
+      success: true,
+      partner: updatedPartner
+    });
+  } catch (err: any) {
+    console.error('Error in PATCH /api/partners/:id:', err);
+    res.status(500).json({ success: false, error: err.message || 'Update failed' });
+  }
 });
 
 // Verified Commercial Bank Startup Loan Rates Endpoint

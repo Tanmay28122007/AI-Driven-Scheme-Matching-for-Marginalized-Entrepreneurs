@@ -1,0 +1,1175 @@
+{
+  "datasetId": "saarthi-fictional-demo",
+  "version": "demo-1.0",
+  "seedDate": "2026-09-10T00:00:00.000Z",
+  "disclaimer": "All schemes, partners, contact locations, availability and applicant scenarios in this dataset are fictional demonstrations. They are not official schemes, verified lenders, or real applicants.",
+  "schemes": [
+    {
+      "id": "udaan-enterprise",
+      "name": "Udaan Enterprise",
+      "nameHi": "उड़ान उद्यम",
+      "type": "BUSINESS",
+      "description": "A first step for small businesses, from tailoring studios to neighbourhood services.",
+      "descriptionHi": "सिलाई केंद्र से स्थानीय सेवाओं तक छोटे व्यवसायों के लिए एक शुरुआत।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 500000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": [],
+      "educationStatuses": [],
+      "maxLoanAmount": 450000,
+      "maxFundingPercent": 90,
+      "interestRate": 6.5,
+      "tenureMonths": 60,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "pragati-growth",
+      "name": "Pragati Growth",
+      "nameHi": "प्रगति विकास",
+      "type": "BUSINESS",
+      "description": "Illustrative financing for larger projects and the next stage of business growth.",
+      "descriptionHi": "बड़ी परियोजनाओं और व्यवसाय के अगले चरण के लिए उदाहरणात्मक वित्त।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 140001,
+      "maxProjectCost": 5000000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": [],
+      "educationStatuses": [],
+      "maxLoanAmount": 4500000,
+      "maxFundingPercent": 90,
+      "interestRate": 8,
+      "tenureMonths": 84,
+      "moratoriumMonths": 6,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "sui-dhaga",
+      "name": "Sui Dhaga Livelihood",
+      "nameHi": "सुई धागा आजीविका",
+      "type": "BUSINESS",
+      "description": "A fictional livelihood pathway for service businesses and small production units.",
+      "descriptionHi": "सेवा व्यवसाय और छोटे उत्पादन केंद्रों के लिए काल्पनिक आजीविका सहायता।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 750000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [
+        "Service",
+        "Manufacturing"
+      ],
+      "eligibleStates": [
+        "Rajasthan",
+        "Telangana",
+        "Maharashtra"
+      ],
+      "educationStatuses": [],
+      "maxLoanAmount": 675000,
+      "maxFundingPercent": 90,
+      "interestRate": 7.5,
+      "tenureMonths": 60,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "nanhi-shuruaat",
+      "name": "Nanhi Shuruaat",
+      "nameHi": "नन्ही शुरुआत",
+      "type": "BUSINESS",
+      "description": "A modest start for micro-enterprises with a smaller funding need.",
+      "descriptionHi": "कम वित्तीय ज़रूरत वाले सूक्ष्म उद्यमों के लिए छोटी शुरुआत।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 140000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": [],
+      "educationStatuses": [],
+      "maxLoanAmount": 125000,
+      "maxFundingPercent": 90,
+      "interestRate": 6.5,
+      "tenureMonths": 36,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "vidya-path",
+      "name": "Vidya Path",
+      "nameHi": "विद्या पथ",
+      "type": "EDUCATION",
+      "description": "An illustrative education-finance route for learners with confirmed admission.",
+      "descriptionHi": "प्रवेश प्राप्त विद्यार्थियों के लिए उदाहरणात्मक शिक्षा वित्त सहायता।",
+      "minAge": 17,
+      "maxAge": 35,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 50000,
+      "maxProjectCost": 2000000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [],
+      "eligibleStates": [],
+      "educationStatuses": [
+        "ADMITTED"
+      ],
+      "maxLoanAmount": 1800000,
+      "maxFundingPercent": 90,
+      "interestRate": 6.5,
+      "tenureMonths": 120,
+      "moratoriumMonths": 12,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "kaushal-study",
+      "name": "Kaushal Study",
+      "nameHi": "कौशल अध्ययन",
+      "type": "EDUCATION",
+      "description": "Support illustrated around vocational education and continuing skills training.",
+      "descriptionHi": "व्यावसायिक शिक्षा और कौशल प्रशिक्षण पर आधारित काल्पनिक सहायता।",
+      "minAge": 16,
+      "maxAge": 40,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 500000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [],
+      "eligibleStates": [],
+      "educationStatuses": [
+        "ADMITTED",
+        "PURSUING"
+      ],
+      "maxLoanAmount": 450000,
+      "maxFundingPercent": 90,
+      "interestRate": 7,
+      "tenureMonths": 60,
+      "moratoriumMonths": 6,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "rural-udyam",
+      "name": "Rural Udyam",
+      "nameHi": "ग्रामीण उद्यम",
+      "type": "BUSINESS",
+      "description": "A rural enterprise example with a lower family-income ceiling.",
+      "descriptionHi": "कम पारिवारिक आय सीमा वाला ग्रामीण उद्यम का उदाहरण।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 300000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 300000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": [
+        "Rajasthan",
+        "Madhya Pradesh",
+        "Uttar Pradesh"
+      ],
+      "educationStatuses": [],
+      "maxLoanAmount": 270000,
+      "maxFundingPercent": 90,
+      "interestRate": 6,
+      "tenureMonths": 60,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "RRB",
+        "SCA"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "dakshin-enterprise",
+      "name": "Dakshin Enterprise",
+      "nameHi": "दक्षिण उद्यम",
+      "type": "BUSINESS",
+      "description": "An illustrative regional business programme for southern states.",
+      "descriptionHi": "दक्षिणी राज्यों के लिए उदाहरणात्मक क्षेत्रीय व्यवसाय योजना।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 500000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 1000000,
+      "eligibleApplicantCategories": [
+        "SC"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": [
+        "Telangana",
+        "Karnataka",
+        "Tamil Nadu"
+      ],
+      "educationStatuses": [],
+      "maxLoanAmount": 850000,
+      "maxFundingPercent": 85,
+      "interestRate": 7.25,
+      "tenureMonths": 60,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    },
+    {
+      "id": "samaan-opportunity",
+      "name": "Samaan Opportunity",
+      "nameHi": "समान अवसर",
+      "type": "BUSINESS",
+      "description": "A review-pending example: location rules are intentionally unavailable.",
+      "descriptionHi": "समीक्षा लंबित उदाहरण: स्थान संबंधी नियम अभी उपलब्ध नहीं हैं।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 400000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 600000,
+      "eligibleApplicantCategories": [
+        "SC",
+        "ST",
+        "OBC"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": null,
+      "educationStatuses": [],
+      "maxLoanAmount": 480000,
+      "maxFundingPercent": 80,
+      "interestRate": 7,
+      "tenureMonths": 60,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": null,
+      "version": "demo-1.0",
+      "status": "ACTIVE",
+      "verification": "NEEDS_REVIEW",
+      "isDemo": true
+    },
+    {
+      "id": "legacy-trade",
+      "name": "Legacy Trade",
+      "nameHi": "पूर्व व्यापार योजना",
+      "type": "BUSINESS",
+      "description": "An inactive demonstration record, excluded from new assessments.",
+      "descriptionHi": "निष्क्रिय डेमो रिकॉर्ड, नए आकलनों में शामिल नहीं।",
+      "minAge": 18,
+      "maxAge": 60,
+      "maxFamilyIncome": 800000,
+      "minProjectCost": 10000,
+      "maxProjectCost": 1500000,
+      "eligibleApplicantCategories": [
+        "SC",
+        "ST",
+        "OBC",
+        "GENERAL"
+      ],
+      "eligibleBusinessTypes": [
+        "Manufacturing",
+        "Service",
+        "Trading",
+        "Other"
+      ],
+      "eligibleStates": [],
+      "educationStatuses": [],
+      "maxLoanAmount": 1000000,
+      "maxFundingPercent": 90,
+      "interestRate": 9,
+      "tenureMonths": 60,
+      "moratoriumMonths": 3,
+      "moratoriumTreatment": "SIMPLE_CAPITALIZED",
+      "partnerTypes": [
+        "SCA",
+        "PSB",
+        "RRB",
+        "NBFC-MFI"
+      ],
+      "sourceUrl": null,
+      "sourceName": "SAARTHI fictional demonstration catalogue — not an official scheme",
+      "lastVerifiedAt": "2026-09-10T00:00:00.000Z",
+      "version": "demo-1.0",
+      "status": "INACTIVE",
+      "verification": "DEMO_CHECKED",
+      "isDemo": true
+    }
+  ],
+  "partners": [
+    {
+      "id": "partner-1-1",
+      "name": "Sahyog Facilitation Centre · Jaipur",
+      "nameHi": "सहयोग सुविधा केंद्र · Jaipur",
+      "type": "SCA",
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "address": "Fictional demonstration location 1, Jaipur",
+      "lat": 26.927400000000002,
+      "lng": 75.8113,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 45,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-1-2",
+      "name": "Jan Pragati Bank Desk · Jaipur",
+      "nameHi": "जन प्रगति बैंक डेस्क · Jaipur",
+      "type": "PSB",
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "address": "Fictional demonstration location 2, Jaipur",
+      "lat": 26.881400000000003,
+      "lng": 75.7693,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "UNKNOWN",
+      "fundUtilization": null,
+      "overdueBlocked": null,
+      "statusUpdatedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "partner-1-3",
+      "name": "Gram Vikas Finance Desk · Jaipur",
+      "nameHi": "ग्राम विकास वित्त डेस्क · Jaipur",
+      "type": "RRB",
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "address": "Fictional demonstration location 3, Jaipur",
+      "lat": 26.956400000000002,
+      "lng": 75.8173,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "PAUSED",
+      "fundUtilization": 100,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-1-4",
+      "name": "Nayi Disha Microfinance · Jaipur",
+      "nameHi": "नई दिशा सूक्ष्म वित्त · Jaipur",
+      "type": "NBFC-MFI",
+      "state": "Rajasthan",
+      "district": "Jaipur",
+      "address": "Fictional demonstration location 4, Jaipur",
+      "lat": 26.8564,
+      "lng": 75.7613,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC",
+        "ST",
+        "OBC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 68,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-2-1",
+      "name": "Sahyog Facilitation Centre · Hyderabad",
+      "nameHi": "सहयोग सुविधा केंद्र · Hyderabad",
+      "type": "SCA",
+      "state": "Telangana",
+      "district": "Hyderabad",
+      "address": "Fictional demonstration location 1, Hyderabad",
+      "lat": 17.400000000000002,
+      "lng": 78.5107,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 45,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-2-2",
+      "name": "Jan Pragati Bank Desk · Hyderabad",
+      "nameHi": "जन प्रगति बैंक डेस्क · Hyderabad",
+      "type": "PSB",
+      "state": "Telangana",
+      "district": "Hyderabad",
+      "address": "Fictional demonstration location 2, Hyderabad",
+      "lat": 17.354000000000003,
+      "lng": 78.4687,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "UNKNOWN",
+      "fundUtilization": null,
+      "overdueBlocked": null,
+      "statusUpdatedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "partner-2-3",
+      "name": "Gram Vikas Finance Desk · Hyderabad",
+      "nameHi": "ग्राम विकास वित्त डेस्क · Hyderabad",
+      "type": "RRB",
+      "state": "Telangana",
+      "district": "Hyderabad",
+      "address": "Fictional demonstration location 3, Hyderabad",
+      "lat": 17.429000000000002,
+      "lng": 78.5167,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "PAUSED",
+      "fundUtilization": 100,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-2-4",
+      "name": "Nayi Disha Microfinance · Hyderabad",
+      "nameHi": "नई दिशा सूक्ष्म वित्त · Hyderabad",
+      "type": "NBFC-MFI",
+      "state": "Telangana",
+      "district": "Hyderabad",
+      "address": "Fictional demonstration location 4, Hyderabad",
+      "lat": 17.329,
+      "lng": 78.4607,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC",
+        "ST",
+        "OBC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 68,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-3-1",
+      "name": "Sahyog Facilitation Centre · Pune",
+      "nameHi": "सहयोग सुविधा केंद्र · Pune",
+      "type": "SCA",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "address": "Fictional demonstration location 1, Pune",
+      "lat": 18.5354,
+      "lng": 73.8807,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 45,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-3-2",
+      "name": "Jan Pragati Bank Desk · Pune",
+      "nameHi": "जन प्रगति बैंक डेस्क · Pune",
+      "type": "PSB",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "address": "Fictional demonstration location 2, Pune",
+      "lat": 18.4894,
+      "lng": 73.8387,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "UNKNOWN",
+      "fundUtilization": null,
+      "overdueBlocked": null,
+      "statusUpdatedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "partner-3-3",
+      "name": "Gram Vikas Finance Desk · Pune",
+      "nameHi": "ग्राम विकास वित्त डेस्क · Pune",
+      "type": "RRB",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "address": "Fictional demonstration location 3, Pune",
+      "lat": 18.5644,
+      "lng": 73.8867,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "PAUSED",
+      "fundUtilization": 100,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-3-4",
+      "name": "Nayi Disha Microfinance · Pune",
+      "nameHi": "नई दिशा सूक्ष्म वित्त · Pune",
+      "type": "NBFC-MFI",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "address": "Fictional demonstration location 4, Pune",
+      "lat": 18.464399999999998,
+      "lng": 73.83070000000001,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC",
+        "ST",
+        "OBC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 68,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-4-1",
+      "name": "Sahyog Facilitation Centre · Lucknow",
+      "nameHi": "सहयोग सुविधा केंद्र · Lucknow",
+      "type": "SCA",
+      "state": "Uttar Pradesh",
+      "district": "Lucknow",
+      "address": "Fictional demonstration location 1, Lucknow",
+      "lat": 26.8617,
+      "lng": 80.9702,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 45,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-4-2",
+      "name": "Jan Pragati Bank Desk · Lucknow",
+      "nameHi": "जन प्रगति बैंक डेस्क · Lucknow",
+      "type": "PSB",
+      "state": "Uttar Pradesh",
+      "district": "Lucknow",
+      "address": "Fictional demonstration location 2, Lucknow",
+      "lat": 26.8157,
+      "lng": 80.9282,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "UNKNOWN",
+      "fundUtilization": null,
+      "overdueBlocked": null,
+      "statusUpdatedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "partner-4-3",
+      "name": "Gram Vikas Finance Desk · Lucknow",
+      "nameHi": "ग्राम विकास वित्त डेस्क · Lucknow",
+      "type": "RRB",
+      "state": "Uttar Pradesh",
+      "district": "Lucknow",
+      "address": "Fictional demonstration location 3, Lucknow",
+      "lat": 26.8907,
+      "lng": 80.9762,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "PAUSED",
+      "fundUtilization": 100,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-4-4",
+      "name": "Nayi Disha Microfinance · Lucknow",
+      "nameHi": "नई दिशा सूक्ष्म वित्त · Lucknow",
+      "type": "NBFC-MFI",
+      "state": "Uttar Pradesh",
+      "district": "Lucknow",
+      "address": "Fictional demonstration location 4, Lucknow",
+      "lat": 26.790699999999998,
+      "lng": 80.92020000000001,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC",
+        "ST",
+        "OBC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 68,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-5-1",
+      "name": "Sahyog Facilitation Centre · Bengaluru",
+      "nameHi": "सहयोग सुविधा केंद्र · Bengaluru",
+      "type": "SCA",
+      "state": "Karnataka",
+      "district": "Bengaluru",
+      "address": "Fictional demonstration location 1, Bengaluru",
+      "lat": 12.986600000000001,
+      "lng": 77.6186,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 45,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-5-2",
+      "name": "Jan Pragati Bank Desk · Bengaluru",
+      "nameHi": "जन प्रगति बैंक डेस्क · Bengaluru",
+      "type": "PSB",
+      "state": "Karnataka",
+      "district": "Bengaluru",
+      "address": "Fictional demonstration location 2, Bengaluru",
+      "lat": 12.9406,
+      "lng": 77.5766,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "vidya-path",
+        "kaushal-study",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "UNKNOWN",
+      "fundUtilization": null,
+      "overdueBlocked": null,
+      "statusUpdatedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "partner-5-3",
+      "name": "Gram Vikas Finance Desk · Bengaluru",
+      "nameHi": "ग्राम विकास वित्त डेस्क · Bengaluru",
+      "type": "RRB",
+      "state": "Karnataka",
+      "district": "Bengaluru",
+      "address": "Fictional demonstration location 3, Bengaluru",
+      "lat": 13.015600000000001,
+      "lng": 77.6246,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC"
+      ],
+      "status": "PAUSED",
+      "fundUtilization": 100,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "partner-5-4",
+      "name": "Nayi Disha Microfinance · Bengaluru",
+      "nameHi": "नई दिशा सूक्ष्म वित्त · Bengaluru",
+      "type": "NBFC-MFI",
+      "state": "Karnataka",
+      "district": "Bengaluru",
+      "address": "Fictional demonstration location 4, Bengaluru",
+      "lat": 12.915600000000001,
+      "lng": 77.5686,
+      "schemeIds": [
+        "udaan-enterprise",
+        "pragati-growth",
+        "sui-dhaga",
+        "nanhi-shuruaat",
+        "rural-udyam",
+        "dakshin-enterprise",
+        "samaan-opportunity"
+      ],
+      "categories": [
+        "SC",
+        "ST",
+        "OBC"
+      ],
+      "status": "AVAILABLE",
+      "fundUtilization": 68,
+      "overdueBlocked": false,
+      "statusUpdatedAt": "2026-09-10T00:00:00.000Z",
+      "isDemo": true
+    }
+  ],
+  "demoProfiles": [
+    {
+      "id": "tailoring",
+      "title": "Asha’s tailoring studio",
+      "titleHi": "आशा का सिलाई केंद्र",
+      "description": "₹4.9 lakh project · a missing applicant-category detail",
+      "descriptionHi": "₹4.9 लाख की परियोजना · आवेदक वर्ग की जानकारी बाकी",
+      "profile": {
+        "purpose": "START",
+        "businessType": "Service",
+        "age": 28,
+        "familyIncome": 480000,
+        "state": "Rajasthan",
+        "district": "Jaipur",
+        "projectCost": 490000,
+        "ownContribution": 49000,
+        "consent": true
+      }
+    },
+    {
+      "id": "micro",
+      "title": "A small shop, a fresh start",
+      "titleHi": "छोटी दुकान, नई शुरुआत",
+      "description": "Micro-business · ₹1.2 lakh project",
+      "descriptionHi": "सूक्ष्म व्यवसाय · ₹1.2 लाख की परियोजना",
+      "profile": {
+        "purpose": "START",
+        "businessType": "Trading",
+        "age": 32,
+        "category": "SC",
+        "familyIncome": 220000,
+        "state": "Rajasthan",
+        "district": "Jaipur",
+        "projectCost": 120000,
+        "ownContribution": 12000,
+        "consent": true
+      }
+    },
+    {
+      "id": "income",
+      "title": "At the income boundary",
+      "titleHi": "आय सीमा पर",
+      "description": "₹5 lakh family income · inspect inclusive limits",
+      "descriptionHi": "₹5 लाख पारिवारिक आय · सीमा सहित नियम देखें",
+      "profile": {
+        "purpose": "EXPAND",
+        "businessType": "Manufacturing",
+        "age": 36,
+        "category": "SC",
+        "familyIncome": 500000,
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "projectCost": 600000,
+        "ownContribution": 90000,
+        "consent": true
+      }
+    },
+    {
+      "id": "cost",
+      "title": "At the project-cost boundary",
+      "titleHi": "परियोजना लागत सीमा पर",
+      "description": "₹5 lakh project · change it to ₹5.1 lakh",
+      "descriptionHi": "₹5 लाख परियोजना · इसे ₹5.1 लाख करके देखें",
+      "profile": {
+        "purpose": "START",
+        "businessType": "Service",
+        "age": 28,
+        "category": "SC",
+        "familyIncome": 480000,
+        "state": "Rajasthan",
+        "district": "Jaipur",
+        "projectCost": 500000,
+        "ownContribution": 50000,
+        "consent": true
+      }
+    },
+    {
+      "id": "education",
+      "title": "A new chapter in education",
+      "titleHi": "शिक्षा का नया अध्याय",
+      "description": "Confirmed admission · ₹8 lakh course cost",
+      "descriptionHi": "प्रवेश प्राप्त · ₹8 लाख पाठ्यक्रम लागत",
+      "profile": {
+        "purpose": "EDUCATION",
+        "educationStatus": "ADMITTED",
+        "age": 20,
+        "category": "SC",
+        "familyIncome": 350000,
+        "state": "Maharashtra",
+        "district": "Pune",
+        "projectCost": 800000,
+        "ownContribution": 80000,
+        "consent": true
+      }
+    }
+  ],
+  "locations": {
+    "Rajasthan": {
+      "lat": 26.9124,
+      "lng": 75.7873,
+      "district": "Jaipur"
+    },
+    "Telangana": {
+      "lat": 17.385,
+      "lng": 78.4867,
+      "district": "Hyderabad"
+    },
+    "Maharashtra": {
+      "lat": 18.5204,
+      "lng": 73.8567,
+      "district": "Pune"
+    },
+    "Uttar Pradesh": {
+      "lat": 26.8467,
+      "lng": 80.9462,
+      "district": "Lucknow"
+    },
+    "Madhya Pradesh": {
+      "lat": 23.2599,
+      "lng": 77.4126,
+      "district": "Bhopal"
+    },
+    "Karnataka": {
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "district": "Bengaluru"
+    },
+    "Tamil Nadu": {
+      "lat": 13.0827,
+      "lng": 80.2707,
+      "district": "Chennai"
+    }
+  },
+  "routingWeights": {
+    "compatibility": 40,
+    "category": 25,
+    "availability": 20,
+    "distance": 15
+  }
+}

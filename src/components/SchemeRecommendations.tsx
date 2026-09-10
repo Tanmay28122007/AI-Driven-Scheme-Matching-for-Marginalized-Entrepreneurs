@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare, MapPin } from 'lucide-react';
 import type { ApplicantFormData } from './ApplicantOnboarding';
 import { getRecommendedSchemes, governmentSchemes } from '../data/schemes';
 import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
@@ -9,6 +9,7 @@ interface SchemeRecommendationsProps {
   onBack: () => void;
   onEditProfile: () => void;
   onOpenFinanceLounge?: () => void;
+  onOpenPartners?: (scheme?: any) => void;
 }
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -23,7 +24,13 @@ const IconMap: Record<string, React.ReactNode> = {
   'shield': <Shield className="w-6 h-6 text-[#36453B]" />
 };
 
-export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ applicantData, onBack, onEditProfile, onOpenFinanceLounge }) => {
+export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ 
+  applicantData, 
+  onBack, 
+  onEditProfile, 
+  onOpenFinanceLounge,
+  onOpenPartners
+}) => {
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,6 +61,16 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             Government Schemes
           </h2>
           <div className="flex items-center gap-2.5">
+            {onOpenPartners && (
+              <button 
+                type="button"
+                onClick={() => onOpenPartners(recommendations[0])}
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#E87A3E] text-[#36453B] hover:text-[#E87A3E] rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
+                title="Locate Channel Partners and bank branches on the interactive geographic map"
+              >
+                <MapPin className="w-4 h-4 text-[#E87A3E]" /> Partner Map
+              </button>
+            )}
             {onOpenFinanceLounge && (
               <button 
                 onClick={onOpenFinanceLounge}
@@ -264,6 +281,16 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
               >
                 <Info className="w-4 h-4 transition-transform duration-200 group-hover/info:scale-115" /> Read More
               </button>
+              {onOpenPartners && (
+                <button
+                  type="button"
+                  onClick={() => onOpenPartners(scheme)}
+                  className="bg-[#FAF9F6] hover:bg-[#467A63] text-[#467A63] hover:text-white border border-[#D5E2D9] hover:border-[#467A63] rounded-xl px-3.5 py-3 font-bold text-xs transition-all duration-200 hover:scale-105 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
+                  title="Find channel partners for this scheme on interactive map"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" /> Partners
+                </button>
+              )}
               {scheme.isClosed ? (
                 <button 
                   disabled
@@ -321,24 +348,39 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                 {selectedScheme.fullDetails}
               </p>
               
-              <div className="flex gap-4">
-                {selectedScheme.isClosed ? (
+              <div className="flex flex-col gap-3">
+                {onOpenPartners && (
                   <button 
-                    disabled
-                    className="w-full bg-gray-100 text-gray-400 border border-gray-200 rounded-xl py-4 font-bold tracking-wide flex items-center justify-center gap-2 cursor-not-allowed"
+                    type="button"
+                    onClick={() => {
+                      const sc = selectedScheme;
+                      setSelectedScheme(null);
+                      onOpenPartners(sc);
+                    }}
+                    className="w-full bg-[#36453B] hover:bg-[#27322B] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95"
                   >
-                    Applications Closed
+                    <MapPin className="w-5 h-5 text-[#E87A3E]" /> Locate Channel Partners & Banks on Map
                   </button>
-                ) : (
-                  <a 
-                    href={selectedScheme.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#E87A3E]/35 flex items-center justify-center gap-2 cursor-pointer shadow-md group active:scale-95"
-                  >
-                    Proceed to Official Portal <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-200" />
-                  </a>
                 )}
+                <div className="flex gap-4">
+                  {selectedScheme.isClosed ? (
+                    <button 
+                      disabled
+                      className="w-full bg-gray-100 text-gray-400 border border-gray-200 rounded-xl py-4 font-bold tracking-wide flex items-center justify-center gap-2 cursor-not-allowed"
+                    >
+                      Applications Closed
+                    </button>
+                  ) : (
+                    <a 
+                      href={selectedScheme.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#E87A3E]/35 flex items-center justify-center gap-2 cursor-pointer shadow-md group active:scale-95"
+                    >
+                      Proceed to Official Portal <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-200" />
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </div>

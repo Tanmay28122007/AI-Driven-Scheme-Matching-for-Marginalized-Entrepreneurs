@@ -1,4 +1,5 @@
 import { ChannelPartner } from '../types';
+import saarthiDemoData from './saarthi-demo-data.json';
 
 export const CHANNEL_PARTNERS: ChannelPartner[] = [
   // Maharashtra
@@ -574,3 +575,54 @@ export const CHANNEL_PARTNERS: ChannelPartner[] = [
     statusNote: 'Doorstep micro-credit delivery for women SHGs across East and Central India.'
   }
 ];
+
+export const DEMO_PARTNERS: ChannelPartner[] = (saarthiDemoData.partners || []).map((p: any) => ({
+  id: p.id,
+  name: p.name,
+  nameHi: p.nameHi,
+  typeName: p.type === 'SCA'
+    ? 'State Channelizing Agency (Demo)'
+    : p.type === 'PSB'
+    ? 'Public Sector Bank (Demo)'
+    : p.type === 'RRB'
+    ? 'Regional Rural Bank (Demo)'
+    : 'NBFC-MFI (Demo)',
+  type: p.type as any,
+  state: p.state,
+  district: p.district || '',
+  city: p.district || p.state,
+  address: p.address,
+  pincode: '302001',
+  contactPhone: '+91 1800-DEMO-2026',
+  email: `nodal.${p.id}@demo-fictional.gov.in`,
+  nodalOfficer: p.nameHi ? `${p.name} Nodal Desk` : 'Fictional Demonstration Desk',
+  supportedSchemes: p.schemeIds || [],
+  schemeIds: p.schemeIds || [],
+  supportedAgencies: ['SAARTHI Demo'],
+  lat: p.lat,
+  lng: p.lng,
+  statusVerified: false,
+  statusNote: 'Fictional demonstration record. Not a real sanctioning office.',
+  isDemo: true,
+  dataset: 'demo' as const,
+  status: p.status,
+  fundUtilization: p.fundUtilization,
+  overdueBlocked: p.overdueBlocked,
+  statusUpdatedAt: p.statusUpdatedAt,
+  categories: p.categories,
+}));
+
+export const ALL_PARTNERS: ChannelPartner[] = [
+  ...CHANNEL_PARTNERS.map(p => ({
+    ...p,
+    isDemo: false,
+    dataset: 'official' as const,
+    schemeIds: p.supportedSchemes,
+    status: 'AVAILABLE' as const,
+    fundUtilization: 45,
+    overdueBlocked: false,
+    categories: ['SC', 'ST', 'OBC', 'GENERAL', 'EBC', 'DNT', 'SafaiKaramchari']
+  })),
+  ...DEMO_PARTNERS
+];
+
