@@ -99,35 +99,4 @@
   box-shadow: 0 0 24px rgba(70, 122, 99, 0.35);
 }
 
-/* Suppress & Hide Google AI Studio Watermark / Badge / Branding */
-#ai-studio-badge,
-.ai-studio-badge,
-#aistudio-badge,
-.aistudio-badge,
-[class*="aistudio"],
-[id*="aistudio"],
-[class*="ai-studio"],
-[id*="ai-studio"],
-[class*="makersuite"],
-[id*="makersuite"],
-[data-aistudio],
-a[href*="aistudio.google.com"],
-a[href*="makersuite.google.com"],
-div:has(> a[href*="aistudio.google.com"]),
-div:has(> a[href*="makersuite.google.com"]),
-div:has(> svg[aria-label*="AI Studio"]),
-div:has(> img[alt*="AI Studio"]),
-iframe[src*="aistudio"],
-[aria-label*="AI Studio"],
-[title*="AI Studio"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  height: 0 !important;
-  width: 0 !important;
-  position: absolute !important;
-  z-index: -99999 !important;
-}
-
 
