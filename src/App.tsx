@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank } from 'lucide-react';
+import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home } from 'lucide-react';
 import { LoginView } from './components/LoginView';
 import { RegisterView } from './components/RegisterView';
 import { ApplicantOnboarding, type ApplicantFormData } from './components/ApplicantOnboarding';
@@ -131,6 +131,56 @@ export function App() {
     setLoggedInEmail('');
     setUserRole(null);
     setApplicantData(null);
+    setCurrentView('home');
+  };
+
+  const handleHomeOrLogoClick = async () => {
+    if (loggedInEmail) {
+      if (!applicantData) {
+        const savedData = localStorage.getItem('onboarding_' + loggedInEmail);
+        if (savedData) {
+          try {
+            const parsed = JSON.parse(savedData);
+            setApplicantData(parsed);
+            setCurrentView('scheme-recommendations');
+            return;
+          } catch {}
+        }
+        try {
+          const profile = await getApplicantProfileFromDatabase(loggedInEmail);
+          if (profile) {
+            setApplicantData(profile);
+            setCurrentView('scheme-recommendations');
+            return;
+          }
+        } catch {}
+        const defaultData: ApplicantFormData = {
+          fullName: loggedInEmail.split('@')[0] || 'Applicant',
+          businessType: 'Manufacturing',
+          applicantCategory: 'SC',
+          gender: 'Male',
+          age: '28',
+          educationStatus: 'Graduate',
+          employmentStatus: 'Self-employed',
+          annualFamilyIncome: '240000',
+          currentBusinessStatus: 'Proposed',
+          businessProjectType: 'Manufacturing',
+          estimatedProjectCost: '500000',
+          loanAmountRequired: '434534',
+          purposeOfFunding: 'Working Capital & Equipment',
+          locationState: 'Delhi',
+          locationDistrict: 'Central',
+          locationCity: 'New Delhi',
+          locationPin: '110001',
+          preferredLoanCategory: 'term_loan',
+          existingLoan: 'No',
+          currentBusinessExperience: '2 Years'
+        };
+        setApplicantData(defaultData);
+      }
+      setCurrentView('scheme-recommendations');
+      return;
+    }
     setCurrentView('home');
   };
 
@@ -293,7 +343,13 @@ export function App() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-2">
               {/* Applicant Card */}
               <button 
-                onClick={() => setCurrentView('login-applicant')}
+                onClick={() => {
+                  if (loggedInEmail) {
+                    handleHomeOrLogoClick();
+                  } else {
+                    setCurrentView('login-applicant');
+                  }
+                }}
                 className="relative bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#467A63]/60 p-10 overflow-hidden cursor-pointer shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group text-left flex flex-col h-full min-h-[320px] hover:ring-1 hover:ring-[#467A63]/20"
               >
                 {/* Decorative top right corner */}
@@ -315,7 +371,13 @@ export function App() {
 
               {/* Admin Card */}
               <button 
-                onClick={() => setCurrentView('login-admin')}
+                onClick={() => {
+                  if (loggedInEmail && userRole === 'Admin') {
+                    setCurrentView('admin-dashboard');
+                  } else {
+                    setCurrentView('login-admin');
+                  }
+                }}
                 className="relative bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#A85832]/60 p-10 overflow-hidden cursor-pointer shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group text-left flex flex-col h-full min-h-[320px] hover:ring-1 hover:ring-[#A85832]/20"
               >
                 {/* Decorative top right corner */}
@@ -366,8 +428,9 @@ export function App() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Logo & Platform Name */}
           <button 
-            onClick={() => setCurrentView('home')} 
+            onClick={handleHomeOrLogoClick} 
             className="flex items-center gap-2.5 text-left group cursor-pointer"
+            title={loggedInEmail ? "Go to Government Schemes" : "Go to Home"}
           >
             <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs">
               <Sunrise className="w-5 h-5 text-[#E87A3E] group-hover:text-white transition-colors" />
@@ -406,18 +469,28 @@ export function App() {
               </button>
             )}
 
-            {/* Quick View Switches */}
-            {currentView !== 'home' && (
-              <button
-                onClick={() => setCurrentView('home')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] rounded-xl text-xs font-semibold text-[#556358] hover:text-[#36453B] transition-all cursor-pointer"
-              >
-                Home
-              </button>
-            )}
+            {/* Quick View Switches: Home / Government Schemes */}
+            <button
+              onClick={handleHomeOrLogoClick}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                (loggedInEmail && currentView === 'scheme-recommendations') || (!loggedInEmail && currentView === 'home')
+                  ? 'bg-[#36453B] text-white shadow-xs'
+                  : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
+              }`}
+              title={loggedInEmail ? "Go to Government Schemes" : "Home"}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </button>
 
             <button
-              onClick={() => setCurrentView('login-applicant')}
+              onClick={() => {
+                if (loggedInEmail && userRole === 'Applicant') {
+                  setCurrentView('scheme-recommendations');
+                } else {
+                  setCurrentView('login-applicant');
+                }
+              }}
               className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentView === 'login-applicant' || currentView === 'onboarding-applicant' || currentView === 'scheme-recommendations'
                   ? 'bg-[#467A63] text-white'
@@ -425,7 +498,7 @@ export function App() {
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              Applicant
+              <span>{loggedInEmail && userRole === 'Applicant' ? 'My Portal' : 'Applicant'}</span>
             </button>
 
             <button
