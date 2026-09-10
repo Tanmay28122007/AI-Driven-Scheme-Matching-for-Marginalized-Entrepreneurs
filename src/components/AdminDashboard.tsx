@@ -34,13 +34,14 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
-import { CHANNEL_PARTNERS } from '../data/partnersData';
+import { CHANNEL_PARTNERS, ALL_PARTNERS } from '../data/partnersData';
 import { SchemeDefinition, ChannelPartner } from '../types';
 import { 
   fetchDatabaseHealth, 
   transferDatasetToSupabaseApi, 
   fetchSchemesFromApi, 
-  fetchPartnersFromApi 
+  fetchPartnersFromApi,
+  updatePartnerOnApi
 } from '../services/api';
 import { 
   getAllSessions, 
@@ -72,6 +73,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<'overview' | 'database' | 'activity' | 'schemes' | 'partners' | 'applicants'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [partnerStateFilter, setPartnerStateFilter] = useState('All');
+  const [partnerDatasetFilter, setPartnerDatasetFilter] = useState<'all' | 'official' | 'demo'>('all');
+  const [partnerStatusFilter, setPartnerStatusFilter] = useState<string>('All');
+  const [editingPartner, setEditingPartner] = useState<ChannelPartner | null>(null);
+  const [editStatus, setEditStatus] = useState<string>('AVAILABLE');
+  const [editFundUtilization, setEditFundUtilization] = useState<number>(0);
+  const [editOverdueBlocked, setEditOverdueBlocked] = useState<boolean>(false);
+  const [isUpdatingPartner, setIsUpdatingPartner] = useState<boolean>(false);
+  const [partnerUpdateFeedback, setPartnerUpdateFeedback] = useState<string>('');
   
   // Real-time session and security state
   const [currentSession, setCurrentSession] = useState<UserSession>(() => getCurrentUserActiveSession(adminEmail, 'Admin'));
@@ -86,12 +95,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     configured: false,
     connected: false,
     primaryDatabase: 'Local Fallback',
-    counts: { schemes: VERIFIED_SCHEMES.length, partners: CHANNEL_PARTNERS.length }
+    counts: { schemes: VERIFIED_SCHEMES.length, partners: ALL_PARTNERS.length }
   });
   const [isTransferring, setIsTransferring] = useState(false);
   const [transferFeedback, setTransferFeedback] = useState<{ success: boolean; message: string } | null>(null);
   const [dbSchemes, setDbSchemes] = useState<SchemeDefinition[]>(VERIFIED_SCHEMES);
-  const [dbPartners, setDbPartners] = useState<ChannelPartner[]>(CHANNEL_PARTNERS);
+  const [dbPartners, setDbPartners] = useState<ChannelPartner[]>(ALL_PARTNERS);
   
   // Modals state
   const [showKillSwitchModal, setShowKillSwitchModal] = useState(false);
@@ -113,7 +122,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     });
 
-    fetchPartnersFromApi().then(res => {
+    fetchPartnersFromApi({ dataset: 'all' }).then(res => {
       if (res.partners && res.partners.length > 0) {
         setDbPartners(res.partners);
       }
@@ -198,7 +207,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   );
 
   const filteredPartners = dbPartners.filter(p => {
-    const matchState = partnerStateFilter === 'All' || p.state === partnerStateFilter;
+    if (partnerDatasetFilter === 'official' && p.isDemo) return false;
+    if (partnerDatasetFilter === 'demo' && !p.isDemo) return false;
+    if (partnerStatusFilter !== 'All' && (p.status || 'AVAILABLE') !== partnerStatusFilter) return false;
+    const matchState = partnerStateFilter === 'All' || p.state.toLowerCase() === partnerStateFilter.toLowerCase();
     const matchQuery = !searchQuery.trim() || 
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -755,17 +767,82 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* TAB CONTENT: Channel Partners */}
       {activeTab === 'partners' && (
-        <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden">
-          <div className="p-5 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden space-y-6">
+          <div className="p-5 border-b border-[#EBE8E0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-serif font-bold text-[#36453B]">Authorized State Channelizing Agencies (SCAs)</h2>
-              <p className="text-xs text-[#5A6B5F] mt-0.5">Disbursement & document verification touchpoints</p>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Real-Time Partner Controller
+                </span>
+                <span className="text-xs text-[#8A908D]">
+                  Showing {filteredPartners.length} of {dbPartners.length} centers
+                </span>
+              </div>
+              <h2 className="text-xl font-serif font-bold text-[#36453B]">
+                Channel Partner & Allocation Management
+              </h2>
+              <p className="text-xs text-[#5A6B5F] mt-0.5">
+                Manage partner availability, tranche fund utilization, overdue restrictions, and synchronized applicant routing
+              </p>
             </div>
-            <div className="flex items-center gap-2">
+
+            {/* Filters Row */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Dataset Filter */}
+              <div className="inline-flex rounded-xl p-1 bg-[#FAF9F6] border border-[#EBE8E0] text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setPartnerDatasetFilter('all')}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    partnerDatasetFilter === 'all'
+                      ? 'bg-[#36453B] text-white shadow-xs'
+                      : 'text-[#5A6B5F] hover:text-[#36453B]'
+                  }`}
+                >
+                  All ({dbPartners.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPartnerDatasetFilter('official')}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    partnerDatasetFilter === 'official'
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'text-[#5A6B5F] hover:text-emerald-700'
+                  }`}
+                >
+                  Verified MoSJE (47)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPartnerDatasetFilter('demo')}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    partnerDatasetFilter === 'demo'
+                      ? 'bg-purple-700 text-white shadow-xs'
+                      : 'text-[#5A6B5F] hover:text-purple-700'
+                  }`}
+                >
+                  Demo Fictional (20)
+                </button>
+              </div>
+
+              {/* Status Filter */}
+              <select
+                value={partnerStatusFilter}
+                onChange={(e) => setPartnerStatusFilter(e.target.value)}
+                className="px-3 py-2 text-xs rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] text-[#36453B] font-semibold cursor-pointer"
+              >
+                <option value="All">All Statuses</option>
+                <option value="AVAILABLE">Available</option>
+                <option value="PAUSED">Paused</option>
+                <option value="EXHAUSTED">Exhausted (100%)</option>
+                <option value="OVERDUE_BLOCKED">Overdue Blocked</option>
+              </select>
+
+              {/* State Filter */}
               <select
                 value={partnerStateFilter}
                 onChange={(e) => setPartnerStateFilter(e.target.value)}
-                className="px-3 py-2 text-xs rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] text-[#36453B] cursor-pointer"
+                className="px-3 py-2 text-xs rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] text-[#36453B] font-semibold cursor-pointer"
               >
                 {uniqueStates.map(st => (
                   <option key={st} value={st}>{st === 'All' ? 'All States' : st}</option>
@@ -774,25 +851,282 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
-            {filteredPartners.slice(0, 6).map((partner) => (
-              <div key={partner.id} className="p-4 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-md transition-all">
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-[#EBE8E0] text-[#E87A3E] uppercase">
-                    {partner.type.toUpperCase()}
-                  </span>
-                  <span className="text-xs text-[#5A6B5F] font-semibold">{partner.state}</span>
+          {/* Feedback banner if updated */}
+          {partnerUpdateFeedback && (
+            <div className="mx-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between animate-fadeIn">
+              <span className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600" />
+                {partnerUpdateFeedback}
+              </span>
+              <button 
+                onClick={() => setPartnerUpdateFeedback('')} 
+                className="text-emerald-700 hover:text-emerald-900 underline text-[11px] cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {/* Partners Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-5 pt-0">
+            {filteredPartners.map((partner) => {
+              const statusVal = partner.status || 'AVAILABLE';
+              const isBlocked = statusVal === 'PAUSED' || statusVal === 'EXHAUSTED' || partner.overdueBlocked || partner.fundUtilization === 100;
+              return (
+                <div 
+                  key={partner.id} 
+                  className={`p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                    partner.isDemo
+                      ? 'bg-purple-50/30 border-purple-200 hover:border-purple-400'
+                      : 'bg-[#FAF9F6] border-[#EBE8E0] hover:border-[#36453B] hover:bg-white'
+                  } hover:shadow-md`}
+                >
+                  <div>
+                    {/* Header tags */}
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-[#EBE8E0] text-[#E87A3E] uppercase">
+                          {partner.type.toUpperCase()}
+                        </span>
+                        {partner.isDemo ? (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200">
+                            Fictional Demo
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Verified MoSJE
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Status pill */}
+                      <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+                        statusVal === 'AVAILABLE' && !isBlocked
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : statusVal === 'PAUSED'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-red-50 text-red-700 border-red-200'
+                      }`}>
+                        {statusVal}
+                      </span>
+                    </div>
+
+                    <h4 className="font-serif font-bold text-base text-[#36453B] mb-1 leading-tight">
+                      {partner.name}
+                    </h4>
+                    {partner.nameHi && (
+                      <p className="text-xs text-[#8A908D] mb-2">{partner.nameHi}</p>
+                    )}
+
+                    <p className="text-xs text-[#5A6B5F] flex items-center gap-1 mb-3">
+                      <MapPin className="w-3.5 h-3.5 shrink-0 text-[#A85832]" />
+                      <span>{partner.district || partner.city}, {partner.state}</span>
+                    </p>
+
+                    {/* Utilization & Overdue metrics */}
+                    <div className="bg-white/80 p-3 rounded-xl border border-[#EBE8E0] space-y-2 text-xs mb-3">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#8A908D]">Fund Utilization:</span>
+                        <span className="font-bold text-[#36453B]">
+                          {partner.fundUtilization !== undefined ? `${partner.fundUtilization}%` : 'Standard'}
+                        </span>
+                      </div>
+                      {partner.fundUtilization !== undefined && (
+                        <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                          <div 
+                            className={`h-full rounded-full transition-all ${
+                              partner.fundUtilization >= 100 
+                                ? 'bg-red-500' 
+                                : partner.fundUtilization >= 80 
+                                ? 'bg-amber-500' 
+                                : 'bg-emerald-500'
+                            }`}
+                            style={{ width: `${Math.min(100, partner.fundUtilization)}%` }}
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#EBE8E0]">
+                        <span className="text-[#8A908D]">Overdue Restriction:</span>
+                        <span className={`font-bold ${partner.overdueBlocked ? 'text-red-600' : 'text-emerald-700'}`}>
+                          {partner.overdueBlocked ? 'Blocked' : 'None'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions footer */}
+                  <div className="pt-3 border-t border-[#EBE8E0] flex items-center justify-between gap-2">
+                    <div className="text-[11px] text-[#8A908D] truncate">
+                      Officer: <strong className="text-[#36453B]">{partner.nodalOfficer || 'Nodal Desk'}</strong>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingPartner(partner);
+                        setEditStatus(partner.status || 'AVAILABLE');
+                        setEditFundUtilization(partner.fundUtilization ?? 0);
+                        setEditOverdueBlocked(Boolean(partner.overdueBlocked));
+                      }}
+                      className="px-3 py-1.5 bg-white hover:bg-[#36453B] text-[#36453B] hover:text-white border border-[#EBE8E0] hover:border-[#36453B] rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
+                    >
+                      Configure
+                    </button>
+                  </div>
                 </div>
-                <h4 className="font-serif font-bold text-sm text-[#36453B] mb-1">{partner.name}</h4>
-                <p className="text-xs text-[#5A6B5F] flex items-center gap-1 mb-2">
-                  <MapPin className="w-3.5 h-3.5 shrink-0 text-[#A85832]" />
-                  <span>{partner.district}, {partner.city}</span>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ADMIN PARTNER EDIT MODAL */}
+      {editingPartner && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-lg bg-white border border-[#EBE8E0] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex items-start justify-between gap-3 border-b border-[#EBE8E0] pb-4">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Authorized Admin Override
+                </span>
+                <h3 className="text-xl font-serif font-bold text-[#36453B] mt-1">
+                  Configure Partner Status & Allocation
+                </h3>
+                <p className="text-xs text-[#5A6B5F]">
+                  Target: <strong>{editingPartner.name}</strong> ({editingPartner.state})
                 </p>
-                <div className="text-[11px] text-[#8A908D] border-t border-[#EBE8E0] pt-2">
-                  Officer: <strong>{partner.nodalOfficer}</strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPartner(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              {/* Status Select */}
+              <div>
+                <label className="block font-bold text-[#36453B] mb-1.5 uppercase tracking-wider text-[11px]">
+                  Availability Status
+                </label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold text-[#0A2540] bg-white cursor-pointer"
+                >
+                  <option value="AVAILABLE">AVAILABLE — Live and accepting loan applications</option>
+                  <option value="PAUSED">PAUSED — Temporarily suspended for administrative audit</option>
+                  <option value="EXHAUSTED">EXHAUSTED — Allocated tranche 100% utilized</option>
+                  <option value="OVERDUE_BLOCKED">OVERDUE_BLOCKED — Suspended due to overdue portfolio</option>
+                  <option value="UNKNOWN">UNKNOWN — Awaiting verification</option>
+                </select>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Paused or blocked partners are automatically deprioritized to tier 0 in applicant routing.
+                </p>
+              </div>
+
+              {/* Fund Utilization Slider / Number */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-bold text-[#36453B] uppercase tracking-wider text-[11px]">
+                    Tranche Fund Utilization (%)
+                  </label>
+                  <span className="font-mono font-extrabold text-sm text-[#0A2540]">
+                    {editFundUtilization}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={editFundUtilization}
+                  onChange={(e) => setEditFundUtilization(Number(e.target.value))}
+                  className="w-full accent-[#E87A3E] cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                  <span>0% (Full Capacity)</span>
+                  <span>50%</span>
+                  <span>100% (Exhausted / Blocked)</span>
                 </div>
               </div>
-            ))}
+
+              {/* Overdue Blocked Toggle */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-[#36453B] text-xs">Overdue Portfolio Restriction</div>
+                  <div className="text-[11px] text-slate-500">Block sanctions if agency has overdue defaults</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={editOverdueBlocked}
+                  onChange={(e) => setEditOverdueBlocked(e.target.checked)}
+                  className="w-4 h-4 accent-red-600 rounded cursor-pointer"
+                />
+              </div>
+
+              {/* Notice */}
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+                Changes will immediately persist to the server database and synchronize live applicant geographic routing without requiring a server reboot.
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EBE8E0]">
+              <button
+                type="button"
+                onClick={() => setEditingPartner(null)}
+                className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold text-xs text-slate-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isUpdatingPartner}
+                onClick={async () => {
+                  if (!editingPartner) return;
+                  setIsUpdatingPartner(true);
+                  try {
+                    const res = await updatePartnerOnApi(
+                      editingPartner.id,
+                      {
+                        status: editStatus as any,
+                        fundUtilization: editFundUtilization,
+                        overdueBlocked: editOverdueBlocked
+                      },
+                      adminEmail
+                    );
+
+                    if (res.success && res.partner) {
+                      // Update local state
+                      setDbPartners(prev => prev.map(p => p.id === editingPartner.id ? res.partner! : p));
+                      setPartnerUpdateFeedback(`Successfully updated ${editingPartner.name} to status "${editStatus}"!`);
+                      setEditingPartner(null);
+                    } else {
+                      alert(res.error || 'Failed to update partner');
+                    }
+                  } catch (e: any) {
+                    alert(e.message || 'Update failed');
+                  } finally {
+                    setIsUpdatingPartner(false);
+                  }
+                }}
+                className="px-5 py-2.5 rounded-xl bg-[#36453B] hover:bg-[#28352D] text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-2"
+              >
+                {isUpdatingPartner ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Syncing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Apply & Sync to Live Routing</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}

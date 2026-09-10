@@ -2,7 +2,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SchemeDefinition, ChannelPartner } from '../types';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
-import { CHANNEL_PARTNERS } from '../data/partnersData';
+import { CHANNEL_PARTNERS, ALL_PARTNERS, DEMO_PARTNERS } from '../data/partnersData';
 
 // Supabase environment variables from Vite
 const env = (import.meta as any).env || {};
@@ -15,7 +15,7 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(
     supabaseUrl && 
     supabaseAnonKey && 
-    !supabaseUrl.includes('your-project') &&
+    !supabaseUrl.includes('your-project') && 
     !supabaseAnonKey.includes('your-anon-key')
   );
 }
@@ -26,9 +26,14 @@ export function getSupabaseClient(): SupabaseClient | null {
   }
   if (!supabaseInstance) {
     try {
-      supabaseInstance = createClient(supabaseUrl, supabaseAnonKey);
+      supabaseInstance = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true
+        }
+      });
     } catch (err) {
-      console.warn('Failed to initialize Supabase client:', err);
+      console.warn('Could not initialize Supabase browser client:', err);
       return null;
     }
   }
@@ -67,6 +72,7 @@ function mapDbRowToPartner(row: any): ChannelPartner {
   return {
     id: row.id,
     name: row.name,
+    nameHi: row.name_hi || row.nameHi,
     type: row.type,
     typeName: row.type_name || row.typeName,
     state: row.state,
@@ -78,12 +84,20 @@ function mapDbRowToPartner(row: any): ChannelPartner {
     email: row.email || '',
     nodalOfficer: row.nodal_officer || row.nodalOfficer || '',
     supportedSchemes: row.supported_schemes || row.supportedSchemes || [],
+    schemeIds: row.scheme_ids || row.schemeIds || row.supported_schemes || row.supportedSchemes || [],
+    categories: row.categories || [],
     supportedAgencies: row.supported_agencies || row.supportedAgencies || [],
     lat: Number(row.lat) || 0,
     lng: Number(row.lng) || 0,
     statusVerified: Boolean(row.status_verified ?? row.statusVerified),
     statusNote: row.status_note || row.statusNote || '',
-    onlinePortalUrl: row.online_portal_url || row.onlinePortalUrl || ''
+    onlinePortalUrl: row.online_portal_url || row.onlinePortalUrl || '',
+    status: row.status || 'AVAILABLE',
+    fundUtilization: row.fund_utilization !== undefined ? Number(row.fund_utilization) : (row.fundUtilization !== undefined ? Number(row.fundUtilization) : undefined),
+    overdueBlocked: row.overdue_blocked !== undefined ? Boolean(row.overdue_blocked) : (row.overdueBlocked !== undefined ? Boolean(row.overdueBlocked) : false),
+    statusUpdatedAt: row.status_updated_at || row.statusUpdatedAt,
+    isDemo: Boolean(row.is_demo ?? row.isDemo),
+    dataset: row.dataset || (Boolean(row.is_demo ?? row.isDemo) ? 'demo' : 'official')
   };
 }
 
@@ -123,18 +137,26 @@ export async function getChannelPartnersFromDatabase(filters?: {
   state?: string;
   type?: string;
   schemeId?: string;
+  dataset?: 'all' | 'official' | 'demo';
 }): Promise<ChannelPartner[]> {
   const supabase = getSupabaseClient();
   if (!supabase) {
-    let list = [...CHANNEL_PARTNERS];
+    let list = [...ALL_PARTNERS];
+    if (filters?.dataset === 'official') {
+      list = list.filter(p => !p.isDemo);
+    } else if (filters?.dataset === 'demo') {
+      list = list.filter(p => !!p.isDemo);
+    }
     if (filters?.state && filters.state !== 'All') {
       list = list.filter(p => p.state.toLowerCase() === filters.state?.toLowerCase());
     }
-    if (filters?.type) {
+    if (filters?.type && filters.type !== 'All') {
       list = list.filter(p => p.type.toLowerCase() === filters.type?.toLowerCase());
     }
-    if (filters?.schemeId) {
-      list = list.filter(p => p.supportedSchemes.includes(filters.schemeId!));
+    if (filters?.schemeId && filters.schemeId !== 'All') {
+      list = list.filter(p => 
+        (p.supportedSchemes || []).includes(filters.schemeId!) || (p.schemeIds || []).includes(filters.schemeId!)
+      );
     }
     return list;
   }
@@ -145,14 +167,24 @@ export async function getChannelPartnersFromDatabase(filters?: {
     if (filters?.state && filters.state !== 'All') {
       query = query.ilike('state', filters.state);
     }
-    if (filters?.type) {
+    if (filters?.type && filters.type !== 'All') {
       query = query.eq('type', filters.type);
+    }
+    if (filters?.dataset === 'official') {
+      query = query.eq('is_demo', false);
+    } else if (filters?.dataset === 'demo') {
+      query = query.eq('is_demo', true);
     }
 
     const { data, error } = await query;
     if (error || !data || data.length === 0) {
       if (error) console.warn('Supabase query error on channel_partners:', error.message);
-      let list = [...CHANNEL_PARTNERS];
+      let list = [...ALL_PARTNERS];
+      if (filters?.dataset === 'official') {
+        list = list.filter(p => !p.isDemo);
+      } else if (filters?.dataset === 'demo') {
+        list = list.filter(p => !!p.isDemo);
+      }
       if (filters?.state && filters.state !== 'All') {
         list = list.filter(p => p.state.toLowerCase() === filters.state?.toLowerCase());
       }
@@ -160,13 +192,16 @@ export async function getChannelPartnersFromDatabase(filters?: {
     }
 
     let partners = data.map(mapDbRowToPartner);
-    if (filters?.schemeId) {
-      partners = partners.filter(p => p.supportedSchemes.includes(filters.schemeId!));
+    if (filters?.schemeId && filters.schemeId !== 'All') {
+      partners = partners.filter(p => 
+        (p.supportedSchemes || []).includes(filters.schemeId!) || (p.schemeIds || []).includes(filters.schemeId!)
+      );
     }
+
     return partners;
   } catch (err) {
-    console.warn('Network error accessing Supabase channel partners, using local dataset fallback:', err);
-    return CHANNEL_PARTNERS;
+    console.warn('Network error accessing Supabase channel_partners:', err);
+    return ALL_PARTNERS;
   }
 }
 
@@ -560,9 +595,10 @@ export async function transferDatasetToSupabase(): Promise<{
       is_demo_data: s.isDemoData
     }));
 
-    const formattedPartners = CHANNEL_PARTNERS.map(p => ({
+    const formattedPartners = ALL_PARTNERS.map(p => ({
       id: p.id,
       name: p.name,
+      name_hi: p.nameHi || null,
       type: p.type,
       type_name: p.typeName,
       state: p.state,
@@ -573,13 +609,21 @@ export async function transferDatasetToSupabase(): Promise<{
       contact_phone: p.contactPhone,
       email: p.email,
       nodal_officer: p.nodalOfficer,
-      supported_schemes: p.supportedSchemes,
+      supported_schemes: p.supportedSchemes || p.schemeIds || [],
+      scheme_ids: p.schemeIds || p.supportedSchemes || [],
+      categories: p.categories || [],
       supported_agencies: p.supportedAgencies,
       lat: p.lat,
       lng: p.lng,
       status_verified: p.statusVerified,
       status_note: p.statusNote,
-      online_portal_url: p.onlinePortalUrl
+      online_portal_url: p.onlinePortalUrl,
+      status: p.status || 'AVAILABLE',
+      fund_utilization: p.fundUtilization !== undefined ? p.fundUtilization : null,
+      overdue_blocked: Boolean(p.overdueBlocked),
+      status_updated_at: p.statusUpdatedAt || null,
+      is_demo: Boolean(p.isDemo),
+      dataset: p.dataset || (p.isDemo ? 'demo' : 'official')
     }));
 
     // Upsert schemes & partners

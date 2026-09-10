@@ -195,7 +195,8 @@ export interface SchemeMatchResult {
 export interface ChannelPartner {
   id: string;
   name: string;
-  type: 'SCA' | 'PSB' | 'RRB' | 'NBFC_MFI';
+  nameHi?: string;
+  type: 'SCA' | 'PSB' | 'RRB' | 'NBFC_MFI' | 'NBFC-MFI';
   typeName: string;
   state: string;
   district: string;
@@ -206,13 +207,43 @@ export interface ChannelPartner {
   email: string;
   nodalOfficer: string;
   supportedSchemes: string[]; // Scheme codes or IDs
-  supportedAgencies: string[]; // e.g. ["NSFDC", "NBCFDC"]
+  supportedAgencies?: string[]; // e.g. ["NSFDC", "NBCFDC"]
   lat: number;
   lng: number;
   distanceKm?: number;
   statusVerified: boolean;
   statusNote: string;
   onlinePortalUrl?: string;
+  // SAARTHI Extended Partner Routing Fields
+  schemeIds?: string[];
+  categories?: string[];
+  status?: 'AVAILABLE' | 'PAUSED' | 'UNKNOWN';
+  fundUtilization?: number | null;
+  overdueBlocked?: boolean | null;
+  statusUpdatedAt?: string | null;
+  isDemo?: boolean;
+  dataset?: 'official' | 'demo';
+}
+
+export interface LocationCoordinates {
+  lat: number;
+  lng: number;
+}
+
+export interface RoutingWeights {
+  compatibility: number;
+  category: number;
+  availability: number;
+  distance: number;
+}
+
+export interface RoutedPartnerResult {
+  partner: ChannelPartner;
+  score: number;
+  distanceKm: number | null;
+  reasons: string[];
+  reasonsHi: string[];
+  available: boolean | null; // true: available, false: blocked, null: unknown
 }
 
 export interface ApplicationRoadmapStep {

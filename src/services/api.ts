@@ -106,12 +106,18 @@ export async function fetchSchemesFromApi(): Promise<{ schemes: SchemeDefinition
 /**
  * Fetch channel partners from primary database endpoint
  */
-export async function fetchPartnersFromApi(filters?: { state?: string; type?: string; schemeId?: string }): Promise<{ partners: ChannelPartner[]; source: string }> {
+export async function fetchPartnersFromApi(filters?: {
+  state?: string;
+  type?: string;
+  schemeId?: string;
+  dataset?: 'all' | 'official' | 'demo';
+}): Promise<{ partners: ChannelPartner[]; source: string }> {
   try {
     const params = new URLSearchParams();
     if (filters?.state && filters.state !== 'All') params.append('state', filters.state);
     if (filters?.type) params.append('type', filters.type);
     if (filters?.schemeId) params.append('schemeId', filters.schemeId);
+    if (filters?.dataset) params.append('dataset', filters.dataset);
 
     const res = await fetch(`/api/partners?${params.toString()}`);
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
@@ -125,6 +131,69 @@ export async function fetchPartnersFromApi(filters?: { state?: string; type?: st
     const { getChannelPartnersFromDatabase } = await import('../lib/supabaseClient');
     const partners = await getChannelPartnersFromDatabase(filters);
     return { partners, source: 'supabase_direct' };
+  }
+}
+
+/**
+ * Route partners through server backend
+ */
+export async function routePartnersApi(body: {
+  applicantLocation?: { lat: number; lng: number };
+  applicantState?: string;
+  applicantCategory?: string;
+  selectedScheme?: any;
+  dataset?: 'all' | 'official' | 'demo';
+  weights?: any;
+}): Promise<{ success: boolean; count: number; partners: any[] }> {
+  try {
+    const res = await fetch('/api/partners/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.warn('Server route endpoint unreachable, fallback to client routing:', err);
+    const { routePartners } = await import('./partnerRouting');
+    const { ALL_PARTNERS } = await import('../data/partnersData');
+    const partners = routePartners(
+      { state: body.applicantState, socialCategory: body.applicantCategory },
+      body.selectedScheme || { id: 'all' },
+      ALL_PARTNERS,
+      body.applicantLocation,
+      body.weights
+    );
+    return { success: true, count: partners.length, partners };
+  }
+}
+
+/**
+ * Admin update partner status / allocation
+ */
+export async function updatePartnerOnApi(
+  id: string,
+  updates: Partial<ChannelPartner>,
+  adminEmail?: string
+): Promise<{ success: boolean; partner?: ChannelPartner; error?: string }> {
+  try {
+    const res = await fetch(`/api/partners/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-email': adminEmail || 'tanmay123@gmail.com',
+        'x-admin-role': 'Admin'
+      },
+      body: JSON.stringify(updates)
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.error || `HTTP error ${res.status}`);
+    }
+    return await res.json();
+  } catch (err: any) {
+    console.warn('Failed to update partner via API:', err);
+    return { success: false, error: err.message || 'Update failed' };
   }
 }
 

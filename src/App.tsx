@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home, Compass } from 'lucide-react';
+import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home, Compass, MapPin } from 'lucide-react';
 import { LoginView } from './components/LoginView';
 import { RegisterView } from './components/RegisterView';
 import { ApplicantOnboarding, type ApplicantFormData } from './components/ApplicantOnboarding';
 import { SchemeRecommendations } from './components/SchemeRecommendations';
 import { SchemesDirectoryView } from './components/SchemesDirectoryView';
+import { ChannelPartnersView } from './components/ChannelPartnersView';
 import { Chatbot } from './components/Chatbot';
 import { AdminDashboard } from './components/AdminDashboard';
 import { FinanceLounge } from './components/FinanceLounge';
@@ -21,12 +22,13 @@ import {
 } from './lib/supabaseClient';
 import { getApplicantFirstName } from './utils/greetingHelper';
 
-type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory';
+type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory' | 'channel-partners';
 
 export function App() {
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [chatInitialQuery, setChatInitialQuery] = useState<string>('');
   const [currentView, setCurrentView] = useState<ViewState>('home');
+  const [selectedSchemeForPartner, setSelectedSchemeForPartner] = useState<any | null>(null);
   const [applicantData, setApplicantData] = useState<ApplicantFormData | null>(null);
   const [loggedInEmail, setLoggedInEmail] = useState<string>('');
   const [userRole, setUserRole] = useState<'Applicant' | 'Admin' | null>(() => {
@@ -216,6 +218,10 @@ export function App() {
               onEditProfile={() => setCurrentView('onboarding-applicant')}
               onOpenFinanceLounge={() => setCurrentView('finance-lounge')}
               onExploreDirectory={() => setCurrentView('schemes-directory')}
+              onOpenPartners={(scheme) => {
+                setSelectedSchemeForPartner(scheme || null);
+                setCurrentView('channel-partners');
+              }}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center">
@@ -223,6 +229,19 @@ export function App() {
               <button onClick={() => setCurrentView('onboarding-applicant')}>Go Back</button>
             </div>
           )
+        );
+      case 'channel-partners':
+        return (
+          <ChannelPartnersView 
+            initialScheme={selectedSchemeForPartner}
+            applicantData={applicantData}
+            applicantState={applicantData?.locationState}
+            applicantDistrict={applicantData?.locationDistrict}
+            onBack={() => {
+              if (applicantData) setCurrentView('scheme-recommendations');
+              else setCurrentView('home');
+            }}
+          />
         );
       case 'login-applicant':
         return (
@@ -538,7 +557,7 @@ export function App() {
               </button>
             )}
 
-            {/* Quick View Switches: Home / Schemes Directory / Government Schemes */}
+            {/* Quick View Switches: Home / Partner Map / Schemes Directory / Government Schemes */}
             <button
               onClick={handleHomeOrLogoClick}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
@@ -551,6 +570,21 @@ export function App() {
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
             </button>
+
+            {loggedInEmail && (
+              <button
+                onClick={() => setCurrentView('channel-partners')}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  currentView === 'channel-partners'
+                    ? 'bg-[#36453B] text-white shadow-xs'
+                    : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
+                }`}
+                title="Interactive Geographic Partner Map & Routing"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" />
+                <span className="hidden sm:inline">Partner Map</span>
+              </button>
+            )}
 
             <button
               onClick={() => setCurrentView('schemes-directory')}
