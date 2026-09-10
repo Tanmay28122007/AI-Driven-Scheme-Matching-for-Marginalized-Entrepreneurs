@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare } from 'lucide-react';
 import type { ApplicantFormData } from './ApplicantOnboarding';
 import { getRecommendedSchemes, governmentSchemes } from '../data/schemes';
+import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
 
 interface SchemeRecommendationsProps {
   applicantData: ApplicantFormData;
@@ -26,6 +27,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const timeGreeting = getTimeGreeting();
+  const applicantName = getApplicantFirstName(applicantData);
 
   const recommendations = getRecommendedSchemes(applicantData);
   
@@ -69,7 +73,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
         </div>
         
         <p className="text-[#5A6B5F] text-lg mb-6">
-          Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong>, here are your best matches.
+          Welcome, <strong>{applicantName}</strong>! Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong>, here are your best matches.
         </p>
 
         {onOpenFinanceLounge && (
@@ -115,17 +119,86 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
       </div>
 
       {activeTab === 'search' && (
-        <div className="mb-8 relative">
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-[#A3A8A4]" />
+        <div className="space-y-5 mb-8">
+          {/* Personalized Greeting Card on Need More Help */}
+          <div className="bg-gradient-to-r from-[#FAF8F5] via-[#F5EFE6] to-[#EFE7D8] border border-[#DDD3C1] rounded-3xl p-6 shadow-xs relative overflow-hidden animate-fadeIn">
+            <div className="absolute -top-12 -right-12 w-40 h-40 bg-[#E87A3E]/10 rounded-full pointer-events-none blur-2xl"></div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E87A3E] to-[#F59E0B] text-white flex items-center justify-center shadow-md shrink-0">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#36453B] leading-tight flex items-center gap-2">
+                    <span>{timeGreeting} {applicantName}!</span>
+                    <span className="text-2xl">👋</span>
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#5A6B5F] font-medium mt-1">
+                    How can we assist you with government schemes, subsidies, or loan navigation today?
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('open-sahayai-chatbot'));
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all hover:scale-105 shrink-0 cursor-pointer self-start sm:self-center"
+                title="Open SahayAI Assistant"
+              >
+                <MessageSquare className="w-4 h-4 text-[#E87A3E]" />
+                <span>Ask SahayAI Assistant</span>
+              </button>
+            </div>
+
+            {/* Quick Assistance Filters */}
+            <div className="mt-4 pt-3 border-t border-[#DDD3C1]/80 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[#5A6B5F]">Common Inquiries:</span>
+              {[
+                { label: 'Subsidies & Grants', query: 'Subsidy' },
+                { label: 'Mudra Loans', query: 'Mudra' },
+                { label: 'PMEGP Subsidy', query: 'PMEGP' },
+                { label: 'Collateral-free Credit', query: 'Collateral' },
+                { label: 'SC / ST Concessions', query: 'SC' }
+              ].map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => setSearchQuery(chip.query)}
+                  className={`text-xs px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer border ${
+                    searchQuery === chip.query
+                      ? 'bg-[#36453B] text-white border-[#36453B]'
+                      : 'bg-white/90 hover:bg-white text-[#36453B] border-[#D6CCC0] hover:border-[#36453B]'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs text-[#E87A3E] font-bold hover:underline ml-1 cursor-pointer"
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
           </div>
-          <input
-            type="text"
-            placeholder="Search schemes by name, ministry, or description..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-4 py-4 bg-white border border-[#EBE8E0] hover:border-[#36453B] hover:shadow-md focus:shadow-md rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent text-[#36453B] shadow-sm transition-all"
-          />
+
+          {/* Scheme Search Input */}
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-[#A3A8A4]" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search schemes by name, ministry, or description..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-4 bg-white border border-[#EBE8E0] hover:border-[#36453B] hover:shadow-md focus:shadow-md rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent text-[#36453B] shadow-sm transition-all"
+            />
+          </div>
         </div>
       )}
 

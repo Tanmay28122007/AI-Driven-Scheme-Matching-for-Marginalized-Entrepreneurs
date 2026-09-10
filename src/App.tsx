@@ -18,6 +18,7 @@ import {
   saveApplicantProfileToDatabase, 
   getApplicantProfileFromDatabase 
 } from './lib/supabaseClient';
+import { getApplicantFirstName } from './utils/greetingHelper';
 
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge';
 
@@ -552,6 +553,7 @@ export function App() {
         isLoggedIn={!!loggedInEmail}
         userEmail={loggedInEmail}
         currentView={currentView}
+        applicantName={getApplicantFirstName(applicantData, loggedInEmail)}
       />
 
       {/* Footer */}

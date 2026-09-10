@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Bot, Loader2, LogIn, ArrowRight } from 'lucide-react';
+import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
 
 interface Message {
   id: string;
@@ -16,13 +17,15 @@ interface ChatbotProps {
   isLoggedIn?: boolean;
   userEmail?: string;
   currentView?: string;
+  applicantName?: string;
 }
 
 export function Chatbot({
   onNavigateLogin,
   isLoggedIn = false,
   userEmail = '',
-  currentView = 'home'
+  currentView = 'home',
+  applicantName
 }: ChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -40,16 +43,28 @@ export function Chatbot({
   }, [messages, isOpen]);
 
   useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener('open-sahayai-chatbot', handleOpen);
+    return () => window.removeEventListener('open-sahayai-chatbot', handleOpen);
+  }, []);
+
+  useEffect(() => {
     if (isOpen && messages.length === 0) {
+      const timeGreeting = getTimeGreeting();
+      const displayName = applicantName || getApplicantFirstName(null, userEmail);
+      const welcomeText = isLoggedIn
+        ? `${timeGreeting} ${displayName}! I am SahayAI, your official digital assistant. How can I help you navigate and apply for government schemes or subsidies today?`
+        : 'Hello! I am SahayAI, your official digital assistant. How can I help you understand government schemes today?';
+
       setMessages([
         {
           id: 'welcome',
           role: 'model',
-          text: 'Hello! I am SahayAI, your official digital assistant. How can I help you understand government schemes today?'
+          text: welcomeText
         }
       ]);
     }
-  }, [isOpen]);
+  }, [isOpen, isLoggedIn, applicantName, userEmail]);
 
   useEffect(() => {
     return () => {
@@ -85,10 +100,12 @@ export function Chatbot({
     // Check if user is greeting with "Hi" or requesting login
     if (isGreetingMessage(text) || isLoginRequest(text)) {
       if (isLoggedIn) {
+        const timeGreeting = getTimeGreeting();
+        const displayName = applicantName || getApplicantFirstName(null, userEmail);
         const botMessage: Message = {
           id: (Date.now() + 1).toString(),
           role: 'model',
-          text: `Hello! Welcome back, ${userEmail || 'Entrepreneur'}. You are logged in. How can I assist you with government schemes today?`
+          text: `${timeGreeting} ${displayName}! You are logged in. How can I assist you with government schemes, subsidies, or loan navigation today?`
         };
         setMessages((prev) => [...prev, botMessage]);
         return;
