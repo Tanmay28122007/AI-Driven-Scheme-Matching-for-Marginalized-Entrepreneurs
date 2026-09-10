@@ -571,20 +571,19 @@ export function App() {
               <span>Home</span>
             </button>
 
-            {loggedInEmail && (
-              <button
-                onClick={() => setCurrentView('channel-partners')}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  currentView === 'channel-partners'
-                    ? 'bg-[#36453B] text-white shadow-xs'
-                    : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
-                }`}
-                title="Interactive Geographic Partner Map & Routing"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" />
-                <span className="hidden sm:inline">Partner Map</span>
-              </button>
-            )}
+            <button
+              onClick={() => setCurrentView('channel-partners')}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                currentView === 'channel-partners'
+                  ? 'bg-[#36453B] text-white shadow-xs'
+                  : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
+              }`}
+              title="Google Maps Verified Partner Locator & Routing"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" />
+              <span className="hidden sm:inline">Partner Map</span>
+              <span className="sm:hidden">Partners</span>
+            </button>
 
             <button
               onClick={() => setCurrentView('schemes-directory')}
