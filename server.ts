@@ -43,19 +43,28 @@ function getSupabaseServerClient(): SupabaseClient | null {
 
 // Lazy/Safe initialization of Gemini AI
 let aiClient: GoogleGenAI | null = null;
+let lastApiKey = '';
+
 function getAIClient(): GoogleGenAI | null {
-  if (!aiClient && process.env.GEMINI_API_KEY) {
+  dotenv.config({ override: true });
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  if (!apiKey) return null;
+
+  if (!aiClient || lastApiKey !== apiKey) {
     try {
       aiClient = new GoogleGenAI({
-        apiKey: process.env.GEMINI_API_KEY,
+        apiKey: apiKey,
         httpOptions: {
           headers: {
             'User-Agent': 'SahayAI-Financial-Navigator/1.0',
           }
         }
       });
+      lastApiKey = apiKey;
+      console.log('🤖 Gemini AI Client initialized successfully with active API key.');
     } catch (err) {
       console.warn('Failed to initialize GoogleGenAI client:', err);
+      return null;
     }
   }
   return aiClient;
@@ -369,7 +378,7 @@ Applicant Profile Context:
     const systemInstruction = MOSJE_KNOWLEDGE_BASE_CONTEXT + `\n${contextPrompt}\nPreferred Response Language: ${language}\nProvide a helpful, friendly, grounded answer following all knowledge base rules.`;
 
     const chat = ai.chats.create({
-      model: 'gemini-pro-latest',
+      model: 'gemini-2.5-flash',
       config: {
         systemInstruction,
         temperature: 0.2, // Low temperature for high factual accuracy
@@ -430,7 +439,7 @@ Include:
 `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-pro-latest',
+      model: 'gemini-2.5-flash',
       contents: prompt,
       config: {
         systemInstruction: MOSJE_KNOWLEDGE_BASE_CONTEXT,
@@ -471,7 +480,7 @@ app.post('/api/gemini/analyze-document', async (req, res) => {
     }
 
     const response = await ai.models.generateContent({
-      model: 'gemini-pro-latest',
+      model: 'gemini-2.5-flash',
       contents: `Analyze this document metadata/snippet:
 Document Type: ${docType}
 Snippet/Info: ${JSON.stringify(fileData)}
