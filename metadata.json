@@ -1,0 +1,6 @@
+{
+  "name": "SahayAI - AI Financial Navigator",
+  "description": "Smart India Hackathon 2026 (SIH26092) - AI-driven scheme matching, concessional financing calculator, and authorized channel partner routing for marginalized entrepreneurs under MoSJE.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

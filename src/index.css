@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --animate-marquee: marquee 25s linear infinite;
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-33.33%); }
+  }
+}
+
+@layer base {
+  :root {
+    --color-navy: #0a2540;
+    --color-orange: #ea580c;
+    --color-cream: #fffdf9;
+  }
+
+  /* Universal smooth interaction defaults */
+  button, 
+  [role="button"], 
+  a,
+  input[type="submit"],
+  input[type="button"] {
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Form controls interactive hover */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  textarea {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  input[type="text"]:hover,
+  input[type="email"]:hover,
+  input[type="password"]:hover,
+  input[type="number"]:hover,
+  select:hover,
+  textarea:hover {
+    border-color: #36453B;
+  }
+
+  /* Pause marquee when hovered so user can easily read */
+  .animate-marquee:hover,
+  .group:hover .animate-marquee {
+    animation-play-state: paused;
+  }
+
+  /* Sleek modern scrollbars with hover feedback */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #FAF9F6;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #D8D4CA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #A3A8A4;
+  }
+}
+
+/* Reusable interactive hover utilities */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 30px -6px rgba(54, 69, 59, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+}
+
+.hover-lift-sm {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hover-lift-sm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -3px rgba(54, 69, 59, 0.1);
+}
+
+.hover-glow-orange:hover {
+  box-shadow: 0 0 24px rgba(232, 122, 62, 0.35);
+}
+
+.hover-glow-green:hover {
+  box-shadow: 0 0 24px rgba(70, 122, 99, 0.35);
+}
+
