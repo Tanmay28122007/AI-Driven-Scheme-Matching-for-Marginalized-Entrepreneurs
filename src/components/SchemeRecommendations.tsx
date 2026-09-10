@@ -44,9 +44,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
       <div className="mb-10">
         <button 
           onClick={onBack}
-          className="flex items-center gap-2 text-[#5A6B5F] hover:text-[#36453B] hover:-translate-x-1 font-bold text-xs uppercase tracking-wider mb-6 transition-all duration-200 cursor-pointer"
+          className="inline-flex items-center gap-2 text-[#5A6B5F] hover:text-[#36453B] px-3 py-1.5 rounded-lg hover:bg-white border border-transparent hover:border-[#EBE8E0] hover:shadow-sm font-bold text-xs uppercase tracking-wider mb-6 transition-all duration-200 cursor-pointer group active:scale-95"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Dashboard
         </button>
         
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-3">
@@ -57,7 +57,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             {onOpenFinanceLounge && (
               <button 
                 onClick={onOpenFinanceLounge}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#276749] to-[#1E4D37] hover:from-[#317D59] hover:to-[#276749] text-white rounded-lg text-sm font-bold transition-all hover:scale-105 shadow-sm hover:shadow-md cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#276749] to-[#1E4D37] hover:from-[#317D59] hover:to-[#276749] text-white rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-[#276749]/25 cursor-pointer active:scale-95"
                 title="Calculate project funding gap, startup bank loans, and interest savings"
               >
                 <Landmark className="w-4 h-4" /> Finance Lounge
@@ -65,7 +65,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             )}
             <button 
               onClick={onEditProfile}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#36453B] rounded-lg text-sm font-bold text-[#36453B] hover:bg-[#36453B] hover:text-white transition-all hover:scale-105 shadow-sm hover:shadow-md cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#36453B] rounded-xl text-sm font-bold text-[#36453B] hover:bg-[#36453B] hover:text-white transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
             >
               <Edit className="w-4 h-4" /> Edit Profile
             </button>
@@ -77,13 +77,13 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
         </p>
 
         {onOpenFinanceLounge && (
-          <div className="bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] border border-[#86EFAC] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] border border-[#86EFAC] hover:border-[#22C55E] hover:shadow-xl hover:-translate-y-1 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs transition-all duration-300 group">
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-[#276749] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-[#276749] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-110 group-hover:shadow-md transition-all duration-200">
                 <Landmark className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-bold text-[#14532D] text-sm sm:text-base flex items-center gap-2">
+                <div className="font-bold text-[#14532D] text-sm sm:base flex items-center gap-2">
                   <span>Applicant Finance Lounge & Loan Calculator</span>
                   <span className="text-[10px] bg-[#BBF7D0] text-[#14532D] px-2 py-0.5 rounded-full font-bold uppercase">Applicant Access</span>
                 </div>
@@ -94,38 +94,48 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             </div>
             <button
               onClick={onOpenFinanceLounge}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#276749] hover:bg-[#1E4D37] text-white text-xs font-bold rounded-xl shadow-xs transition-all hover:scale-105 shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#276749] hover:bg-[#1E4D37] text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-lg transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 shrink-0 cursor-pointer"
             >
               <span>Open Finance Lounge</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
         )}
       </div>
 
-      <div className="flex gap-4 mb-8 border-b border-[#EBE8E0]">
+      <div className="flex items-center gap-2 sm:gap-3 mb-8 p-1.5 bg-[#F2EFE9] rounded-2xl border border-[#E2DDD3] w-fit shadow-xs">
         <button 
           onClick={() => setActiveTab('recommendations')}
-          className={`pb-3 font-bold text-sm tracking-wide transition-all cursor-pointer hover:-translate-y-0.5 ${activeTab === 'recommendations' ? 'text-[#36453B] border-b-2 border-[#36453B]' : 'text-[#A3A8A4] hover:text-[#36453B]'}`}
+          className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer active:scale-95 ${
+            activeTab === 'recommendations'
+              ? 'bg-[#36453B] text-white shadow-md hover:bg-[#28352D] hover:shadow-xl hover:scale-105 hover:-translate-y-0.5'
+              : 'text-[#5A6B5F] hover:text-[#36453B] hover:bg-white hover:shadow-md hover:scale-105 hover:-translate-y-0.5'
+          }`}
         >
-          Your Matches
+          <Sparkles className={`w-4 h-4 transition-transform duration-200 ${activeTab === 'recommendations' ? 'text-[#E87A3E]' : 'text-[#7A877E]'}`} />
+          <span>Your Matches</span>
         </button>
         <button 
           onClick={() => setActiveTab('search')}
-          className={`pb-3 font-bold text-sm tracking-wide transition-all cursor-pointer hover:-translate-y-0.5 ${activeTab === 'search' ? 'text-[#36453B] border-b-2 border-[#36453B]' : 'text-[#A3A8A4] hover:text-[#36453B]'}`}
+          className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer active:scale-95 ${
+            activeTab === 'search'
+              ? 'bg-[#36453B] text-white shadow-md hover:bg-[#28352D] hover:shadow-xl hover:scale-105 hover:-translate-y-0.5'
+              : 'text-[#5A6B5F] hover:text-[#36453B] hover:bg-white hover:shadow-md hover:scale-105 hover:-translate-y-0.5'
+          }`}
         >
-          Need more help? Search more
+          <Search className={`w-4 h-4 transition-transform duration-200 ${activeTab === 'search' ? 'text-[#E87A3E]' : 'text-[#7A877E]'}`} />
+          <span>Need more help? Search more</span>
         </button>
       </div>
 
       {activeTab === 'search' && (
         <div className="space-y-5 mb-8">
           {/* Personalized Greeting Card on Need More Help */}
-          <div className="bg-gradient-to-r from-[#FAF8F5] via-[#F5EFE6] to-[#EFE7D8] border border-[#DDD3C1] rounded-3xl p-6 shadow-xs relative overflow-hidden animate-fadeIn">
-            <div className="absolute -top-12 -right-12 w-40 h-40 bg-[#E87A3E]/10 rounded-full pointer-events-none blur-2xl"></div>
+          <div className="bg-gradient-to-r from-[#FAF8F5] via-[#F5EFE6] to-[#EFE7D8] border border-[#DDD3C1] hover:border-[#E87A3E]/40 rounded-3xl p-6 shadow-xs hover:shadow-xl transition-all duration-300 relative overflow-hidden animate-fadeIn group/greet">
+            <div className="absolute -top-12 -right-12 w-40 h-40 bg-[#E87A3E]/10 rounded-full pointer-events-none blur-2xl group-hover/greet:scale-150 transition-transform duration-500"></div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
               <div className="flex items-start sm:items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E87A3E] to-[#F59E0B] text-white flex items-center justify-center shadow-md shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E87A3E] to-[#F59E0B] text-white flex items-center justify-center shadow-md shrink-0 group-hover/greet:scale-110 group-hover/greet:rotate-3 transition-all duration-300">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
@@ -143,7 +153,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                 onClick={() => {
                   window.dispatchEvent(new CustomEvent('open-sahayai-chatbot'));
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all hover:scale-105 shrink-0 cursor-pointer self-start sm:self-center"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm hover:shadow-xl hover:shadow-[#36453B]/25 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shrink-0 cursor-pointer self-start sm:self-center active:scale-95"
                 title="Open SahayAI Assistant"
               >
                 <MessageSquare className="w-4 h-4 text-[#E87A3E]" />
@@ -165,10 +175,10 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                   key={chip.label}
                   type="button"
                   onClick={() => setSearchQuery(chip.query)}
-                  className={`text-xs px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer border ${
+                  className={`text-xs px-3.5 py-1.5 rounded-xl font-bold transition-all duration-200 cursor-pointer border hover:scale-105 hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${
                     searchQuery === chip.query
-                      ? 'bg-[#36453B] text-white border-[#36453B]'
-                      : 'bg-white/90 hover:bg-white text-[#36453B] border-[#D6CCC0] hover:border-[#36453B]'
+                      ? 'bg-[#36453B] text-white border-[#36453B] shadow-sm'
+                      : 'bg-white text-[#36453B] border-[#D6CCC0] hover:border-[#36453B] hover:bg-[#FAF8F5]'
                   }`}
                 >
                   {chip.label}
@@ -178,7 +188,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-xs text-[#E87A3E] font-bold hover:underline ml-1 cursor-pointer"
+                  className="text-xs text-[#E87A3E] font-bold hover:underline hover:scale-105 transition-all ml-1 cursor-pointer"
                 >
                   Clear search
                 </button>
@@ -196,7 +206,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
               placeholder="Search schemes by name, ministry, or description..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-4 bg-white border border-[#EBE8E0] hover:border-[#36453B] hover:shadow-md focus:shadow-md rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent text-[#36453B] shadow-sm transition-all"
+              className="w-full pl-11 pr-4 py-4 bg-white border border-[#EBE8E0] hover:border-[#36453B] hover:shadow-xl focus:shadow-xl rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent text-[#36453B] shadow-xs transition-all duration-200"
             />
           </div>
         </div>
@@ -204,10 +214,13 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {(activeTab === 'recommendations' ? recommendations : searchResults).map((scheme, index) => (
-          <div key={scheme.id} className="bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#E87A3E]/40 p-8 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group flex flex-col h-full relative overflow-hidden">
+          <div 
+            key={scheme.id} 
+            className="bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#E87A3E] hover:ring-4 hover:ring-[#E87A3E]/15 p-8 shadow-sm hover:shadow-[0_24px_50px_-12px_rgba(232,122,62,0.22)] hover:-translate-y-3 hover:scale-[1.015] transition-all duration-300 group flex flex-col h-full relative overflow-hidden"
+          >
             {/* Top Match Badge */}
             {index === 0 && activeTab === 'recommendations' && (
-              <div className="absolute top-0 right-0 bg-[#E87A3E] text-white text-[10px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-bl-xl z-20 shadow-xs group-hover:scale-105 transition-transform origin-top-right">
+              <div className="absolute top-0 right-0 bg-[#E87A3E] text-white text-[10px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-bl-xl z-20 shadow-xs group-hover:scale-110 group-hover:shadow-md transition-all duration-300 origin-top-right">
                 Top Match
               </div>
             )}
@@ -219,21 +232,21 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
               </div>
             )}
             
-            <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#F4F7F4] rounded-full opacity-60 group-hover:scale-125 group-hover:bg-[#E8F2EC] group-hover:opacity-90 transition-all duration-500 pointer-events-none"></div>
+            <div className="absolute -top-16 -right-16 w-52 h-52 bg-gradient-to-br from-[#FEEFE7] to-[#E8F2EC] rounded-full opacity-40 group-hover:scale-150 group-hover:opacity-100 group-hover:rotate-45 transition-all duration-700 pointer-events-none blur-xl"></div>
             
             <div className="flex items-start justify-between mb-6 relative z-10 mt-2">
-              <div className="w-14 h-14 rounded-2xl bg-[#F5F2EC] group-hover:bg-[#36453B] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-md [&>svg]:group-hover:text-white">
+              <div className="w-14 h-14 rounded-2xl bg-[#F5F2EC] group-hover:bg-[#36453B] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-115 group-hover:rotate-3 group-hover:shadow-xl group-hover:shadow-[#36453B]/25 [&>svg]:group-hover:text-white">
                 {IconMap[scheme.iconType] || <Building2 className="w-6 h-6 text-[#36453B]" />}
               </div>
               {!scheme.isClosed && scheme.matchScore !== undefined && (
-                <div className="bg-[#FAF9F6] border border-[#EBE8E0] hover:border-[#467A63]/40 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs hover:scale-105 transition-all cursor-default">
+                <div className="bg-[#FAF9F6] border border-[#EBE8E0] group-hover:border-[#467A63] group-hover:bg-[#E8F2EC] group-hover:shadow-md px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs group-hover:scale-110 transition-all duration-300 cursor-default">
                   <span className="w-2 h-2 rounded-full bg-[#467A63] animate-pulse"></span>
                   <span className="text-[10px] font-bold text-[#36453B] tracking-wider">{scheme.matchScore}% Match</span>
                 </div>
               )}
             </div>
 
-            <h3 className={`text-2xl font-serif mb-2 relative z-10 transition-colors ${scheme.isClosed ? 'text-gray-400' : 'text-[#36453B] group-hover:text-[#28352D]'}`}>
+            <h3 className={`text-2xl font-serif mb-2 relative z-10 transition-colors duration-200 ${scheme.isClosed ? 'text-gray-400' : 'text-[#36453B] group-hover:text-[#A85832]'}`}>
               {scheme.title}
             </h3>
             <span className={`text-xs font-bold tracking-wider uppercase mb-4 block relative z-10 ${scheme.isClosed ? 'text-gray-400' : 'text-[#A85832]'}`}>
@@ -247,9 +260,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
             <div className="flex flex-col sm:flex-row gap-3 relative z-10 mt-auto">
               <button 
                 onClick={() => setSelectedScheme(scheme)}
-                className="flex-1 bg-white hover:bg-[#36453B] text-[#36453B] hover:text-white border border-[#EBE8E0] hover:border-[#36453B] rounded-xl py-3 font-bold tracking-wide transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                className="flex-1 bg-white hover:bg-[#36453B] text-[#36453B] hover:text-white border border-[#EBE8E0] hover:border-[#36453B] rounded-xl py-3 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#36453B]/20 flex items-center justify-center gap-2 cursor-pointer active:scale-95 group/info"
               >
-                <Info className="w-4 h-4" /> Read More
+                <Info className="w-4 h-4 transition-transform duration-200 group-hover/info:scale-115" /> Read More
               </button>
               {scheme.isClosed ? (
                 <button 
@@ -263,7 +276,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                   href={scheme.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 bg-[#FAF9F6] hover:bg-[#E87A3E] text-[#36453B] hover:text-white border border-[#EBE8E0] hover:border-[#E87A3E] rounded-xl py-3 font-bold tracking-wide transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer group/btn active:scale-[0.98]"
+                  className="flex-1 bg-[#FAF9F6] hover:bg-[#E87A3E] text-[#36453B] hover:text-white border border-[#EBE8E0] hover:border-[#E87A3E] rounded-xl py-3 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#E87A3E]/30 flex items-center justify-center gap-2 cursor-pointer group/btn active:scale-95"
                 >
                   Apply Now <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-200" />
                 </a>
@@ -274,7 +287,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
       </div>
       
       {/* Disclaimer */}
-      <div className="mt-12 bg-[#FFFDF9] hover:bg-[#FFF8EE] border border-[#EBE8E0] hover:border-[#E87A3E]/30 rounded-2xl p-6 flex items-start gap-4 transition-all duration-300 shadow-xs hover:shadow-md">
+      <div className="mt-12 bg-[#FFFDF9] hover:bg-[#FFF8EE] border border-[#EBE8E0] hover:border-[#E87A3E]/40 rounded-2xl p-6 flex items-start gap-4 transition-all duration-300 shadow-xs hover:shadow-xl hover:-translate-y-1">
         <AlertCircle className="w-6 h-6 text-[#E87A3E] shrink-0 hover:rotate-12 transition-transform duration-200" />
         <p className="text-sm text-[#5A6B5F] leading-relaxed">
           <strong className="text-[#36453B]">Note on AI Recommendations:</strong> The schemes shown above are matched deterministically based on official government guidelines using your provided details. Final eligibility is subject to detailed document verification by the respective channel partner or bank.
@@ -321,7 +334,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({ ap
                     href={selectedScheme.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer shadow-md group"
+                    className="w-full bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl py-4 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#E87A3E]/35 flex items-center justify-center gap-2 cursor-pointer shadow-md group active:scale-95"
                   >
                     Proceed to Official Portal <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform duration-200" />
                   </a>

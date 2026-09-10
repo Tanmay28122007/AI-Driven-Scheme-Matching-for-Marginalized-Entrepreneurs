@@ -509,13 +509,13 @@ export function App() {
                   setCurrentView('login-applicant');
                 }
               }}
-              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer group active:scale-95 ${
                 currentView === 'login-applicant' || currentView === 'onboarding-applicant' || currentView === 'scheme-recommendations'
-                  ? 'bg-[#467A63] text-white'
-                  : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358]'
+                  ? 'bg-[#467A63] text-white shadow-md ring-2 ring-[#467A63]/30 hover:bg-[#36614E] hover:shadow-xl hover:shadow-[#467A63]/30 hover:scale-105 hover:-translate-y-0.5'
+                  : 'bg-white border border-[#EBE8E0] hover:border-[#467A63] hover:bg-[#F4F8F5] text-[#556358] hover:text-[#276749] hover:shadow-lg hover:shadow-[#467A63]/15 hover:scale-105 hover:-translate-y-0.5'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-115 group-hover:rotate-3" />
               <span>{loggedInEmail && userRole === 'Applicant' ? 'My Portal' : 'Applicant'}</span>
             </button>
 
