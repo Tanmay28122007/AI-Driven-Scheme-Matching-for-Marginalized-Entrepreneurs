@@ -1,0 +1,507 @@
+/// <reference types="vite/client" />
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { SchemeDefinition, ChannelPartner } from '../types';
+import { VERIFIED_SCHEMES } from '../data/schemesData';
+import { CHANNEL_PARTNERS } from '../data/partnersData';
+
+// Supabase environment variables from Vite
+const env = (import.meta as any).env || {};
+const supabaseUrl = env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY || '';
+
+let supabaseInstance: SupabaseClient | null = null;
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(
+    supabaseUrl && 
+    supabaseAnonKey && 
+    !supabaseUrl.includes('your-project') &&
+    !supabaseAnonKey.includes('your-anon-key')
+  );
+}
+
+export function getSupabaseClient(): SupabaseClient | null {
+  if (!isSupabaseConfigured()) {
+    return null;
+  }
+  if (!supabaseInstance) {
+    try {
+      supabaseInstance = createClient(supabaseUrl, supabaseAnonKey);
+    } catch (err) {
+      console.warn('Failed to initialize Supabase client:', err);
+      return null;
+    }
+  }
+  return supabaseInstance;
+}
+
+// Transform DB row to SchemeDefinition
+function mapDbRowToScheme(row: any): SchemeDefinition {
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    hindiName: row.hindi_name || row.hindiName,
+    issuingAgency: row.issuing_agency || row.issuingAgency,
+    agencyFullName: row.agency_full_name || row.agencyFullName,
+    schemeType: row.scheme_type || row.schemeType,
+    description: row.description,
+    hindiDescription: row.hindi_description || row.hindiDescription,
+    keyBenefits: row.key_benefits || row.keyBenefits || [],
+    hindiKeyBenefits: row.hindi_key_benefits || row.hindiKeyBenefits || [],
+    targetBeneficiaries: row.target_beneficiaries || row.targetBeneficiaries || [],
+    eligibility: row.eligibility || {},
+    financialTerms: row.financial_terms || row.financialTerms || {},
+    requiredDocuments: row.required_documents || row.requiredDocuments || [],
+    channelPartnerTypes: row.channel_partner_types || row.channelPartnerTypes || [],
+    applicationPathway: row.application_pathway || row.applicationPathway || '',
+    officialSourceUrl: row.official_source_url || row.officialSourceUrl || '',
+    gazetteNotificationRef: row.gazette_notification_ref || row.gazetteNotificationRef || '',
+    lastVerifiedDate: row.last_verified_date || row.lastVerifiedDate || '',
+    isDemoData: Boolean(row.is_demo_data ?? row.isDemoData)
+  };
+}
+
+// Transform DB row to ChannelPartner
+function mapDbRowToPartner(row: any): ChannelPartner {
+  return {
+    id: row.id,
+    name: row.name,
+    type: row.type,
+    typeName: row.type_name || row.typeName,
+    state: row.state,
+    district: row.district || '',
+    city: row.city || '',
+    address: row.address || '',
+    pincode: row.pincode || '',
+    contactPhone: row.contact_phone || row.contactPhone || '',
+    email: row.email || '',
+    nodalOfficer: row.nodal_officer || row.nodalOfficer || '',
+    supportedSchemes: row.supported_schemes || row.supportedSchemes || [],
+    supportedAgencies: row.supported_agencies || row.supportedAgencies || [],
+    lat: Number(row.lat) || 0,
+    lng: Number(row.lng) || 0,
+    statusVerified: Boolean(row.status_verified ?? row.statusVerified),
+    statusNote: row.status_note || row.statusNote || '',
+    onlinePortalUrl: row.online_portal_url || row.onlinePortalUrl || ''
+  };
+}
+
+/**
+ * Fetch schemes from Supabase as Primary Database.
+ * Falls back gracefully to VERIFIED_SCHEMES if offline or unconfigured.
+ */
+export async function getSchemesFromDatabase(): Promise<SchemeDefinition[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return VERIFIED_SCHEMES;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('schemes')
+      .select('*')
+      .order('id', { ascending: true });
+
+    if (error || !data || data.length === 0) {
+      if (error) console.warn('Supabase query error on schemes:', error.message);
+      return VERIFIED_SCHEMES;
+    }
+
+    return data.map(mapDbRowToScheme);
+  } catch (err) {
+    console.warn('Network error accessing Supabase schemes, using local dataset fallback:', err);
+    return VERIFIED_SCHEMES;
+  }
+}
+
+/**
+ * Fetch channel partners from Supabase as Primary Database.
+ * Supports filtering by state, type, and schemeId.
+ */
+export async function getChannelPartnersFromDatabase(filters?: {
+  state?: string;
+  type?: string;
+  schemeId?: string;
+}): Promise<ChannelPartner[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    let list = [...CHANNEL_PARTNERS];
+    if (filters?.state && filters.state !== 'All') {
+      list = list.filter(p => p.state.toLowerCase() === filters.state?.toLowerCase());
+    }
+    if (filters?.type) {
+      list = list.filter(p => p.type.toLowerCase() === filters.type?.toLowerCase());
+    }
+    if (filters?.schemeId) {
+      list = list.filter(p => p.supportedSchemes.includes(filters.schemeId!));
+    }
+    return list;
+  }
+
+  try {
+    let query = supabase.from('channel_partners').select('*');
+
+    if (filters?.state && filters.state !== 'All') {
+      query = query.ilike('state', filters.state);
+    }
+    if (filters?.type) {
+      query = query.eq('type', filters.type);
+    }
+
+    const { data, error } = await query;
+    if (error || !data || data.length === 0) {
+      if (error) console.warn('Supabase query error on channel_partners:', error.message);
+      let list = [...CHANNEL_PARTNERS];
+      if (filters?.state && filters.state !== 'All') {
+        list = list.filter(p => p.state.toLowerCase() === filters.state?.toLowerCase());
+      }
+      return list;
+    }
+
+    let partners = data.map(mapDbRowToPartner);
+    if (filters?.schemeId) {
+      partners = partners.filter(p => p.supportedSchemes.includes(filters.schemeId!));
+    }
+    return partners;
+  } catch (err) {
+    console.warn('Network error accessing Supabase channel partners, using local dataset fallback:', err);
+    return CHANNEL_PARTNERS;
+  }
+}
+
+/**
+ * Save or update an applicant's onboarding profile in Supabase applicant_profiles.
+ */
+export async function saveApplicantProfileToDatabase(
+  email: string,
+  profileData: any,
+  matchedSchemes: any[] = []
+): Promise<{ success: boolean; error?: string }> {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  // Always keep local mirror updated
+  try {
+    localStorage.setItem('onboarding_' + normalizedEmail, JSON.stringify(profileData));
+  } catch (e) {
+    // ignore
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { success: true };
+  }
+
+  try {
+    // First ensure user exists in app_users
+    await supabase.from('app_users').upsert({
+      email: normalizedEmail,
+      name: profileData.fullName || 'Applicant',
+      role: 'Applicant',
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'email' });
+
+    // Upsert applicant profile
+    const { error } = await supabase
+      .from('applicant_profiles')
+      .upsert({
+        user_email: normalizedEmail,
+        profile_data: profileData,
+        matched_schemes: matchedSchemes,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_email' });
+
+    if (error) {
+      console.warn('Failed to save profile to Supabase:', error.message);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    console.warn('Exception saving profile to Supabase:', err);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Get applicant profile by email, checking Supabase first, then local storage.
+ */
+export async function getApplicantProfileFromDatabase(email: string): Promise<any | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const supabase = getSupabaseClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('applicant_profiles')
+        .select('profile_data')
+        .eq('user_email', normalizedEmail)
+        .maybeSingle();
+
+      if (!error && data?.profile_data) {
+        return data.profile_data;
+      }
+    } catch (err) {
+      console.warn('Failed to get applicant profile from Supabase:', err);
+    }
+  }
+
+  // Local fallback
+  const local = localStorage.getItem('onboarding_' + normalizedEmail);
+  return local ? JSON.parse(local) : null;
+}
+
+/**
+ * Register a user in Supabase app_users table.
+ */
+export async function registerUserInDatabase(user: {
+  name: string;
+  email: string;
+  password: string;
+  role: 'Applicant' | 'Admin';
+}): Promise<{ success: boolean; error?: string }> {
+  const normalizedEmail = user.email.trim().toLowerCase();
+
+  // Save to local storage mirror
+  const storageKey = `users_${user.role}`;
+  try {
+    const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const filtered = existing.filter((u: any) => u.email?.toLowerCase() !== normalizedEmail);
+    filtered.push(user);
+    localStorage.setItem(storageKey, JSON.stringify(filtered));
+  } catch (e) {
+    // ignore
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { success: true };
+  }
+
+  try {
+    const { error } = await supabase.from('app_users').upsert({
+      email: normalizedEmail,
+      name: user.name,
+      password: user.password,
+      role: user.role,
+      is_permanent: normalizedEmail === 'tanmay123@gmail.com',
+      is_terminated: false,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'email' });
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Verify user login credentials against Supabase app_users table.
+ */
+export async function verifyUserInDatabase(
+  email: string,
+  password: string,
+  role: 'Applicant' | 'Admin'
+): Promise<{ success: boolean; isTerminated?: boolean; terminatedReason?: string; error?: string }> {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  // Master Admin bypass
+  if (normalizedEmail === 'tanmay123@gmail.com' && password === '123@123') {
+    return { success: true };
+  }
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('app_users')
+        .select('*')
+        .eq('email', normalizedEmail)
+        .eq('role', role)
+        .maybeSingle();
+
+      if (!error && data) {
+        if (data.is_terminated) {
+          return {
+            success: false,
+            isTerminated: true,
+            terminatedReason: data.terminated_reason || 'Terminated by Central Administration'
+          };
+        }
+        if (data.password === password) {
+          return { success: true };
+        }
+      }
+    } catch (err) {
+      console.warn('Supabase auth query failed, checking local database:', err);
+    }
+  }
+
+  // Local verification fallback
+  const storageKey = `users_${role}`;
+  try {
+    const users = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const match = users.find(
+      (u: any) => u.email?.trim().toLowerCase() === normalizedEmail && u.password === password
+    );
+    if (match) {
+      return { success: true };
+    }
+  } catch (e) {
+    // ignore
+  }
+
+  return { success: false, error: 'Invalid email or password' };
+}
+
+/**
+ * Get comprehensive Supabase connection and database statistics.
+ */
+export async function getDatabaseStatus(): Promise<{
+  isConfigured: boolean;
+  isConnected: boolean;
+  primaryDatabase: 'Supabase' | 'Local';
+  schemesCount: number;
+  partnersCount: number;
+  error?: string;
+}> {
+  const configured = isSupabaseConfigured();
+  if (!configured) {
+    return {
+      isConfigured: false,
+      isConnected: false,
+      primaryDatabase: 'Local',
+      schemesCount: VERIFIED_SCHEMES.length,
+      partnersCount: CHANNEL_PARTNERS.length
+    };
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return {
+      isConfigured: true,
+      isConnected: false,
+      primaryDatabase: 'Local',
+      schemesCount: VERIFIED_SCHEMES.length,
+      partnersCount: CHANNEL_PARTNERS.length,
+      error: 'Client initialization failed'
+    };
+  }
+
+  try {
+    const [schemesRes, partnersRes] = await Promise.all([
+      supabase.from('schemes').select('*', { count: 'exact', head: true }),
+      supabase.from('channel_partners').select('*', { count: 'exact', head: true })
+    ]);
+
+    const schemesCount = schemesRes.count ?? 0;
+    const partnersCount = partnersRes.count ?? 0;
+
+    return {
+      isConfigured: true,
+      isConnected: true,
+      primaryDatabase: 'Supabase',
+      schemesCount: schemesCount > 0 ? schemesCount : VERIFIED_SCHEMES.length,
+      partnersCount: partnersCount > 0 ? partnersCount : CHANNEL_PARTNERS.length
+    };
+  } catch (err: any) {
+    return {
+      isConfigured: true,
+      isConnected: false,
+      primaryDatabase: 'Local',
+      schemesCount: VERIFIED_SCHEMES.length,
+      partnersCount: CHANNEL_PARTNERS.length,
+      error: err.message
+    };
+  }
+}
+
+/**
+ * Trigger transfer of the local dataset to Supabase via backend API or direct client.
+ */
+export async function transferDatasetToSupabase(): Promise<{
+  success: boolean;
+  schemesCount?: number;
+  partnersCount?: number;
+  error?: string;
+}> {
+  try {
+    const res = await fetch('/api/supabase/transfer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('Backend transfer endpoint unreachable, attempting direct client upload:', err);
+  }
+
+  // Direct client upsert fallback
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { success: false, error: 'Supabase not configured' };
+  }
+
+  try {
+    const formattedSchemes = VERIFIED_SCHEMES.map(s => ({
+      id: s.id,
+      code: s.code,
+      name: s.name,
+      hindi_name: s.hindiName,
+      issuing_agency: s.issuingAgency,
+      agency_full_name: s.agencyFullName,
+      scheme_type: s.schemeType,
+      description: s.description,
+      hindi_description: s.hindiDescription,
+      key_benefits: s.keyBenefits,
+      hindi_key_benefits: s.hindiKeyBenefits,
+      target_beneficiaries: s.targetBeneficiaries,
+      eligibility: s.eligibility,
+      financial_terms: s.financialTerms,
+      required_documents: s.requiredDocuments,
+      channel_partner_types: s.channelPartnerTypes,
+      application_pathway: s.applicationPathway,
+      official_source_url: s.officialSourceUrl,
+      gazette_notification_ref: s.gazetteNotificationRef,
+      last_verified_date: s.lastVerifiedDate,
+      is_demo_data: s.isDemoData
+    }));
+
+    const formattedPartners = CHANNEL_PARTNERS.map(p => ({
+      id: p.id,
+      name: p.name,
+      type: p.type,
+      type_name: p.typeName,
+      state: p.state,
+      district: p.district,
+      city: p.city,
+      address: p.address,
+      pincode: p.pincode,
+      contact_phone: p.contactPhone,
+      email: p.email,
+      nodal_officer: p.nodalOfficer,
+      supported_schemes: p.supportedSchemes,
+      supported_agencies: p.supportedAgencies,
+      lat: p.lat,
+      lng: p.lng,
+      status_verified: p.statusVerified,
+      status_note: p.statusNote,
+      online_portal_url: p.onlinePortalUrl
+    }));
+
+    await supabase.from('schemes').upsert(formattedSchemes, { onConflict: 'id' });
+    await supabase.from('channel_partners').upsert(formattedPartners, { onConflict: 'id' });
+
+    return {
+      success: true,
+      schemesCount: formattedSchemes.length,
+      partnersCount: formattedPartners.length
+    };
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+}

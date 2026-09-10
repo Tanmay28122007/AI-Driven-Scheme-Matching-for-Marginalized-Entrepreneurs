@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, UserCircle, KeyRound, Sunrise, ArrowLeft, AlertCircle, ShieldAlert } from 'lucide-react';
-import { isUserTerminated, startUserSession } from '../utils/sessionManager';
+import { isUserTerminated, startUserSession, restoreUser } from '../utils/sessionManager';
+import { verifyUserInDatabase } from '../lib/supabaseClient';
 
 interface LoginViewProps {
   onLoginSuccess: (email: string, sessionId?: string) => void;
@@ -13,9 +14,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Permanently seed Master Admin in localStorage if not present
+  // Permanently seed Master Admin in localStorage if not present & ensure enabled
   React.useEffect(() => {
+    restoreUser('Tanmay123@gmail.com');
     if (role === 'Admin') {
       const storageKey = 'users_Admin';
       const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -35,14 +38,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
     }
   }, [role]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     const trimmedEmail = email.trim().toLowerCase();
 
-    // Check if account ID has been terminated by Admin
-    if (isUserTerminated(trimmedEmail)) {
+    // Check if account ID has been terminated by Admin (Master Admin exempt)
+    if (trimmedEmail !== 'tanmay123@gmail.com' && isUserTerminated(trimmedEmail)) {
       setError('This account ID has been terminated by Central Administration. Access denied.');
       return;
     }
@@ -53,21 +56,27 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
       trimmedEmail === 'tanmay123@gmail.com' && 
       password === '123@123';
 
-    // Fetch users for this specific role from our "database"
-    const storageKey = `users_${role}`;
-    const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    
-    // Find a match
-    const validUser = isPermanentAdmin || existingUsers.find(
-      (u: any) => u.email?.trim().toLowerCase() === trimmedEmail && u.password === password
-    );
+    setIsLoading(true);
+    try {
+      // Verify against Supabase primary database with local fallback
+      const verifyResult = await verifyUserInDatabase(trimmedEmail, password, role);
 
-    if (validUser) {
-      const finalEmail = isPermanentAdmin ? 'Tanmay123@gmail.com' : email;
-      const session = startUserSession(finalEmail, role);
-      onLoginSuccess(finalEmail, session.id);
-    } else {
-      setError('Invalid email or password. Please try again or register.');
+      if (verifyResult.isTerminated) {
+        setError(`This account ID has been terminated: ${verifyResult.terminatedReason || 'Access denied'}`);
+        return;
+      }
+
+      if (isPermanentAdmin || verifyResult.success) {
+        const finalEmail = isPermanentAdmin ? 'Tanmay123@gmail.com' : email;
+        const session = startUserSession(finalEmail, role);
+        onLoginSuccess(finalEmail, session.id);
+      } else {
+        setError('Invalid email or password. Please try again or register.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Login failed');
+    } finally {
+      setIsLoading(false);
     }
   };
 

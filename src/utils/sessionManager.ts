@@ -109,12 +109,21 @@ export function endUserSession(sessionId: string): void {
   }
 }
 
+const MASTER_ADMIN_EMAIL = 'tanmay123@gmail.com';
+
 // Terminated IDs management
 export function getTerminatedIds(): string[] {
   try {
     const raw = localStorage.getItem(STORAGE_TERMINATED_IDS);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const list: string[] = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    // Ensure master admin is permanently protected and never in terminated list
+    const filtered = list.filter(e => typeof e === 'string' && e.trim().toLowerCase() !== MASTER_ADMIN_EMAIL);
+    if (filtered.length !== list.length) {
+      localStorage.setItem(STORAGE_TERMINATED_IDS, JSON.stringify(filtered));
+    }
+    return filtered;
   } catch (e) {
     return [];
   }
@@ -122,12 +131,19 @@ export function getTerminatedIds(): string[] {
 
 export function isUserTerminated(email: string): boolean {
   if (!email) return false;
+  const cleanEmail = email.trim().toLowerCase();
+  // Master Admin can never be terminated
+  if (cleanEmail === MASTER_ADMIN_EMAIL) return false;
   const list = getTerminatedIds();
-  return list.some(e => e.trim().toLowerCase() === email.trim().toLowerCase());
+  return list.some(e => e.trim().toLowerCase() === cleanEmail);
 }
 
 export function terminateUser(email: string, reason: string = 'Administrative Termination'): void {
   const cleanEmail = email.trim().toLowerCase();
+  if (cleanEmail === MASTER_ADMIN_EMAIL) {
+    console.warn('Super Administrator account (Tanmay123@gmail.com) cannot be terminated.');
+    return;
+  }
   const list = getTerminatedIds();
   if (!list.includes(cleanEmail)) {
     list.push(cleanEmail);
@@ -158,7 +174,30 @@ export function restoreUser(email: string): void {
   const cleanEmail = email.trim().toLowerCase();
   const list = getTerminatedIds().filter(e => e.toLowerCase() !== cleanEmail);
   localStorage.setItem(STORAGE_TERMINATED_IDS, JSON.stringify(list));
+
+  // Also recover any terminated session status for this user
+  const sessions = getAllSessions();
+  let updated = false;
+  sessions.forEach(s => {
+    if (s.email.toLowerCase() === cleanEmail && s.status === 'terminated') {
+      s.status = 'active';
+      updated = true;
+    }
+  });
+  if (updated) {
+    saveSessions(sessions);
+  }
+
   window.dispatchEvent(new CustomEvent('sahay_user_restored', { detail: { email: cleanEmail } }));
+}
+
+// Auto-heal / re-enable Master Admin immediately on initialization
+if (typeof window !== 'undefined') {
+  try {
+    restoreUser(MASTER_ADMIN_EMAIL);
+  } catch (e) {
+    // ignore
+  }
 }
 
 // Website lockdown / kill switch management

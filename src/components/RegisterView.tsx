@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, UserPlus, ShieldPlus, ArrowLeft } from 'lucide-react';
 import { isUserTerminated } from '../utils/sessionManager';
+import { registerUserInDatabase } from '../lib/supabaseClient';
 
 interface RegisterViewProps {
   onRegisterSuccess: () => void;
@@ -12,8 +13,9 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name && email && password) {
       const cleanEmail = email.trim().toLowerCase();
@@ -24,25 +26,28 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
         return;
       }
 
-      // Basic client-side database simulation using localStorage
-      const storageKey = `users_${role}`;
-      const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      
-      // Check if user already exists
-      const isMasterAdmin = role === 'Admin' && cleanEmail === 'tanmay123@gmail.com';
-      const userExists = isMasterAdmin || existingUsers.some((u: any) => u.email?.trim().toLowerCase() === cleanEmail);
-      if (userExists) {
-        alert('An account with this email already exists. Please log in directly.');
-        return;
-      }
+      setIsSubmitting(true);
+      try {
+        const result = await registerUserInDatabase({
+          name,
+          email: cleanEmail,
+          password,
+          role
+        });
 
-      // Add new user
-      const newUser = { name, email, password };
-      localStorage.setItem(storageKey, JSON.stringify([...existingUsers, newUser]));
-      
-      // Notify success and go back to login
-      alert('Registration successful! You can now log in.');
-      onRegisterSuccess();
+        if (!result.success) {
+          alert(`Registration error: ${result.error}`);
+          return;
+        }
+
+        // Notify success and go back to login
+        alert('Registration successful! Your account is active in the primary database.');
+        onRegisterSuccess();
+      } catch (err: any) {
+        alert(`Registration failed: ${err.message}`);
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 

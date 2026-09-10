@@ -24,11 +24,24 @@ import {
   Laptop,
   Flame,
   AlertTriangle,
+  AlertCircle,
   Unlock,
-  Radio
+  Radio,
+  Database,
+  Server,
+  UploadCloud,
+  Check,
+  ArrowUpRight
 } from 'lucide-react';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import { CHANNEL_PARTNERS } from '../data/partnersData';
+import { SchemeDefinition, ChannelPartner } from '../types';
+import { 
+  fetchDatabaseHealth, 
+  transferDatasetToSupabaseApi, 
+  fetchSchemesFromApi, 
+  fetchPartnersFromApi 
+} from '../services/api';
 import { 
   getAllSessions, 
   UserSession, 
@@ -54,7 +67,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onBack,
   onLogout
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'activity' | 'schemes' | 'partners' | 'applicants'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'database' | 'activity' | 'schemes' | 'partners' | 'applicants'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [partnerStateFilter, setPartnerStateFilter] = useState('All');
   
@@ -63,6 +76,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [terminatedIds, setTerminatedIds] = useState<string[]>(getTerminatedIds());
   const [lockdownState, setLockdownState] = useState<WebsiteLockdownState>(getWebsiteLockdown());
   const [tick, setTick] = useState<number>(Date.now());
+
+  // Supabase Primary Database state
+  const [dbHealth, setDbHealth] = useState<any>({
+    configured: false,
+    connected: false,
+    primaryDatabase: 'Local Fallback',
+    counts: { schemes: VERIFIED_SCHEMES.length, partners: CHANNEL_PARTNERS.length }
+  });
+  const [isTransferring, setIsTransferring] = useState(false);
+  const [transferFeedback, setTransferFeedback] = useState<{ success: boolean; message: string } | null>(null);
+  const [dbSchemes, setDbSchemes] = useState<SchemeDefinition[]>(VERIFIED_SCHEMES);
+  const [dbPartners, setDbPartners] = useState<ChannelPartner[]>(CHANNEL_PARTNERS);
   
   // Modals state
   const [showKillSwitchModal, setShowKillSwitchModal] = useState(false);
@@ -71,6 +96,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   
   const [selectedUserToTerminate, setSelectedUserToTerminate] = useState<string | null>(null);
   const [terminateReasonInput, setTerminateReasonInput] = useState('');
+
+  // Initial load of Supabase primary database health and records
+  useEffect(() => {
+    fetchDatabaseHealth().then(status => {
+      if (status) setDbHealth(status);
+    });
+
+    fetchSchemesFromApi().then(res => {
+      if (res.schemes && res.schemes.length > 0) {
+        setDbSchemes(res.schemes);
+      }
+    });
+
+    fetchPartnersFromApi().then(res => {
+      if (res.partners && res.partners.length > 0) {
+        setDbPartners(res.partners);
+      }
+    });
+  }, []);
+
+  const handleSyncToSupabase = async () => {
+    setIsTransferring(true);
+    setTransferFeedback(null);
+    try {
+      const res = await transferDatasetToSupabaseApi();
+      if (res.success) {
+        setTransferFeedback({
+          success: true,
+          message: `Successfully transferred dataset to Supabase! (${res.schemesCount || 12} schemes and ${res.partnersCount || 54} channel partners synced)`
+        });
+        const status = await fetchDatabaseHealth();
+        if (status) setDbHealth(status);
+        const sRes = await fetchSchemesFromApi();
+        if (sRes.schemes) setDbSchemes(sRes.schemes);
+        const pRes = await fetchPartnersFromApi();
+        if (pRes.partners) setDbPartners(pRes.partners);
+      } else {
+        setTransferFeedback({
+          success: false,
+          message: res.error || 'Transfer failed. Please check your Supabase credentials in .env.'
+        });
+      }
+    } catch (err: any) {
+      setTransferFeedback({
+        success: false,
+        message: err.message || 'Transfer failed'
+      });
+    } finally {
+      setIsTransferring(false);
+    }
+  };
 
   // Live timer for real-time duration updates
   useEffect(() => {
@@ -106,15 +182,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Registered applicants and admin accounts from storage
   const registeredApplicants = JSON.parse(localStorage.getItem('users_Applicant') || '[]');
 
-  const uniqueStates = ['All', ...Array.from(new Set(CHANNEL_PARTNERS.map(p => p.state)))];
+  const uniqueStates = ['All', ...Array.from(new Set(dbPartners.map(p => p.state)))];
 
-  const filteredSchemes = VERIFIED_SCHEMES.filter(s => 
+  const filteredSchemes = dbSchemes.filter(s => 
     s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.hindiName.includes(searchQuery) ||
     s.issuingAgency.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredPartners = CHANNEL_PARTNERS.filter(p => {
+  const filteredPartners = dbPartners.filter(p => {
     const matchState = partnerStateFilter === 'All' || p.state === partnerStateFilter;
     const matchQuery = !searchQuery.trim() || 
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -126,6 +202,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const activeSessionsCount = sessions.filter(s => s.status === 'active').length;
 
   const handleTerminateSubmit = (email: string) => {
+    if (email.trim().toLowerCase() === 'tanmay123@gmail.com') {
+      alert('The Master Administrator account (Tanmay123@gmail.com) is permanently protected and cannot be terminated.');
+      setSelectedUserToTerminate(null);
+      setTerminateReasonInput('');
+      return;
+    }
     terminateUser(email, terminateReasonInput || 'Terminated via Admin Portal Command');
     setSelectedUserToTerminate(null);
     setTerminateReasonInput('');
@@ -282,7 +364,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <Building2 className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
             </div>
           </div>
-          <div className="text-3xl font-serif font-bold text-[#36453B]">{VERIFIED_SCHEMES.length}</div>
+          <div className="text-3xl font-serif font-bold text-[#36453B]">{dbSchemes.length}</div>
           <p className="text-[11px] text-[#467A63] font-medium mt-1 flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" /> 100% Rules Verified
           </p>
@@ -296,7 +378,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <Layers className="w-4 h-4 text-[#36453B] group-hover:text-white transition-colors" />
             </div>
           </div>
-          <div className="text-3xl font-serif font-bold text-[#36453B]">{CHANNEL_PARTNERS.length}</div>
+          <div className="text-3xl font-serif font-bold text-[#36453B]">{dbPartners.length}</div>
           <p className="text-[11px] text-[#E87A3E] font-medium mt-1">
             Active in 8 States / UTs
           </p>
@@ -321,10 +403,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="flex border-b border-[#EBE8E0] gap-2 sm:gap-6 overflow-x-auto">
         {[
           { id: 'overview', label: 'Command Overview' },
-          { id: 'activity', label: `Live Activity & Audit Logs (${sessions.length})` },
+          { id: 'database', label: `Supabase Primary DB (${dbHealth.connected ? '🟢 Connected' : 'Local Mode'})` },
+          { id: 'schemes', label: `Scheme Data (${dbSchemes.length})` },
+          { id: 'partners', label: `Channel Partners (${dbPartners.length})` },
           { id: 'applicants', label: `Beneficiary Accounts (${registeredApplicants.length})` },
-          { id: 'schemes', label: `Scheme Data (${VERIFIED_SCHEMES.length})` },
-          { id: 'partners', label: `Channel Partners (${CHANNEL_PARTNERS.length})` }
+          { id: 'activity', label: `Live Activity & Audit Logs (${sessions.length})` }
         ].map((tab) => (
           <button
             key={tab.id}
@@ -340,8 +423,130 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         ))}
       </div>
 
+      {/* SUPABASE PRIMARY DATABASE & TRANSFER HUB */}
+      {(activeTab === 'overview' || activeTab === 'database') && (
+        <div className="bg-gradient-to-br from-white to-[#F9F8F5] rounded-2xl border border-[#EBE8E0] shadow-sm p-6 relative overflow-hidden">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#36453B] flex items-center justify-center text-white shadow-xs">
+                  <Database className="w-5 h-5 text-emerald-400" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-xl font-serif font-bold text-[#36453B]">
+                      Supabase Primary Database Engine
+                    </h2>
+                    {dbHealth.connected ? (
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Connected (Primary DB)
+                      </span>
+                    ) : dbHealth.configured ? (
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                        Configured (Testing Connection)
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-slate-400"></span>
+                        Local Fallback Active
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#5A6B5F]">
+                    PostgreSQL cloud database powering schemes, channel partners, applicant submissions, and session auditing.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#5A6B5F]">
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Building2 className="w-3.5 h-3.5 text-[#36453B]" />
+                  <span>Schemes in Supabase: <strong className="text-[#36453B]">{dbHealth.counts?.schemes ?? dbSchemes.length}</strong></span>
+                </div>
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Layers className="w-3.5 h-3.5 text-[#E87A3E]" />
+                  <span>Channel Partners in Supabase: <strong className="text-[#36453B]">{dbHealth.counts?.partners ?? dbPartners.length}</strong></span>
+                </div>
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Server className="w-3.5 h-3.5 text-[#467A63]" />
+                  <span>Zero-Downtime Local Fallback: <strong className="text-[#467A63]">Enabled</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <button
+                onClick={handleSyncToSupabase}
+                disabled={isTransferring}
+                className="px-5 py-2.5 bg-[#36453B] hover:bg-[#28352D] disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-sm flex items-center justify-center gap-2"
+              >
+                {isTransferring ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
+                    <span>Transferring Dataset...</span>
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud className="w-4 h-4 text-emerald-400" />
+                    <span>Transfer Dataset to Supabase</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {transferFeedback && (
+            <div className={`mt-4 p-3.5 rounded-xl text-xs flex items-center gap-2.5 ${
+              transferFeedback.success 
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
+                : 'bg-red-50 text-red-800 border border-red-200'
+            }`}>
+              {transferFeedback.success ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              )}
+              <span className="font-medium">{transferFeedback.message}</span>
+            </div>
+          )}
+
+          {/* Database Details info cards */}
+          <div className="mt-4 pt-4 border-t border-[#EBE8E0] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#5A6B5F]">
+            <div className="bg-white/80 p-3 rounded-xl border border-[#EBE8E0]">
+              <div className="font-bold text-[#36453B] mb-1 flex items-center gap-1.5">
+                <span>1. SQL Schema Ready</span>
+                <Check className="w-3 h-3 text-emerald-600" />
+              </div>
+              <p className="text-[11px] text-[#8A908D]">
+                Schema file available at <code className="text-[#36453B] bg-[#F5F2EC] px-1 py-0.5 rounded">supabase/schema.sql</code> for fast 1-click execution in Supabase SQL editor.
+              </p>
+            </div>
+            <div className="bg-white/80 p-3 rounded-xl border border-[#EBE8E0]">
+              <div className="font-bold text-[#36453B] mb-1 flex items-center gap-1.5">
+                <span>2. Automated Migration CLI</span>
+                <Check className="w-3 h-3 text-emerald-600" />
+              </div>
+              <p className="text-[11px] text-[#8A908D]">
+                Run <code className="text-[#36453B] bg-[#F5F2EC] px-1 py-0.5 rounded">npm run db:transfer</code> or click the Transfer button above to seed tables.
+              </p>
+            </div>
+            <div className="bg-white/80 p-3 rounded-xl border border-[#EBE8E0]">
+              <div className="font-bold text-[#36453B] mb-1 flex items-center gap-1.5">
+                <span>3. Primary Database Flow</span>
+                <Check className="w-3 h-3 text-emerald-600" />
+              </div>
+              <p className="text-[11px] text-[#8A908D]">
+                The backend <code className="text-[#36453B] bg-[#F5F2EC] px-1 py-0.5 rounded">server.ts</code> and frontend query Supabase first, ensuring a single source of truth.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TAB CONTENT: LIVE ACTIVITY & AUDIT LOGS */}
-      {(activeTab === 'overview' || activeTab === 'activity') && (
+      {activeTab === 'activity' && (
         <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs overflow-hidden">
           <div className="p-5 border-b border-[#EBE8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -450,7 +655,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           )}
                         </td>
                         <td className="py-4 px-5 text-right">
-                          {isTerminated ? (
+                          {session.email?.trim().toLowerCase() === 'tanmay123@gmail.com' ? (
+                            <span className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+                              <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Super Admin
+                            </span>
+                          ) : isTerminated ? (
                             <button
                               onClick={() => handleRestoreUser(session.email)}
                               className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs inline-flex items-center gap-1"
@@ -521,7 +730,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      {isBanned ? (
+                      {applicant.email?.trim().toLowerCase() === 'tanmay123@gmail.com' ? (
+                        <span className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+                          <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Super Admin
+                        </span>
+                      ) : isBanned ? (
                         <button
                           onClick={() => handleRestoreUser(applicant.email)}
                           className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-xs flex items-center gap-1.5"

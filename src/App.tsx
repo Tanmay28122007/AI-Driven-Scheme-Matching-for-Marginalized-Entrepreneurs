@@ -13,6 +13,10 @@ import {
   endUserSession, 
   isUserTerminated 
 } from './utils/sessionManager';
+import { 
+  saveApplicantProfileToDatabase, 
+  getApplicantProfileFromDatabase 
+} from './lib/supabaseClient';
 
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations';
 
@@ -124,9 +128,19 @@ export function App() {
             role="Applicant" 
             onBack={() => setCurrentView('home')} 
             onNavigateRegister={() => setCurrentView('register-applicant')}
-            onLoginSuccess={(email, sessId) => {
+            onLoginSuccess={async (email, sessId) => {
               setLoggedInEmail(email);
               if (sessId) setActiveSessionId(sessId);
+              try {
+                const profile = await getApplicantProfileFromDatabase(email);
+                if (profile) {
+                  setApplicantData(profile);
+                  setCurrentView('scheme-recommendations');
+                  return;
+                }
+              } catch (e) {
+                console.warn('Could not load profile from Supabase:', e);
+              }
               const savedData = localStorage.getItem('onboarding_' + email);
               if (savedData) {
                 setApplicantData(JSON.parse(savedData));
@@ -170,9 +184,14 @@ export function App() {
         return (
           <ApplicantOnboarding 
             initialData={applicantData}
-            onComplete={(data) => {
+            onComplete={async (data) => {
               if (loggedInEmail) {
                 localStorage.setItem('onboarding_' + loggedInEmail, JSON.stringify(data));
+                try {
+                  await saveApplicantProfileToDatabase(loggedInEmail, data);
+                } catch (e) {
+                  console.warn('Error syncing profile to primary database:', e);
+                }
               }
               setApplicantData(data);
               setCurrentView('scheme-recommendations');

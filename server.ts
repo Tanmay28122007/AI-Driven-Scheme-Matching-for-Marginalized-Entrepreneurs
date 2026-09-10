@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { VERIFIED_SCHEMES } from './src/data/schemesData';
 import { CHANNEL_PARTNERS } from './src/data/partnersData';
 
@@ -11,6 +12,34 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: '10mb' }));
+
+// Supabase Primary Database Server Client
+let supabaseClient: SupabaseClient | null = null;
+let lastSupabaseKey = '';
+
+function getSupabaseServerClient(): SupabaseClient | null {
+  dotenv.config({ override: true });
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+  
+  if (!supabaseUrl || !supabaseKey || supabaseUrl.includes('your-project') || supabaseKey.includes('your-anon-key')) {
+    return null;
+  }
+
+  if (!supabaseClient || lastSupabaseKey !== supabaseKey) {
+    try {
+      supabaseClient = createClient(supabaseUrl, supabaseKey, {
+        auth: { persistSession: false }
+      });
+      lastSupabaseKey = supabaseKey;
+      console.log(`🔗 Supabase connected on backend as Primary Database (${supabaseUrl})`);
+    } catch (err) {
+      console.warn('Failed to initialize Supabase server client:', err);
+      return null;
+    }
+  }
+  return supabaseClient;
+}
 
 // Lazy/Safe initialization of Gemini AI
 let aiClient: GoogleGenAI | null = null;
@@ -67,36 +96,157 @@ STRICT SAFETY & INTEGRITY RULES:
 5. Provide explanations in simple, clear, compassionate language. Support multilingual inquiries in Hindi (हिन्दी), Marathi (मराठी), Tamil, Telugu, Bengali, Gujarati, Kannada, or English based on user query language.
 `;
 
+// Helper: Map database row to SchemeDefinition
+function mapDbRowToScheme(row: any) {
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    hindiName: row.hindi_name || row.hindiName,
+    issuingAgency: row.issuing_agency || row.issuingAgency,
+    agencyFullName: row.agency_full_name || row.agencyFullName,
+    schemeType: row.scheme_type || row.schemeType,
+    description: row.description,
+    hindiDescription: row.hindi_description || row.hindiDescription,
+    keyBenefits: row.key_benefits || row.keyBenefits || [],
+    hindiKeyBenefits: row.hindi_key_benefits || row.hindiKeyBenefits || [],
+    targetBeneficiaries: row.target_beneficiaries || row.targetBeneficiaries || [],
+    eligibility: row.eligibility || {},
+    financialTerms: row.financial_terms || row.financialTerms || {},
+    requiredDocuments: row.required_documents || row.requiredDocuments || [],
+    channelPartnerTypes: row.channel_partner_types || row.channelPartnerTypes || [],
+    applicationPathway: row.application_pathway || row.applicationPathway || '',
+    officialSourceUrl: row.official_source_url || row.officialSourceUrl || '',
+    gazetteNotificationRef: row.gazette_notification_ref || row.gazetteNotificationRef || '',
+    lastVerifiedDate: row.last_verified_date || row.lastVerifiedDate || '',
+    isDemoData: Boolean(row.is_demo_data ?? row.isDemoData)
+  };
+}
+
+// Helper: Map database row to ChannelPartner
+function mapDbRowToPartner(row: any) {
+  return {
+    id: row.id,
+    name: row.name,
+    type: row.type,
+    typeName: row.type_name || row.typeName,
+    state: row.state,
+    district: row.district || '',
+    city: row.city || '',
+    address: row.address || '',
+    pincode: row.pincode || '',
+    contactPhone: row.contact_phone || row.contactPhone || '',
+    email: row.email || '',
+    nodalOfficer: row.nodal_officer || row.nodalOfficer || '',
+    supportedSchemes: row.supported_schemes || row.supportedSchemes || [],
+    supportedAgencies: row.supported_agencies || row.supportedAgencies || [],
+    lat: Number(row.lat) || 0,
+    lng: Number(row.lng) || 0,
+    statusVerified: Boolean(row.status_verified ?? row.statusVerified),
+    statusNote: row.status_note || row.statusNote || '',
+    onlinePortalUrl: row.online_portal_url || row.onlinePortalUrl || ''
+  };
+}
+
 // API Routes
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  const supabase = getSupabaseServerClient();
+  let supabaseOk = false;
+  if (supabase) {
+    try {
+      const { error } = await supabase.from('schemes').select('id', { count: 'exact', head: true });
+      supabaseOk = !error;
+    } catch {
+      supabaseOk = false;
+    }
+  }
+
   res.json({
     status: 'ok',
     service: 'SahayAI MoSJE SIH26092 Backend',
     version: '1.0.0',
+    primaryDatabase: supabaseOk ? 'Supabase' : 'Local Fallback',
+    supabaseConnected: supabaseOk,
     geminiConfigured: !!process.env.GEMINI_API_KEY
   });
 });
 
-app.get('/api/schemes', (req, res) => {
+// Primary Database Schemes Endpoint
+app.get('/api/schemes', async (req, res) => {
+  const supabase = getSupabaseServerClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('schemes')
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        const schemes = data.map(mapDbRowToScheme);
+        return res.json({
+          success: true,
+          total: schemes.length,
+          source: 'supabase',
+          isPrimaryDatabase: true,
+          schemes
+        });
+      }
+    } catch (err) {
+      console.warn('Supabase query error on /api/schemes, using local fallback:', err);
+    }
+  }
+
   res.json({
     success: true,
     total: VERIFIED_SCHEMES.length,
+    source: 'local_fallback',
+    isPrimaryDatabase: false,
     schemes: VERIFIED_SCHEMES
   });
 });
 
-app.get('/api/partners', (req, res) => {
+// Primary Database Channel Partners Endpoint
+app.get('/api/partners', async (req, res) => {
   const { state, type, schemeId } = req.query;
-  let partners = [...CHANNEL_PARTNERS];
+  const supabase = getSupabaseServerClient();
 
-  if (state && typeof state === 'string') {
-    partners = partners.filter(p => p.state.toLowerCase() === state.toLowerCase());
+  if (supabase) {
+    try {
+      let query = supabase.from('channel_partners').select('*');
+      if (state && typeof state === 'string' && state !== 'All') {
+        query = query.ilike('state', state);
+      }
+      if (type && typeof type === 'string') {
+        query = query.eq('type', type);
+      }
+
+      const { data, error } = await query;
+      if (!error && data && data.length > 0) {
+        let partners = data.map(mapDbRowToPartner);
+        if (schemeId && typeof schemeId === 'string') {
+          partners = partners.filter((p: any) => p.supportedSchemes.includes(schemeId));
+        }
+
+        return res.json({
+          success: true,
+          count: partners.length,
+          source: 'supabase',
+          isPrimaryDatabase: true,
+          partners
+        });
+      }
+    } catch (err) {
+      console.warn('Supabase query error on /api/partners, using local fallback:', err);
+    }
   }
 
+  let partners = [...CHANNEL_PARTNERS];
+  if (state && typeof state === 'string' && state !== 'All') {
+    partners = partners.filter(p => p.state.toLowerCase() === state.toLowerCase());
+  }
   if (type && typeof type === 'string') {
     partners = partners.filter(p => p.type.toLowerCase() === type.toLowerCase());
   }
-
   if (schemeId && typeof schemeId === 'string') {
     partners = partners.filter(p => p.supportedSchemes.includes(schemeId));
   }
@@ -104,8 +254,81 @@ app.get('/api/partners', (req, res) => {
   res.json({
     success: true,
     count: partners.length,
+    source: 'local_fallback',
+    isPrimaryDatabase: false,
     partners
   });
+});
+
+// Supabase Status & Database Health
+app.get('/api/supabase/status', async (req, res) => {
+  const supabase = getSupabaseServerClient();
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+
+  if (!supabase) {
+    return res.json({
+      configured: false,
+      connected: false,
+      primaryDatabase: 'Local Fallback',
+      url: supabaseUrl || null,
+      counts: {
+        schemes: VERIFIED_SCHEMES.length,
+        partners: CHANNEL_PARTNERS.length
+      }
+    });
+  }
+
+  try {
+    const [sRes, pRes] = await Promise.all([
+      supabase.from('schemes').select('id', { count: 'exact', head: true }),
+      supabase.from('channel_partners').select('id', { count: 'exact', head: true })
+    ]);
+
+    const schemesCount = sRes.count ?? 0;
+    const partnersCount = pRes.count ?? 0;
+    const connected = !sRes.error && !pRes.error;
+
+    res.json({
+      configured: true,
+      connected,
+      primaryDatabase: connected && schemesCount > 0 ? 'Supabase' : 'Local Fallback',
+      url: supabaseUrl,
+      counts: {
+        schemes: schemesCount > 0 ? schemesCount : VERIFIED_SCHEMES.length,
+        partners: partnersCount > 0 ? partnersCount : CHANNEL_PARTNERS.length
+      },
+      error: sRes.error?.message || pRes.error?.message
+    });
+  } catch (err: any) {
+    res.json({
+      configured: true,
+      connected: false,
+      primaryDatabase: 'Local Fallback',
+      error: err.message,
+      counts: {
+        schemes: VERIFIED_SCHEMES.length,
+        partners: CHANNEL_PARTNERS.length
+      }
+    });
+  }
+});
+
+// Supabase Dataset Transfer Trigger
+app.post('/api/supabase/transfer', async (req, res) => {
+  if (!supabaseClient) {
+    return res.status(400).json({
+      success: false,
+      error: 'Supabase is not configured. Please set SUPABASE_URL and SUPABASE_ANON_KEY in your .env file.'
+    });
+  }
+
+  try {
+    const { transferDatasetToSupabase } = await import('./scripts/transferToSupabase');
+    const result = await transferDatasetToSupabase();
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 // Chat endpoint with Gemini AI

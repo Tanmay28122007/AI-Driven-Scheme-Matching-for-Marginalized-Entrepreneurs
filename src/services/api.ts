@@ -82,3 +82,70 @@ export async function parseDocumentWithAI(
     };
   }
 }
+
+/**
+ * Fetch verified schemes from primary database endpoint
+ */
+export async function fetchSchemesFromApi(): Promise<{ schemes: SchemeDefinition[]; source: string }> {
+  try {
+    const res = await fetch('/api/schemes');
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data = await res.json();
+    return {
+      schemes: data.schemes || [],
+      source: data.source || 'api'
+    };
+  } catch (err) {
+    console.warn('Failed to fetch schemes from /api/schemes, using Supabase client directly:', err);
+    const { getSchemesFromDatabase } = await import('../lib/supabaseClient');
+    const schemes = await getSchemesFromDatabase();
+    return { schemes, source: 'supabase_direct' };
+  }
+}
+
+/**
+ * Fetch channel partners from primary database endpoint
+ */
+export async function fetchPartnersFromApi(filters?: { state?: string; type?: string; schemeId?: string }): Promise<{ partners: ChannelPartner[]; source: string }> {
+  try {
+    const params = new URLSearchParams();
+    if (filters?.state && filters.state !== 'All') params.append('state', filters.state);
+    if (filters?.type) params.append('type', filters.type);
+    if (filters?.schemeId) params.append('schemeId', filters.schemeId);
+
+    const res = await fetch(`/api/partners?${params.toString()}`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data = await res.json();
+    return {
+      partners: data.partners || [],
+      source: data.source || 'api'
+    };
+  } catch (err) {
+    console.warn('Failed to fetch partners from /api/partners, using Supabase client directly:', err);
+    const { getChannelPartnersFromDatabase } = await import('../lib/supabaseClient');
+    const partners = await getChannelPartnersFromDatabase(filters);
+    return { partners, source: 'supabase_direct' };
+  }
+}
+
+/**
+ * Get Supabase primary database status
+ */
+export async function fetchDatabaseHealth(): Promise<any> {
+  try {
+    const res = await fetch('/api/supabase/status');
+    if (res.ok) return await res.json();
+  } catch (e) {
+    // fallback to client check
+  }
+  const { getDatabaseStatus } = await import('../lib/supabaseClient');
+  return await getDatabaseStatus();
+}
+
+/**
+ * Transfer dataset to Supabase
+ */
+export async function transferDatasetToSupabaseApi(): Promise<{ success: boolean; schemesCount?: number; partnersCount?: number; error?: string }> {
+  const { transferDatasetToSupabase } = await import('../lib/supabaseClient');
+  return await transferDatasetToSupabase();
+}
