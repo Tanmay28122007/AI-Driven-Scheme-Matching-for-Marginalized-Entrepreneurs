@@ -75,7 +75,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-3">
           <div>
-            <h2 className="text-4xl font-serif text-[#36453B] font-medium tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-serif text-[#36453B] font-bold tracking-tight">
               Government Schemes
             </h2>
             <p className="text-xs font-semibold text-[#467A63] mt-1 flex items-center gap-1.5">
@@ -121,7 +121,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
           </div>
         </div>
 
-        <p className="text-[#5A6B5F] text-lg mb-6">
+        <p className="text-[#5A6B5F] text-sm sm:text-base mb-6 leading-relaxed">
           Welcome, <strong>{applicantName}</strong>! Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong> {applicantData.locationState ? `in ${applicantData.locationState}` : ''}, here are your best matches.
         </p>
 
@@ -251,9 +251,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#36453B] leading-tight flex items-center gap-2">
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#36453B] leading-tight flex items-center gap-2">
                     <span>{timeGreeting} {applicantName}!</span>
-                    <span className="text-2xl">👋</span>
+                    <span className="text-xl">👋</span>
                   </h3>
                   <p className="text-sm sm:text-base text-[#5A6B5F] font-medium mt-1">
                     Search over 36 verified national, state, district, and town schemes. Filter by subsidy, open eligibility, or ministry.
@@ -380,7 +380,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               )}
             </div>
 
-            <h3 className={`text-2xl font-serif mb-2 relative z-10 transition-colors duration-200 ${scheme.isClosed ? 'text-gray-400' : 'text-[#36453B] group-hover:text-[#A85832]'}`}>
+            <h3 className={`text-lg sm:text-xl font-serif font-bold mb-1.5 leading-snug relative z-10 transition-colors duration-200 ${scheme.isClosed ? 'text-gray-400' : 'text-[#36453B] group-hover:text-[#A85832]'}`}>
               {scheme.title}
             </h3>
             <span className={`text-xs font-bold tracking-wider uppercase mb-3 block relative z-10 ${scheme.isClosed ? 'text-gray-400' : 'text-[#A85832]'}`}>
@@ -455,7 +455,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                   {IconMap[selectedScheme.iconType] || <Building2 className="w-6 h-6 text-[#36453B]" />}
                 </div>
                 <div>
-                  <h3 className="text-2xl font-serif text-[#36453B] leading-tight">{selectedScheme.title}</h3>
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#36453B] leading-snug">{selectedScheme.title}</h3>
                   <span className="text-xs font-bold text-[#A85832] tracking-wider uppercase block mt-1">{selectedScheme.ministry}</span>
                 </div>
               </div>

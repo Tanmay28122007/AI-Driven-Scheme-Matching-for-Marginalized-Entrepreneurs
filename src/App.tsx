@@ -687,17 +687,17 @@ export function App() {
               className="flex items-center gap-3 text-left group cursor-pointer shrink-0"
               title={loggedInEmail ? "Go to Government Schemes" : "Go to Home"}
             >
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs shrink-0">
-                <Sunrise className="w-6 h-6 text-[#E87A3E] group-hover:text-white transition-colors" />
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs shrink-0">
+                <Sunrise className="w-5 h-5 text-[#E87A3E] group-hover:text-white transition-colors" />
               </div>
               <div className="shrink-0">
-                <div className="font-serif font-bold text-xl sm:text-2xl md:text-[26px] text-[#36453B] leading-none flex items-center gap-2.5">
+                <div className="font-serif font-bold text-lg sm:text-xl text-[#36453B] leading-none flex items-center gap-2">
                   <span className="tracking-tight whitespace-nowrap">SahayAI</span>
-                  <span className="hidden sm:inline-block text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2.5 py-0.5 rounded-md border border-[#D5E2D9] whitespace-nowrap">
+                  <span className="hidden sm:inline-block text-[10px] sm:text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2 py-0.5 rounded-md border border-[#D5E2D9] whitespace-nowrap">
                     MoSJE OS
                   </span>
                 </div>
-                <div className="text-xs sm:text-[13px] text-[#5A6B5F] font-medium hidden md:block mt-1 whitespace-nowrap">
+                <div className="text-[11px] sm:text-xs text-[#5A6B5F] font-medium hidden md:block mt-0.5 whitespace-nowrap">
                   Digital Scheme Matching & Loan Navigator
                 </div>
               </div>
