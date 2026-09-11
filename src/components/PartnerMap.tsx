@@ -17,7 +17,7 @@ interface PartnerMapProps {
 
 export type MapLayerType = 'google_streets' | 'google_satellite' | 'google_terrain' | 'osm';
 
-const TILE_CONFIGS: Record<MapLayerType, { url: string; subdomains?: string[]; attribution: string; maxZoom: number; label: string }> = {
+const TILE_CONFIGS: Record<MapLayerType, { url: string; subdomains?: string[]; attribution: string; maxZoom: number; maxNativeZoom?: number; label: string }> = {
   google_streets: {
     url: 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
     subdomains: ['0', '1', '2', '3'],
@@ -33,11 +33,12 @@ const TILE_CONFIGS: Record<MapLayerType, { url: string; subdomains?: string[]; a
     label: 'Google Satellite'
   },
   google_terrain: {
-    url: 'https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
-    subdomains: ['0', '1', '2', '3'],
-    attribution: '&copy; <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Google Terrain</a>',
-    maxZoom: 20,
-    label: 'Google Terrain'
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    subdomains: ['a', 'b', 'c'],
+    attribution: '&copy; <a href="https://opentopomap.org" target="_blank" rel="noopener noreferrer">OpenTopoMap</a> &amp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OSM</a> | SRTM Shaded Relief',
+    maxZoom: 19,
+    maxNativeZoom: 17,
+    label: 'Topographic Terrain'
   },
   osm: {
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -81,14 +82,22 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     // Zoom control at bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Initial Google Maps Roadmap Tile Layer
+    // Initial Tile Layer
     const config = TILE_CONFIGS[activeLayer];
     const initialTileLayer = L.tileLayer(config.url, {
       maxZoom: config.maxZoom,
+      maxNativeZoom: config.maxNativeZoom || config.maxZoom,
       subdomains: config.subdomains || ['0', '1', '2', '3'],
       attribution: config.attribution,
-    }).addTo(map);
+    });
 
+    initialTileLayer.on('tileerror', (error: any) => {
+      if (activeLayer === 'google_terrain' && error?.tile && error?.coords) {
+        error.tile.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${error.coords.z}/${error.coords.y}/${error.coords.x}`;
+      }
+    });
+
+    initialTileLayer.addTo(map);
     tileLayerRef.current = initialTileLayer;
 
     const markersLayer = L.layerGroup().addTo(map);
@@ -116,10 +125,18 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     const config = TILE_CONFIGS[activeLayer];
     const newTileLayer = L.tileLayer(config.url, {
       maxZoom: config.maxZoom,
+      maxNativeZoom: config.maxNativeZoom || config.maxZoom,
       subdomains: config.subdomains || ['0', '1', '2', '3'],
       attribution: config.attribution,
-    }).addTo(map);
+    });
 
+    newTileLayer.on('tileerror', (error: any) => {
+      if (activeLayer === 'google_terrain' && error?.tile && error?.coords) {
+        error.tile.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${error.coords.z}/${error.coords.y}/${error.coords.x}`;
+      }
+    });
+
+    newTileLayer.addTo(map);
     tileLayerRef.current = newTileLayer;
   }, [activeLayer]);
 
@@ -331,7 +348,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
             >
               {layer === 'google_streets' ? '🗺️ Google Roads' :
                layer === 'google_satellite' ? '🛰️ Satellite' :
-               layer === 'google_terrain' ? '⛰️ Terrain' : '🌐 OSM'}
+               layer === 'google_terrain' ? '⛰️ Terrain (Topo)' : '🌐 OSM'}
             </button>
           ))}
 
