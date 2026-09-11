@@ -41,8 +41,8 @@ const TILE_CONFIGS: Record<MapLayerType, { url: string; subdomains?: string[]; a
     label: 'Topographic Terrain'
   },
   osm: {
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+    url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
     maxZoom: 19,
     label: 'OpenStreetMap'
   }
@@ -94,6 +94,8 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     initialTileLayer.on('tileerror', (error: any) => {
       if (activeLayer === 'google_terrain' && error?.tile && error?.coords) {
         error.tile.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${error.coords.z}/${error.coords.y}/${error.coords.x}`;
+      } else if (activeLayer === 'osm' && error?.tile && error?.coords) {
+        error.tile.src = `https://a.tile.openstreetmap.fr/osmfr/${error.coords.z}/${error.coords.x}/${error.coords.y}.png`;
       }
     });
 
@@ -133,6 +135,8 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
     newTileLayer.on('tileerror', (error: any) => {
       if (activeLayer === 'google_terrain' && error?.tile && error?.coords) {
         error.tile.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${error.coords.z}/${error.coords.y}/${error.coords.x}`;
+      } else if (activeLayer === 'osm' && error?.tile && error?.coords) {
+        error.tile.src = `https://a.tile.openstreetmap.fr/osmfr/${error.coords.z}/${error.coords.x}/${error.coords.y}.png`;
       }
     });
 
