@@ -11,7 +11,7 @@ export interface AppNotification {
   targetType: NotificationTargetType;
   targetRecipient?: string; // specific email, or category (e.g. 'SC'), or state (e.g. 'Delhi')
   targetRecipientName?: string;
-  actionView?: 'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations';
+  actionView?: 'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations' | 'emergency-contacts';
   actionLabel?: string;
   sentBy: string; // admin email
   createdAt: string; // ISO timestamp
@@ -82,7 +82,7 @@ export function pushNotification(data: {
   targetType: NotificationTargetType;
   targetRecipient?: string;
   targetRecipientName?: string;
-  actionView?: 'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations';
+  actionView?: 'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations' | 'emergency-contacts';
   actionLabel?: string;
   sentBy: string;
 }): AppNotification {

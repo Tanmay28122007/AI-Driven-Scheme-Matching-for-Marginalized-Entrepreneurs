@@ -37,11 +37,17 @@ import {
   Megaphone,
   Trash2,
   Sparkles,
-  Inbox
+  Inbox,
+  Phone,
+  PhoneCall,
+  Mail,
+  Copy,
+  ShieldAlert
 } from 'lucide-react';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import { CHANNEL_PARTNERS, ALL_PARTNERS } from '../data/partnersData';
 import { ALL_28_INDIAN_STATES } from '../data/statesData';
+import { EMERGENCY_CONTACTS, GovernmentOfficialContact } from '../data/emergencyContactsData';
 import { SchemeDefinition, ChannelPartner } from '../types';
 import { 
   fetchDatabaseHealth, 
@@ -86,7 +92,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onBack,
   onLogout
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'database' | 'activity' | 'schemes' | 'partners' | 'applicants' | 'notifications'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'database' | 'activity' | 'schemes' | 'partners' | 'applicants' | 'notifications' | 'emergency'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [partnerStateFilter, setPartnerStateFilter] = useState('All');
   const [partnerDatasetFilter, setPartnerDatasetFilter] = useState<'all' | 'official' | 'demo'>('all');
@@ -98,6 +104,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isUpdatingPartner, setIsUpdatingPartner] = useState<boolean>(false);
   const [partnerUpdateFeedback, setPartnerUpdateFeedback] = useState<string>('');
   
+  // Emergency Contacts & Government Officials State
+  const [emergencySearchQuery, setEmergencySearchQuery] = useState('');
+  const [emergencyTierFilter, setEmergencyTierFilter] = useState<'all' | 'sos_helpline' | 'national_apex' | 'state_nodal' | 'district_grievance'>('all');
+  const [emergencyStateFilter, setEmergencyStateFilter] = useState('All');
+  const [copiedContactId, setCopiedContactId] = useState<string | null>(null);
+  const [broadcastOfficialToast, setBroadcastOfficialToast] = useState<string | null>(null);
+
+  // Auto-dismiss broadcast notification feedback toast
+  useEffect(() => {
+    if (broadcastOfficialToast) {
+      const t = setTimeout(() => setBroadcastOfficialToast(null), 5000);
+      return () => clearTimeout(t);
+    }
+  }, [broadcastOfficialToast]);
+
   // Notification Dispatcher state
   const [notifications, setNotifications] = useState<AppNotification[]>(() => getAllNotifications());
   const [notifTargetType, setNotifTargetType] = useState<NotificationTargetType>('all');
@@ -544,6 +565,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           { id: 'overview', label: 'Command Overview' },
           { id: 'activity', label: 'Session & Access Control (Active: 1)' },
           { id: 'notifications', label: `📢 Push Notifications (${notifications.length})` },
+          { id: 'emergency', label: `🚨 Official Contacts (${EMERGENCY_CONTACTS.length})` },
           { id: 'database', label: `Supabase Primary DB (${dbHealth.connected ? '🟢 Connected' : 'Local Mode'})` },
           { id: 'schemes', label: `Scheme Data (${dbSchemes.length})` },
           { id: 'partners', label: `Channel Partners (${dbPartners.length})` },
@@ -1518,6 +1540,314 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* EMERGENCY CONTACTS & GOVERNMENT OFFICIALS ROSTER */}
+      {activeTab === 'emergency' && (
+        <div className="space-y-6">
+          {/* Header Card */}
+          <div className="bg-gradient-to-r from-red-50 via-white to-amber-50 rounded-2xl border border-red-200 p-6 shadow-xs relative overflow-hidden">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                  <span>Central Ministry & State Nodal Roster</span>
+                </div>
+                <h3 className="text-2xl font-serif font-bold text-[#36453B]">
+                  Official Emergency Contacts & Escalation Desks
+                </h3>
+                <p className="text-xs sm:text-sm text-[#5A6B5F] max-w-3xl leading-relaxed">
+                  Direct official escalation lines, central grievance desks, and state nodal directors under MoSJE, MSME Champions, RBI Ombudsman, and Apex Corporations across India.
+                </p>
+              </div>
+
+              {/* Summary Badges */}
+              <div className="flex flex-wrap gap-3">
+                <div className="bg-white/90 border border-red-200 rounded-xl px-4 py-2.5 shadow-xs text-center min-w-[110px]">
+                  <div className="text-xl font-mono font-bold text-red-600">
+                    {EMERGENCY_CONTACTS.filter(c => c.tier === 'sos_helpline').length}
+                  </div>
+                  <div className="text-[10px] uppercase font-bold text-[#5A6B5F]">24x7 Helplines</div>
+                </div>
+                <div className="bg-white/90 border border-emerald-200 rounded-xl px-4 py-2.5 shadow-xs text-center min-w-[110px]">
+                  <div className="text-xl font-mono font-bold text-emerald-700">
+                    {EMERGENCY_CONTACTS.filter(c => c.tier === 'national_apex').length}
+                  </div>
+                  <div className="text-[10px] uppercase font-bold text-[#5A6B5F]">Apex Desks</div>
+                </div>
+                <div className="bg-white/90 border border-blue-200 rounded-xl px-4 py-2.5 shadow-xs text-center min-w-[110px]">
+                  <div className="text-xl font-mono font-bold text-blue-700">
+                    {EMERGENCY_CONTACTS.filter(c => c.tier === 'state_nodal' || c.tier === 'district_grievance').length}
+                  </div>
+                  <div className="text-[10px] uppercase font-bold text-[#5A6B5F]">State/Dist SCAs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Broadcast notification feedback banner */}
+          {broadcastOfficialToast && (
+            <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-center justify-between text-xs text-emerald-900 shadow-xs animate-fadeIn">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="font-semibold">{broadcastOfficialToast}</span>
+              </div>
+              <button 
+                type="button" 
+                onClick={() => setBroadcastOfficialToast(null)} 
+                className="text-emerald-700 hover:text-emerald-900 font-bold ml-4 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
+          {/* Search and Filters Bar */}
+          <div className="bg-white rounded-2xl border border-[#EBE8E0] p-4 sm:p-5 shadow-xs space-y-4">
+            <div className="flex flex-col md:flex-row gap-3">
+              {/* Search input */}
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[#A3A8A4] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={emergencySearchQuery}
+                  onChange={(e) => setEmergencySearchQuery(e.target.value)}
+                  placeholder="Search by official designation, officer name, ministry, state, phone..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B]/20"
+                />
+                {emergencySearchQuery && (
+                  <button
+                    onClick={() => setEmergencySearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-600 cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              {/* State Filter */}
+              <div className="w-full md:w-64">
+                <select
+                  value={emergencyStateFilter}
+                  onChange={(e) => setEmergencyStateFilter(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] text-xs sm:text-sm font-medium text-[#36453B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B]/20 cursor-pointer"
+                >
+                  <option value="All">All Jurisdictions (National + States)</option>
+                  <option value="National">Central / National Helplines Only</option>
+                  <optgroup label="28 Indian States & UTs">
+                    {ALL_28_INDIAN_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+            {/* Tier Filters */}
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F0EFE9]">
+              {[
+                { id: 'all', label: `All Officials (${EMERGENCY_CONTACTS.length})` },
+                { id: 'sos_helpline', label: '🚨 24x7 SOS Helplines' },
+                { id: 'national_apex', label: '🏛️ Central Apex Corporations' },
+                { id: 'state_nodal', label: '📍 State Nodal SCAs' },
+                { id: 'district_grievance', label: '🏢 District Desks' },
+              ].map((tier) => (
+                <button
+                  key={tier.id}
+                  onClick={() => setEmergencyTierFilter(tier.id as any)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    emergencyTierFilter === tier.id
+                      ? 'bg-[#36453B] text-white shadow-xs'
+                      : 'bg-[#FAF9F6] text-[#5A6B5F] hover:bg-[#EBE8E0] border border-[#EBE8E0]'
+                  }`}
+                >
+                  {tier.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Official Contacts Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {EMERGENCY_CONTACTS
+              .filter((contact) => {
+                if (emergencyTierFilter !== 'all' && contact.tier !== emergencyTierFilter) {
+                  return false;
+                }
+                if (emergencyStateFilter !== 'All') {
+                  if (contact.state && contact.state !== emergencyStateFilter && contact.state !== 'National') {
+                    return false;
+                  }
+                }
+                if (emergencySearchQuery.trim()) {
+                  const q = emergencySearchQuery.toLowerCase();
+                  const matchesName = contact.name.toLowerCase().includes(q);
+                  const matchesDesig = contact.designation.toLowerCase().includes(q);
+                  const matchesDept = contact.department.toLowerCase().includes(q);
+                  const matchesPhone = contact.phone.toLowerCase().includes(q);
+                  const matchesEmail = contact.email.toLowerCase().includes(q);
+                  const matchesState = (contact.state || '').toLowerCase().includes(q);
+                  const matchesDistrict = (contact.district || '').toLowerCase().includes(q);
+                  const matchesScope = contact.escalationScope.toLowerCase().includes(q);
+                  if (!matchesName && !matchesDesig && !matchesDept && !matchesPhone && !matchesEmail && !matchesState && !matchesDistrict && !matchesScope) {
+                    return false;
+                  }
+                }
+                return true;
+              })
+              .map((contact) => (
+                <div
+                  key={contact.id}
+                  className={`rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-xs hover:shadow-md ${
+                    contact.tier === 'sos_helpline'
+                      ? 'bg-red-50/30 border-red-200 hover:border-red-300'
+                      : contact.tier === 'national_apex'
+                      ? 'bg-emerald-50/20 border-emerald-200 hover:border-emerald-300'
+                      : 'bg-white border-[#EBE8E0] hover:border-[#CAD6CF]'
+                  }`}
+                >
+                  <div>
+                    {/* Top Badges */}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+                      <span
+                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                          contact.tier === 'sos_helpline'
+                            ? 'bg-red-100 text-red-700 border border-red-200'
+                            : contact.tier === 'national_apex'
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            : contact.tier === 'state_nodal'
+                            ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                            : 'bg-amber-100 text-amber-800 border border-amber-200'
+                        }`}
+                      >
+                        {contact.tier === 'sos_helpline'
+                          ? '24x7 Helpline'
+                          : contact.tier === 'national_apex'
+                          ? 'Central Apex'
+                          : contact.tier === 'state_nodal'
+                          ? 'State Nodal'
+                          : 'District Grievance'}
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                        {contact.state || 'National'}
+                      </span>
+                    </div>
+
+                    {/* Designation & Officer */}
+                    <h4 className="font-bold text-sm text-[#0A2540] leading-snug mb-1">
+                      {contact.designation}
+                    </h4>
+                    <p className="text-xs font-semibold text-[#467A63] mb-1">
+                      {contact.department}
+                    </p>
+                    {contact.name && (
+                      <p className="text-xs text-[#556358] mb-3">
+                        Officer: <span className="font-medium text-[#36453B]">{contact.name}</span>
+                      </p>
+                    )}
+
+                    {/* Operational Details */}
+                    <div className="space-y-1.5 text-xs text-[#556358] mb-4 bg-[#FAF9F6] p-3 rounded-xl border border-[#EBE8E0]/70">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] text-gray-500">Escalation Badge:</span>
+                        <span className="font-bold text-[11px] text-[#36453B]">{contact.priorityBadge || 'Official SCA Nodal'}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] text-gray-500">Availability:</span>
+                        <span className="font-bold text-[11px] text-[#36453B]">{contact.operatingHours}</span>
+                      </div>
+                      <div className="text-[11px] text-[#556358] pt-1 border-t border-[#EBE8E0]">
+                        <span className="font-semibold text-gray-600">Scope:</span> {contact.escalationScope}
+                      </div>
+                    </div>
+
+                    {/* Direct Contact Links */}
+                    <div className="space-y-2 mb-4 text-xs">
+                      <div className="flex items-center gap-2">
+                        <PhoneCall className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <a
+                          href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
+                          className="font-mono font-bold text-emerald-700 hover:underline"
+                        >
+                          {contact.phone}
+                        </a>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <a
+                          href={`mailto:${contact.email}`}
+                          className="font-mono text-blue-700 hover:underline truncate max-w-[200px]"
+                          title={contact.email}
+                        >
+                          {contact.email}
+                        </a>
+                      </div>
+                      {contact.officeAddress && (
+                        <div className="flex items-start gap-2 text-[11px] text-gray-500">
+                          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
+                          <span className="line-clamp-2">{contact.officeAddress}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Action Buttons */}
+                  <div className="pt-3 border-t border-[#EBE8E0] flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const copyText = `${contact.designation}\n${contact.name ? contact.name + '\n' : ''}${contact.department}\nPhone: ${contact.phone}\nEmail: ${contact.email}${contact.officeAddress ? '\nAddress: ' + contact.officeAddress : ''}`;
+                        navigator.clipboard.writeText(copyText);
+                        setCopiedContactId(contact.id);
+                        setTimeout(() => setCopiedContactId(null), 2500);
+                      }}
+                      className="flex-1 py-1.5 px-2 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                      title="Copy phone, email, and address to clipboard"
+                    >
+                      {copiedContactId === contact.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-700 font-bold">Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 text-gray-500" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newNotif = pushNotification({
+                          title: `Official Desk: ${contact.designation}`,
+                          message: `Official Government Contact for ${contact.state || 'National'}: ${contact.name ? contact.name + ' - ' : ''}${contact.department}. Helpline: ${contact.phone}, Email: ${contact.email}. Scope: ${contact.escalationScope.substring(0, 100)}...`,
+                          priority: contact.tier === 'sos_helpline' ? 'urgent' : 'high',
+                          category: 'policy_notice',
+                          targetType: contact.state && contact.state !== 'National' ? 'state' : 'all',
+                          targetRecipient: contact.state && contact.state !== 'National' ? contact.state : undefined,
+                          actionView: 'emergency-contacts',
+                          actionLabel: 'View Emergency Contacts Directory',
+                          sentBy: adminEmail
+                        });
+                        setNotifications(getAllNotifications());
+                        setBroadcastOfficialToast(`Broadcasted ${contact.designation} notice to applicants!`);
+                        window.dispatchEvent(new CustomEvent('sahay_notification_pushed', { detail: newNotif }));
+                      }}
+                      className="py-1.5 px-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                      title="Broadcast official contact notice to registered applicants"
+                    >
+                      <Megaphone className="w-3.5 h-3.5" />
+                      <span>Broadcast</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       )}

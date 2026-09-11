@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home, Compass, MapPin, Bell, Radio, CheckCircle2, X } from 'lucide-react';
+import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home, Compass, MapPin, Bell, Radio, CheckCircle2, X, ShieldAlert, PhoneCall } from 'lucide-react';
 import { LoginView } from './components/LoginView';
 import { RegisterView } from './components/RegisterView';
 import { ApplicantOnboarding, type ApplicantFormData } from './components/ApplicantOnboarding';
@@ -11,6 +11,7 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { FinanceLounge } from './components/FinanceLounge';
 import { EmergencyLockdownView } from './components/EmergencyLockdownView';
 import { ApplicantNotificationCenter } from './components/ApplicantNotificationCenter';
+import { EmergencyContactsView } from './components/EmergencyContactsView';
 import { 
   getWebsiteLockdown, 
   updateSessionHeartbeat, 
@@ -29,7 +30,7 @@ import {
   doesNotificationMatchApplicant 
 } from './utils/notificationManager';
 
-type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory' | 'channel-partners';
+type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory' | 'channel-partners' | 'emergency-contacts';
 
 export function App() {
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -342,6 +343,7 @@ export function App() {
               }}
               onOpenNotifications={() => setIsNotificationCenterOpen(true)}
               unreadNotificationsCount={unreadNotifCount}
+              onOpenEmergencyContacts={() => setCurrentView('emergency-contacts')}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center">
@@ -375,6 +377,29 @@ export function App() {
               else setCurrentView('home');
             }}
             currentLanguage={currentLanguage}
+          />
+        );
+      case 'emergency-contacts':
+        if (!loggedInEmail) {
+          return (
+            <LoginView 
+              role="Applicant" 
+              onBack={() => setCurrentView('home')} 
+              onLoginSuccess={(email, sessId) => {
+                handleApplicantLogin(email, sessId, 'emergency-contacts');
+              }}
+              onNavigateRegister={() => setCurrentView('register-applicant')}
+            />
+          );
+        }
+        return (
+          <EmergencyContactsView 
+            initialState={applicantData?.locationState}
+            onBack={() => {
+              if (userRole === 'Admin') setCurrentView('admin-dashboard');
+              else if (applicantData) setCurrentView('scheme-recommendations');
+              else setCurrentView('home');
+            }}
           />
         );
       case 'login-applicant':
@@ -718,6 +743,21 @@ export function App() {
                   <span className="hidden sm:inline">Schemes Directory</span>
                   <span className="sm:hidden">Directory</span>
                   <span className="text-[10px] bg-[#E87A3E]/15 text-[#A85832] font-bold px-1.5 py-0.5 rounded-full border border-[#E87A3E]/30">36+</span>
+                </button>
+
+                <button
+                  onClick={() => setCurrentView('emergency-contacts')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    currentView === 'emergency-contacts'
+                      ? 'bg-red-600 text-white shadow-xs'
+                      : 'bg-white border border-red-200 hover:border-red-400 text-red-700 hover:bg-red-50/70'
+                  }`}
+                  title="Official Government Emergency Contacts & 24x7 Helplines"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5 text-red-600" />
+                  <span className="hidden sm:inline">Emergency Contacts</span>
+                  <span className="sm:hidden">SOS</span>
+                  <span className="text-[10px] bg-red-100 text-red-800 font-bold px-1.5 py-0.2 rounded-full border border-red-200">24x7</span>
                 </button>
               </>
             )}

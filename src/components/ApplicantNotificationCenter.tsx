@@ -29,7 +29,7 @@ interface ApplicantNotificationCenterProps {
   applicantEmail: string;
   applicantCategory?: string;
   applicantState?: string;
-  onNavigateView: (view: 'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations') => void;
+  onNavigateView: (view: 'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations' | 'emergency-contacts') => void;
 }
 
 export const ApplicantNotificationCenter: React.FC<ApplicantNotificationCenterProps> = ({
