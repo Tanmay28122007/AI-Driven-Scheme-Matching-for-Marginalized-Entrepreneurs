@@ -21,6 +21,7 @@ import {
   getApplicantProfileFromDatabase 
 } from './lib/supabaseClient';
 import { getApplicantFirstName } from './utils/greetingHelper';
+import { SupportedLanguage } from './data/translations';
 
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory' | 'channel-partners';
 
@@ -31,6 +32,7 @@ export function App() {
   const [selectedSchemeForPartner, setSelectedSchemeForPartner] = useState<any | null>(null);
   const [applicantData, setApplicantData] = useState<ApplicantFormData | null>(null);
   const [loggedInEmail, setLoggedInEmail] = useState<string>('');
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('en');
   const [userRole, setUserRole] = useState<'Applicant' | 'Admin' | null>(() => {
     try {
       const curId = localStorage.getItem('sahay_current_session_id');
@@ -188,6 +190,39 @@ export function App() {
     setCurrentView('home');
   };
 
+  const handleApplicantLogin = async (
+    email: string, 
+    sessId?: string, 
+    targetView: ViewState = 'scheme-recommendations'
+  ) => {
+    setLoggedInEmail(email);
+    setUserRole('Applicant');
+    if (sessId) setActiveSessionId(sessId);
+    try {
+      const profile = await getApplicantProfileFromDatabase(email);
+      if (profile) {
+        setApplicantData(profile);
+        setCurrentView(targetView);
+        return;
+      }
+    } catch (e) {
+      console.warn('Could not load profile from Supabase:', e);
+    }
+    const savedData = localStorage.getItem('onboarding_' + email);
+    if (savedData) {
+      try {
+        setApplicantData(JSON.parse(savedData));
+      } catch (_) {}
+      setCurrentView(targetView);
+    } else {
+      if (targetView === 'schemes-directory' || targetView === 'channel-partners') {
+        setCurrentView(targetView);
+      } else {
+        setCurrentView('onboarding-applicant');
+      }
+    }
+  };
+
   const renderCurrentView = () => {
     switch (currentView) {
       case 'schemes-directory':
@@ -196,9 +231,8 @@ export function App() {
             <LoginView 
               role="Applicant" 
               onBack={() => setCurrentView('home')} 
-              onLoginSuccess={(email, profile) => {
-                handleLoginSuccess(email, 'Applicant', profile);
-                setCurrentView('schemes-directory');
+              onLoginSuccess={(email, sessId) => {
+                handleApplicantLogin(email, sessId, 'schemes-directory');
               }}
               onNavigateRegister={() => setCurrentView('register-applicant')}
             />
@@ -255,9 +289,8 @@ export function App() {
             <LoginView 
               role="Applicant" 
               onBack={() => setCurrentView('home')} 
-              onLoginSuccess={(email, profile) => {
-                handleLoginSuccess(email, 'Applicant', profile);
-                setCurrentView('channel-partners');
+              onLoginSuccess={(email, sessId) => {
+                handleApplicantLogin(email, sessId, 'channel-partners');
               }}
               onNavigateRegister={() => setCurrentView('register-applicant')}
             />
@@ -274,6 +307,7 @@ export function App() {
               else if (applicantData) setCurrentView('scheme-recommendations');
               else setCurrentView('home');
             }}
+            currentLanguage={currentLanguage}
           />
         );
       case 'login-applicant':
@@ -282,27 +316,8 @@ export function App() {
             role="Applicant" 
             onBack={() => setCurrentView('home')} 
             onNavigateRegister={() => setCurrentView('register-applicant')}
-            onLoginSuccess={async (email, sessId) => {
-              setLoggedInEmail(email);
-              setUserRole('Applicant');
-              if (sessId) setActiveSessionId(sessId);
-              try {
-                const profile = await getApplicantProfileFromDatabase(email);
-                if (profile) {
-                  setApplicantData(profile);
-                  setCurrentView('scheme-recommendations');
-                  return;
-                }
-              } catch (e) {
-                console.warn('Could not load profile from Supabase:', e);
-              }
-              const savedData = localStorage.getItem('onboarding_' + email);
-              if (savedData) {
-                setApplicantData(JSON.parse(savedData));
-                setCurrentView('scheme-recommendations');
-              } else {
-                setCurrentView('onboarding-applicant');
-              }
+            onLoginSuccess={(email, sessId) => {
+              handleApplicantLogin(email, sessId, 'scheme-recommendations');
             }} 
           />
         );

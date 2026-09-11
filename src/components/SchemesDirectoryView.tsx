@@ -4,6 +4,7 @@ import {
   Search, 
   Filter, 
   ArrowRight, 
+  ArrowLeft,
   CheckCircle2, 
   Sparkles, 
   Percent, 
@@ -31,14 +32,16 @@ interface SchemesDirectoryViewProps {
   onSelectSchemeForCalculator: (scheme: SchemeDefinition) => void;
   onSelectSchemeForPartners: (scheme: SchemeDefinition) => void;
   onStartAssessment: () => void;
-  currentLanguage: SupportedLanguage;
+  currentLanguage?: SupportedLanguage;
+  onBack?: () => void;
 }
 
 export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
   onSelectSchemeForCalculator,
   onSelectSchemeForPartners,
   onStartAssessment,
-  currentLanguage
+  currentLanguage = 'en',
+  onBack
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedJurisdiction, setSelectedJurisdiction] = useState<string>('All');
@@ -117,9 +120,21 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-orange-200/40 rounded-full blur-3xl pointer-events-none"></div>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-950 border border-orange-300 text-xs font-bold shadow-2xs">
-              <Compass className="w-3.5 h-3.5 text-orange-600" />
-              <span>All-India Verified Government Scheme Database</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {onBack && (
+                <button
+                  onClick={onBack}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-300 text-xs font-bold shadow-2xs hover:shadow-sm transition-all cursor-pointer"
+                  title="Return to previous view"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
+              )}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-950 border border-orange-300 text-xs font-bold shadow-2xs">
+                <Compass className="w-3.5 h-3.5 text-orange-600" />
+                <span>All-India Verified Government Scheme Database</span>
+              </div>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A2540] font-serif">
               Central, State & Sub-Town Open Government Schemes
@@ -130,6 +145,15 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            {onBack && (
+              <button
+                onClick={onBack}
+                className="px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs hover:shadow-md"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </button>
+            )}
             <button
               onClick={onStartAssessment}
               className="px-6 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-xl hover:scale-105 active:scale-95 uppercase tracking-wider"
