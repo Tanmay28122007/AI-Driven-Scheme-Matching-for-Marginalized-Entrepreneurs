@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home, Compass, MapPin } from 'lucide-react';
+import { MessageSquare, Users, ShieldCheck, ArrowRight, Sunrise, AlertCircle, Landmark, Sparkles, Calculator, PiggyBank, Home, Compass, MapPin, Bell, Radio, CheckCircle2, X } from 'lucide-react';
 import { LoginView } from './components/LoginView';
 import { RegisterView } from './components/RegisterView';
 import { ApplicantOnboarding, type ApplicantFormData } from './components/ApplicantOnboarding';
@@ -10,6 +10,7 @@ import { Chatbot } from './components/Chatbot';
 import { AdminDashboard } from './components/AdminDashboard';
 import { FinanceLounge } from './components/FinanceLounge';
 import { EmergencyLockdownView } from './components/EmergencyLockdownView';
+import { ApplicantNotificationCenter } from './components/ApplicantNotificationCenter';
 import { 
   getWebsiteLockdown, 
   updateSessionHeartbeat, 
@@ -22,6 +23,11 @@ import {
 } from './lib/supabaseClient';
 import { getApplicantFirstName } from './utils/greetingHelper';
 import { SupportedLanguage } from './data/translations';
+import { 
+  getApplicantUnreadCount, 
+  AppNotification, 
+  doesNotificationMatchApplicant 
+} from './utils/notificationManager';
 
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory' | 'channel-partners';
 
@@ -47,6 +53,65 @@ export function App() {
   const [activeSessionId, setActiveSessionId] = useState<string>('');
   const [isLockedDown, setIsLockedDown] = useState<boolean>(getWebsiteLockdown().isLocked);
   const [terminatedNotice, setTerminatedNotice] = useState<string>('');
+
+  // Notification center state
+  const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState<boolean>(false);
+  const [unreadNotifCount, setUnreadNotifCount] = useState<number>(0);
+  const [liveToastNotif, setLiveToastNotif] = useState<AppNotification | null>(null);
+
+  // Real-time Notification listener for logged-in applicants
+  useEffect(() => {
+    const updateUnread = () => {
+      if (loggedInEmail && userRole === 'Applicant') {
+        const count = getApplicantUnreadCount(
+          loggedInEmail, 
+          applicantData?.applicantCategory, 
+          applicantData?.locationState
+        );
+        setUnreadNotifCount(count);
+      } else {
+        setUnreadNotifCount(0);
+      }
+    };
+
+    updateUnread();
+
+    const handleNotifPushed = (e: any) => {
+      const notif: AppNotification = e.detail;
+      updateUnread();
+      
+      // If logged in as applicant and notification matches this applicant profile, display live popup toast!
+      if (loggedInEmail && userRole === 'Applicant' && notif) {
+        if (doesNotificationMatchApplicant(notif, loggedInEmail, applicantData?.applicantCategory, applicantData?.locationState)) {
+          setLiveToastNotif(notif);
+        }
+      }
+    };
+
+    const handleNotifUpdated = () => {
+      updateUnread();
+    };
+
+    window.addEventListener('sahay_notification_pushed', handleNotifPushed);
+    window.addEventListener('sahay_notification_updated', handleNotifUpdated);
+    window.addEventListener('storage', handleNotifUpdated);
+
+    return () => {
+      window.removeEventListener('sahay_notification_pushed', handleNotifPushed);
+      window.removeEventListener('sahay_notification_updated', handleNotifUpdated);
+      window.removeEventListener('storage', handleNotifUpdated);
+    };
+  }, [loggedInEmail, userRole, applicantData]);
+
+  // Auto-dismiss live toast after 8 seconds
+  useEffect(() => {
+    if (liveToastNotif) {
+      const timer = setTimeout(() => {
+        setLiveToastNotif(null);
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [liveToastNotif]);
 
   // Real-time security and session effects
   useEffect(() => {
@@ -275,6 +340,8 @@ export function App() {
                 setSelectedSchemeForPartner(scheme || null);
                 setCurrentView('channel-partners');
               }}
+              onOpenNotifications={() => setIsNotificationCenterOpen(true)}
+              unreadNotificationsCount={unreadNotifCount}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center">
@@ -699,6 +766,27 @@ export function App() {
               </button>
             )}
 
+            {/* APPLICANT NOTIFICATION BELL BUTTON */}
+            {userRole === 'Applicant' && loggedInEmail && (
+              <button
+                type="button"
+                onClick={() => setIsNotificationCenterOpen(true)}
+                className={`relative p-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs border flex items-center justify-center ${
+                  unreadNotifCount > 0
+                    ? 'bg-orange-50 text-[#E87A3E] border-orange-300 hover:bg-orange-100 hover:scale-105'
+                    : 'bg-white text-[#556358] border-[#EBE8E0] hover:border-[#CAD6CF] hover:text-[#36453B]'
+                }`}
+                title="Official Government & Scheme Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadNotifCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#E87A3E] text-white text-[10px] font-mono font-black rounded-full flex items-center justify-center shadow-md animate-bounce">
+                    {unreadNotifCount}
+                  </span>
+                )}
+              </button>
+            )}
+
             {/* User Session & Logout if logged in */}
             {loggedInEmail && (
               <div className="flex items-center gap-2 pl-2 border-l border-[#EBE8E0]">
@@ -717,6 +805,50 @@ export function App() {
         </div>
       </header>
 
+      {/* REAL-TIME NOTIFICATION POPUP TOAST (WHEN APPLICANT IS LOGGED IN) */}
+      {liveToastNotif && userRole === 'Applicant' && (
+        <div className="fixed top-20 right-4 z-50 max-w-sm w-full bg-white border-2 border-orange-400 rounded-2xl shadow-2xl p-4 animate-bounceIn">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 shadow-2xs">
+                <Bell className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">
+                  New Admin Notice
+                </span>
+                <h4 className="font-bold text-xs text-[#0A2540] mt-0.5 line-clamp-1">
+                  {liveToastNotif.title}
+                </h4>
+              </div>
+            </div>
+            <button
+              onClick={() => setLiveToastNotif(null)}
+              className="text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+            {liveToastNotif.message}
+          </p>
+          <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span className="text-[10px] text-slate-400 font-mono truncate">
+              From: {liveToastNotif.sentBy}
+            </span>
+            <button
+              onClick={() => {
+                setLiveToastNotif(null);
+                setIsNotificationCenterOpen(true);
+              }}
+              className="px-3 py-1 bg-[#36453B] hover:bg-[#28352D] text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-xs"
+            >
+              Open Notice
+            </button>
+          </div>
+        </div>
+      )}
+
       {terminatedNotice && (
         <div className="bg-red-600 text-white px-4 py-3 text-center text-sm font-bold flex items-center justify-center gap-2 shadow-md relative z-50 animate-fadeIn">
           <AlertCircle className="w-5 h-5 shrink-0" />
@@ -732,6 +864,20 @@ export function App() {
 
       {/* Main View Router */}
       {renderCurrentView()}
+
+      {/* Applicant Notification Center slide-over drawer */}
+      {loggedInEmail && userRole === 'Applicant' && (
+        <ApplicantNotificationCenter
+          isOpen={isNotificationCenterOpen}
+          onClose={() => setIsNotificationCenterOpen(false)}
+          applicantEmail={loggedInEmail}
+          applicantCategory={applicantData?.applicantCategory}
+          applicantState={applicantData?.locationState}
+          onNavigateView={(view) => {
+            setCurrentView(view);
+          }}
+        />
+      )}
 
       <Chatbot 
         onNavigateLogin={() => setCurrentView('login-applicant')}

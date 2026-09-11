@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare, ExternalLink, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, AlertCircle, FileText, Info, X, Leaf, Users, Lightbulb, Shield, Edit, Search, Landmark, Sparkles, MessageSquare, ExternalLink, MapPin, Bell } from 'lucide-react';
 import type { ApplicantFormData } from './ApplicantOnboarding';
 import { getRecommendedSchemes, governmentSchemes } from '../data/schemes';
 import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
@@ -11,6 +11,8 @@ interface SchemeRecommendationsProps {
   onOpenFinanceLounge?: () => void;
   onExploreDirectory?: () => void;
   onOpenPartners?: (scheme?: any) => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
 }
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -31,7 +33,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
   onEditProfile, 
   onOpenFinanceLounge,
   onExploreDirectory,
-  onOpenPartners
+  onOpenPartners,
+  onOpenNotifications,
+  unreadNotificationsCount = 0
 }) => {
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
@@ -120,6 +124,34 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
         <p className="text-[#5A6B5F] text-lg mb-6">
           Welcome, <strong>{applicantName}</strong>! Based on your profile as an <strong>{applicantData.applicantCategory}</strong> applicant seeking <strong>₹{parseInt(applicantData.loanAmountRequired || '0').toLocaleString('en-IN')}</strong> for <strong>{applicantData.businessType}</strong> {applicantData.locationState ? `in ${applicantData.locationState}` : ''}, here are your best matches.
         </p>
+
+        {unreadNotificationsCount > 0 && onOpenNotifications && (
+          <div className="mb-4 bg-gradient-to-r from-[#FFFDF9] via-[#FAF6ED] to-[#FFF5E6] border border-orange-300 hover:border-orange-400 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs transition-all duration-300 group">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-[#E87A3E] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-110 group-hover:shadow-md transition-all duration-200">
+                <Bell className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="font-bold text-[#0A2540] text-sm sm:text-base flex items-center gap-2">
+                  <span>Official Government & Scheme Notice</span>
+                  <span className="text-[10px] bg-orange-100 text-orange-900 border border-orange-200 px-2 py-0.5 rounded-full font-bold uppercase">
+                    {unreadNotificationsCount} New Alert{unreadNotificationsCount > 1 ? 's' : ''}
+                  </span>
+                </div>
+                <div className="text-xs text-slate-600">
+                  New official updates or verification notices pushed by Central Administration for your profile.
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={onOpenNotifications}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#E87A3E] hover:bg-[#D46930] text-white text-xs font-bold rounded-xl shadow-xs hover:shadow-lg transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 shrink-0 cursor-pointer"
+            >
+              <span>View Notice Inbox</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+          </div>
+        )}
 
         {onOpenFinanceLounge && (
           <div className="bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] border border-[#86EFAC] hover:border-[#22C55E] hover:shadow-xl hover:-translate-y-1 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs transition-all duration-300 group">

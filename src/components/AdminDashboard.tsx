@@ -31,10 +31,17 @@ import {
   Server,
   UploadCloud,
   Check,
-  ArrowUpRight
+  ArrowUpRight,
+  Bell,
+  Send,
+  Megaphone,
+  Trash2,
+  Sparkles,
+  Inbox
 } from 'lucide-react';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import { CHANNEL_PARTNERS, ALL_PARTNERS } from '../data/partnersData';
+import { ALL_28_INDIAN_STATES } from '../data/statesData';
 import { SchemeDefinition, ChannelPartner } from '../types';
 import { 
   fetchDatabaseHealth, 
@@ -43,6 +50,15 @@ import {
   fetchPartnersFromApi,
   updatePartnerOnApi
 } from '../services/api';
+import { 
+  getAllNotifications, 
+  pushNotification, 
+  deleteNotification, 
+  AppNotification, 
+  NotificationPriority, 
+  NotificationCategory, 
+  NotificationTargetType 
+} from '../utils/notificationManager';
 import { 
   getAllSessions, 
   UserSession, 
@@ -70,7 +86,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onBack,
   onLogout
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'database' | 'activity' | 'schemes' | 'partners' | 'applicants'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'database' | 'activity' | 'schemes' | 'partners' | 'applicants' | 'notifications'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [partnerStateFilter, setPartnerStateFilter] = useState('All');
   const [partnerDatasetFilter, setPartnerDatasetFilter] = useState<'all' | 'official' | 'demo'>('all');
@@ -82,6 +98,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isUpdatingPartner, setIsUpdatingPartner] = useState<boolean>(false);
   const [partnerUpdateFeedback, setPartnerUpdateFeedback] = useState<string>('');
   
+  // Notification Dispatcher state
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => getAllNotifications());
+  const [notifTargetType, setNotifTargetType] = useState<NotificationTargetType>('all');
+  const [notifTargetRecipient, setNotifTargetRecipient] = useState<string>('');
+  const [notifCategory, setNotifCategory] = useState<NotificationCategory>('scheme_alert');
+  const [notifPriority, setNotifPriority] = useState<NotificationPriority>('high');
+  const [notifTitle, setNotifTitle] = useState<string>('');
+  const [notifMessage, setNotifMessage] = useState<string>('');
+  const [notifActionView, setNotifActionView] = useState<'schemes-directory' | 'channel-partners' | 'finance-lounge' | 'scheme-recommendations' | ''>('schemes-directory');
+  const [notifActionLabel, setNotifActionLabel] = useState<string>('Explore Schemes Directory');
+  const [notifSuccessToast, setNotifSuccessToast] = useState<string>('');
+
   // Real-time session and security state
   const [currentSession, setCurrentSession] = useState<UserSession>(() => getCurrentUserActiveSession(adminEmail, 'Admin'));
   const [sessions, setSessions] = useState<UserSession[]>(getAllSessions());
@@ -109,6 +137,86 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   
   const [selectedUserToTerminate, setSelectedUserToTerminate] = useState<string | null>(null);
   const [terminateReasonInput, setTerminateReasonInput] = useState('');
+
+  const applyNotificationTemplate = (templateKey: string) => {
+    switch (templateKey) {
+      case 'subsidy':
+        setNotifTitle('Special 35% Capital Subsidy Tranche Open');
+        setNotifMessage('Central Ministry has released Q3 allocations for PMEGP and MUDRA. Apply early through your state channel partner or online portal.');
+        setNotifCategory('scheme_alert');
+        setNotifPriority('high');
+        setNotifActionView('schemes-directory');
+        setNotifActionLabel('View Subsidy Schemes');
+        break;
+      case 'doc_verify':
+        setNotifTitle('Digital Caste / Aadhaar Document Verification Notice');
+        setNotifMessage('Please ensure your digital certificate and Udyam registration are verified at your nearest State Channelizing Agency facilitation desk.');
+        setNotifCategory('document_request');
+        setNotifPriority('urgent');
+        setNotifActionView('channel-partners');
+        setNotifActionLabel('Locate Verification Desk');
+        break;
+      case 'bank_ready':
+        setNotifTitle('Partner Bank Concessional Financing Available');
+        setNotifMessage('Nationalized and Regional Rural Banks have activated subsidized interest rate lending under MoSJE guidelines.');
+        setNotifCategory('loan_update');
+        setNotifPriority('normal');
+        setNotifActionView('finance-lounge');
+        setNotifActionLabel('Compare Loan Rates');
+        break;
+      case 'policy':
+        setNotifTitle('MoSJE Concessional Credit Interest Rate Revision');
+        setNotifMessage('Interest subvention of 3%–5% has been authorized for women and marginalized artisans under revised 2026 fiscal policy.');
+        setNotifCategory('policy_notice');
+        setNotifPriority('normal');
+        setNotifActionView('schemes-directory');
+        setNotifActionLabel('Read Full Guidelines');
+        break;
+    }
+  };
+
+  const handleSendNotification = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notifTitle.trim() || !notifMessage.trim()) {
+      alert('Please provide both title and message.');
+      return;
+    }
+
+    if (notifTargetType === 'specific' && !notifTargetRecipient.trim()) {
+      alert('Please select or enter the recipient applicant email.');
+      return;
+    }
+
+    const regApplicants = JSON.parse(localStorage.getItem('users_Applicant') || '[]');
+    const targetApplicantName = regApplicants.find((a: any) => a.email?.toLowerCase() === notifTargetRecipient?.toLowerCase())?.name;
+
+    const created = pushNotification({
+      title: notifTitle,
+      message: notifMessage,
+      category: notifCategory,
+      priority: notifPriority,
+      targetType: notifTargetType,
+      targetRecipient: notifTargetRecipient,
+      targetRecipientName: targetApplicantName,
+      actionView: notifActionView ? notifActionView : undefined,
+      actionLabel: notifActionLabel ? notifActionLabel : undefined,
+      sentBy: adminEmail
+    });
+
+    setNotifications(getAllNotifications());
+    setNotifSuccessToast(`Successfully dispatched "${created.title}" to ${notifTargetType === 'all' ? 'all applicants' : notifTargetRecipient}!`);
+    setTimeout(() => setNotifSuccessToast(''), 6000);
+
+    setNotifTitle('');
+    setNotifMessage('');
+  };
+
+  const handleDeleteNotification = (id: string) => {
+    if (confirm('Are you sure you want to retract/delete this notification?')) {
+      deleteNotification(id);
+      setNotifications(getAllNotifications());
+    }
+  };
 
   // Initial load of Supabase primary database health and records
   useEffect(() => {
@@ -175,6 +283,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     const handleStorageChange = () => {
       updateAll();
+      setNotifications(getAllNotifications());
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -183,6 +292,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     window.addEventListener('sahay_user_restored', handleStorageChange);
     window.addEventListener('sahay_lockdown_changed', handleStorageChange);
     window.addEventListener('sahay_session_terminated', handleStorageChange);
+    window.addEventListener('sahay_notification_updated', handleStorageChange);
+    window.addEventListener('sahay_notification_pushed', handleStorageChange);
 
     return () => {
       clearInterval(timer);
@@ -192,6 +303,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       window.removeEventListener('sahay_user_restored', handleStorageChange);
       window.removeEventListener('sahay_lockdown_changed', handleStorageChange);
       window.removeEventListener('sahay_session_terminated', handleStorageChange);
+      window.removeEventListener('sahay_notification_updated', handleStorageChange);
+      window.removeEventListener('sahay_notification_pushed', handleStorageChange);
     };
   }, [adminEmail]);
 
@@ -430,6 +543,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {[
           { id: 'overview', label: 'Command Overview' },
           { id: 'activity', label: 'Session & Access Control (Active: 1)' },
+          { id: 'notifications', label: `📢 Push Notifications (${notifications.length})` },
           { id: 'database', label: `Supabase Primary DB (${dbHealth.connected ? '🟢 Connected' : 'Local Mode'})` },
           { id: 'schemes', label: `Scheme Data (${dbSchemes.length})` },
           { id: 'partners', label: `Channel Partners (${dbPartners.length})` },
@@ -618,6 +732,420 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {/* TAB CONTENT: PUSH NOTIFICATIONS TO APPLICANT PROFILES */}
+      {activeTab === 'notifications' && (
+        <div className="space-y-6 animate-fadeIn">
+          {/* Header Stats */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white rounded-2xl border border-[#EBE8E0] p-5 shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Total Dispatches</span>
+                <div className="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                  <Megaphone className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="text-3xl font-serif font-bold text-[#36453B]">{notifications.length}</div>
+              <p className="text-[11px] text-[#467A63] font-medium mt-1">Dispatched to applicant network</p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#EBE8E0] p-5 shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Broadcast Notices</span>
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <Radio className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="text-3xl font-serif font-bold text-[#36453B]">
+                {notifications.filter(n => n.targetType === 'all').length}
+              </div>
+              <p className="text-[11px] text-blue-700 font-medium mt-1">Sent to all registered applicants</p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#EBE8E0] p-5 shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Targeted Direct Notices</span>
+                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                  <Users className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="text-3xl font-serif font-bold text-[#36453B]">
+                {notifications.filter(n => n.targetType !== 'all').length}
+              </div>
+              <p className="text-[11px] text-purple-700 font-medium mt-1">Beneficiary, category or state targeted</p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#EBE8E0] p-5 shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-[#5A6B5F] uppercase tracking-wider">Real-Time Delivery</span>
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="text-xl font-serif font-bold text-emerald-700 flex items-center gap-2">
+                <span>Active & Synced</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              </div>
+              <p className="text-[11px] text-emerald-700 font-medium mt-1">Live toast & drawer alert on login</p>
+            </div>
+          </div>
+
+          {notifSuccessToast && (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center justify-between shadow-sm animate-fadeIn">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{notifSuccessToast}</span>
+              </div>
+              <button 
+                type="button" 
+                onClick={() => setNotifSuccessToast('')} 
+                className="text-emerald-700 hover:text-emerald-900 cursor-pointer text-sm font-black p-1"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
+          {/* TWO COLUMN LAYOUT: COMPOSER (LEFT) + RECENT NOTIFICATIONS (RIGHT) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* NOTIFICATION COMPOSER (7 cols) */}
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#EBE8E0] p-6 sm:p-7 shadow-xs">
+              <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#EBE8E0]">
+                <div className="w-10 h-10 rounded-2xl bg-[#E87A3E] text-white flex items-center justify-center shadow-xs">
+                  <Send className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-xl text-[#36453B]">
+                    Dispatch Notification to Applicant Portal
+                  </h3>
+                  <p className="text-xs text-[#5A6B5F]">
+                    Push urgent scheme subsidies, verification reminders, or loan updates directly to beneficiary inboxes.
+                  </p>
+                </div>
+              </div>
+
+              {/* Quick Template Chips */}
+              <div className="mb-5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5A6B5F] mb-2">
+                  Quick Government Templates
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { key: 'subsidy', label: '💰 35% Capital Subsidy Tranche' },
+                    { key: 'doc_verify', label: '📑 Caste / Aadhaar Verification' },
+                    { key: 'bank_ready', label: '🏦 Bank Partner Loan Active' },
+                    { key: 'policy', label: '📜 MoSJE Interest Revision' }
+                  ].map(tpl => (
+                    <button
+                      key={tpl.key}
+                      type="button"
+                      onClick={() => applyNotificationTemplate(tpl.key)}
+                      className="px-3 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-orange-50 text-[#36453B] hover:text-orange-900 border border-[#EBE8E0] hover:border-orange-300 text-xs font-semibold transition-all cursor-pointer shadow-2xs hover:scale-105"
+                    >
+                      {tpl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <form onSubmit={handleSendNotification} className="space-y-4 text-xs">
+                {/* Targeting Mode */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                    Target Audience
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { id: 'all', label: '🌐 All Applicants' },
+                      { id: 'specific', label: '👤 Specific User' },
+                      { id: 'category', label: '🏷️ By Category' },
+                      { id: 'state', label: '🏛️ By State' }
+                    ].map(target => (
+                      <button
+                        key={target.id}
+                        type="button"
+                        onClick={() => {
+                          setNotifTargetType(target.id as any);
+                          if (target.id === 'all') setNotifTargetRecipient('');
+                          else if (target.id === 'category') setNotifTargetRecipient('SC');
+                          else if (target.id === 'state') setNotifTargetRecipient('Delhi');
+                          else if (target.id === 'specific' && registeredApplicants.length > 0) {
+                            setNotifTargetRecipient(registeredApplicants[0].email);
+                          }
+                        }}
+                        className={`py-2 px-2.5 rounded-xl font-bold border transition-all cursor-pointer text-center ${
+                          notifTargetType === target.id
+                            ? 'bg-[#36453B] text-white border-[#36453B] shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {target.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Recipient Input depending on Target */}
+                {notifTargetType === 'specific' && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Select Beneficiary Email
+                    </label>
+                    {registeredApplicants.length > 0 ? (
+                      <select
+                        value={notifTargetRecipient}
+                        onChange={(e) => setNotifTargetRecipient(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                      >
+                        <option value="">-- Choose Registered Applicant --</option>
+                        {registeredApplicants.map((app: any, idx: number) => (
+                          <option key={idx} value={app.email}>
+                            {app.name ? `${app.name} (${app.email})` : app.email}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="email"
+                        value={notifTargetRecipient}
+                        onChange={(e) => setNotifTargetRecipient(e.target.value)}
+                        placeholder="applicant@example.com"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540]"
+                        required
+                      />
+                    )}
+                  </div>
+                )}
+
+                {notifTargetType === 'category' && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Target Social Category
+                    </label>
+                    <select
+                      value={notifTargetRecipient}
+                      onChange={(e) => setNotifTargetRecipient(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                    >
+                      <option value="SC">Scheduled Caste (SC)</option>
+                      <option value="ST">Scheduled Tribe (ST)</option>
+                      <option value="OBC">Other Backward Classes (OBC)</option>
+                      <option value="Minority">Minority Communities</option>
+                      <option value="Divyangjan">Persons with Disabilities (Divyangjan)</option>
+                      <option value="SafaiKaramchari">Safai Karamchari & Dependents</option>
+                      <option value="General">General / All Open</option>
+                    </select>
+                  </div>
+                )}
+
+                {notifTargetType === 'state' && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Target State / Union Territory
+                    </label>
+                    <select
+                      value={notifTargetRecipient}
+                      onChange={(e) => setNotifTargetRecipient(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                    >
+                      {ALL_28_INDIAN_STATES.map(st => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Category & Priority Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Notice Category
+                    </label>
+                    <select
+                      value={notifCategory}
+                      onChange={(e) => setNotifCategory(e.target.value as any)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                    >
+                      <option value="scheme_alert">💰 Scheme Subsidy Alert</option>
+                      <option value="document_request">📑 Document Verification Request</option>
+                      <option value="loan_update">🏦 Loan & Bank Sanction Update</option>
+                      <option value="policy_notice">📜 Official MoSJE Policy Notice</option>
+                      <option value="custom">🔔 Custom Administrative Broadcast</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Priority Level
+                    </label>
+                    <select
+                      value={notifPriority}
+                      onChange={(e) => setNotifPriority(e.target.value as any)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                    >
+                      <option value="urgent">🔴 Urgent (Immediate Action Required)</option>
+                      <option value="high">🟠 High Priority (Subsidy & Funding Alert)</option>
+                      <option value="normal">🟢 Normal Update</option>
+                      <option value="info">🔵 Informational Notice</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Title */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                    Notification Headline
+                  </label>
+                  <input
+                    type="text"
+                    value={notifTitle}
+                    onChange={(e) => setNotifTitle(e.target.value)}
+                    placeholder="e.g. Special 35% Capital Subsidy Tranche Open"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540] font-bold placeholder:font-normal"
+                    required
+                  />
+                </div>
+
+                {/* Message Body */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                    Message Body
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={notifMessage}
+                    onChange={(e) => setNotifMessage(e.target.value)}
+                    placeholder="Enter detailed notice instructions, subsidy amounts, or required verification documents..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540] leading-relaxed resize-none"
+                    required
+                  />
+                </div>
+
+                {/* Action Link Shortcut */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Portal Quick Action Link
+                    </label>
+                    <select
+                      value={notifActionView}
+                      onChange={(e) => {
+                        const val = e.target.value as any;
+                        setNotifActionView(val);
+                        if (val === 'schemes-directory') setNotifActionLabel('Explore Schemes Directory');
+                        else if (val === 'channel-partners') setNotifActionLabel('Locate Partner Desk');
+                        else if (val === 'finance-lounge') setNotifActionLabel('Open Finance Lounge');
+                        else if (val === 'scheme-recommendations') setNotifActionLabel('Check Matched Schemes');
+                        else setNotifActionLabel('');
+                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                    >
+                      <option value="schemes-directory">Schemes Directory (36+ All-India Schemes)</option>
+                      <option value="channel-partners">Partner Map & Verification Desks</option>
+                      <option value="finance-lounge">Finance Lounge & Bank Rates</option>
+                      <option value="scheme-recommendations">Personalized Recommendations</option>
+                      <option value="">None (Notice Only)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                      Action Button Text
+                    </label>
+                    <input
+                      type="text"
+                      value={notifActionLabel}
+                      onChange={(e) => setNotifActionLabel(e.target.value)}
+                      placeholder="e.g. View Subsidy Schemes"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540]"
+                    />
+                  </div>
+                </div>
+
+                {/* Submit button */}
+                <div className="pt-3">
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 px-6 rounded-2xl bg-[#E87A3E] hover:bg-[#D46930] text-white font-bold text-xs shadow-md hover:shadow-xl hover:scale-[1.01] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Push Notification to Applicant Profile</span>
+                  </button>
+                  <p className="text-[11px] text-center text-slate-500 mt-2">
+                    Logged-in applicants will immediately receive a live notification toast and an unread badge on their profile bell.
+                  </p>
+                </div>
+              </form>
+            </div>
+
+            {/* DISPATCHED NOTIFICATIONS LOG (5 cols) */}
+            <div className="lg:col-span-5 bg-white rounded-3xl border border-[#EBE8E0] p-6 shadow-xs flex flex-col">
+              <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[#EBE8E0]">
+                <div>
+                  <h4 className="font-serif font-bold text-base text-[#36453B]">
+                    Dispatched Notices Log
+                  </h4>
+                  <p className="text-[11px] text-[#5A6B5F]">
+                    {notifications.length} notices active in delivery network
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FAF9F6] border border-[#DDD7CD] text-[#36453B]">
+                  Live Sync
+                </span>
+              </div>
+
+              <div className="flex-1 overflow-y-auto space-y-3 max-h-[640px] pr-1">
+                {notifications.length === 0 ? (
+                  <div className="py-16 text-center text-slate-400">
+                    <Inbox className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                    <p className="text-xs font-semibold">No notifications sent yet</p>
+                  </div>
+                ) : (
+                  notifications.map(notif => (
+                    <div
+                      key={notif.id}
+                      className="p-3.5 rounded-2xl border border-[#EBE8E0] hover:border-orange-300 bg-[#FAF9F6] hover:bg-white transition-all shadow-2xs group"
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#EBE8E0] text-[#36453B]">
+                          {notif.targetType === 'all'
+                            ? '🌐 Broadcast (All)'
+                            : notif.targetType === 'specific'
+                            ? `👤 ${notif.targetRecipient}`
+                            : notif.targetType === 'category'
+                            ? `🏷️ ${notif.targetRecipient}`
+                            : `🏛️ ${notif.targetRecipient}`}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteNotification(notif.id)}
+                          className="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          title="Retract / Delete Notification"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <h5 className="font-bold text-xs text-[#0A2540] mb-1">
+                        {notif.title}
+                      </h5>
+                      <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed mb-2">
+                        {notif.message}
+                      </p>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-[#EBE8E0]/60 text-[10px] text-slate-500">
+                        <span>Read: <strong>{notif.readBy.length}</strong> applicants</span>
+                        <span>{new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TAB CONTENT: BENEFICIARY ACCOUNTS WITH TERMINATION OPTION */}
       {activeTab === 'applicants' && (
         <div className="bg-white rounded-2xl border border-[#EBE8E0] shadow-xs p-6">
@@ -654,6 +1182,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3">
+                      {applicant.email?.trim().toLowerCase() !== 'tanmay123@gmail.com' && !isBanned && (
+                        <button
+                          onClick={() => {
+                            setNotifTargetType('specific');
+                            setNotifTargetRecipient(applicant.email);
+                            setActiveTab('notifications');
+                          }}
+                          className="px-2.5 py-1.5 bg-[#FAF9F6] hover:bg-[#E87A3E] text-[#36453B] hover:text-white border border-[#DDD7CD] hover:border-[#E87A3E] rounded-lg text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow-2xs flex items-center gap-1.5 group"
+                          title={`Push direct notification to ${applicant.name || applicant.email}`}
+                        >
+                          <Megaphone className="w-3.5 h-3.5 text-[#E87A3E] group-hover:text-white transition-colors" />
+                          <span>Push Notice</span>
+                        </button>
+                      )}
                       {applicant.email?.trim().toLowerCase() === 'tanmay123@gmail.com' ? (
                         <span className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
                           <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Super Admin
