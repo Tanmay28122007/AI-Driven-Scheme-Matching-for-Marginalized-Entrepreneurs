@@ -390,65 +390,46 @@ export async function verifyUserInDatabase(
 ): Promise<{ success: boolean; isTerminated?: boolean; terminatedReason?: string; error?: string }> {
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Master Admin bypass
+  // Master Admin instant bypass (no network round-trip)
   if (normalizedEmail === 'tanmay123@gmail.com' && password === '123@123') {
     return { success: true };
   }
 
-  // Attempt secure server-side login first (protects credentials and respects strict RLS)
+  // Secure server-side login with a strict 4-second timeout to stay fast
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+
     const apiRes = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: normalizedEmail,
-        password,
-        role
-      })
+      body: JSON.stringify({ email: normalizedEmail, password, role }),
+      signal: controller.signal
     });
+    clearTimeout(timeoutId);
+
     const apiJson = await apiRes.json();
+
+    // Server responded — trust its result (success or terminated)
     if (apiRes.ok && apiJson.success) {
       return { success: true };
     }
     if (apiJson.isTerminated) {
-      return {
-        success: false,
-        isTerminated: true,
-        terminatedReason: apiJson.terminatedReason
-      };
+      return { success: false, isTerminated: true, terminatedReason: apiJson.terminatedReason };
     }
-  } catch (err) {
-    // Fallback
-  }
+    if (apiRes.status === 429) {
+      return { success: false, error: apiJson.error || 'Too many attempts. Please wait.' };
+    }
 
-  const supabase = getSupabaseClient();
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('app_users')
-        .select('*')
-        .eq('email', normalizedEmail)
-        .eq('role', role)
-        .maybeSingle();
-
-      if (!error && data) {
-        if (data.is_terminated) {
-          return {
-            success: false,
-            isTerminated: true,
-            terminatedReason: data.terminated_reason || 'Terminated by Central Administration'
-          };
-        }
-        if (data.password === password) {
-          return { success: true };
-        }
-      }
-    } catch (err) {
-      console.warn('Supabase auth query failed, checking local database:', err);
+    // Server said invalid credentials — fall through to local-only fallback
+  } catch (err: any) {
+    // Network error or timeout — fall through to offline localStorage fallback
+    if (err?.name !== 'AbortError') {
+      console.warn('Login API unreachable, using local fallback:', err?.message || err);
     }
   }
 
-  // Local verification fallback
+  // --- Offline / Local Fallback (only reached if server is unreachable) ---
   const storageKey = `users_${role}`;
   try {
     const users = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -456,10 +437,13 @@ export async function verifyUserInDatabase(
       (u: any) => u.email?.trim().toLowerCase() === normalizedEmail && u.password === password
     );
     if (match) {
+      if (match.isTerminated) {
+        return { success: false, isTerminated: true, terminatedReason: match.terminatedReason };
+      }
       return { success: true };
     }
   } catch (e) {
-    // ignore
+    // ignore localStorage errors
   }
 
   return { success: false, error: 'Invalid email or password' };

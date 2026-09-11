@@ -49,16 +49,21 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
       setError('This account ID has been terminated by Central Administration. Access denied.');
       return;
     }
-    
-    // Permanent master admin verification
-    const isPermanentAdmin = 
-      role === 'Admin' && 
-      trimmedEmail === 'tanmay123@gmail.com' && 
+
+    // Permanent master admin — instant login, zero network round-trip
+    const isPermanentAdmin =
+      role === 'Admin' &&
+      trimmedEmail === 'tanmay123@gmail.com' &&
       password === '123@123';
+
+    if (isPermanentAdmin) {
+      const session = startUserSession('Tanmay123@gmail.com', role);
+      onLoginSuccess('Tanmay123@gmail.com', session.id);
+      return;
+    }
 
     setIsLoading(true);
     try {
-      // Verify against Supabase primary database with local fallback
       const verifyResult = await verifyUserInDatabase(trimmedEmail, password, role);
 
       if (verifyResult.isTerminated) {
@@ -66,12 +71,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
         return;
       }
 
-      if (isPermanentAdmin || verifyResult.success) {
-        const finalEmail = isPermanentAdmin ? 'Tanmay123@gmail.com' : email;
-        const session = startUserSession(finalEmail, role);
-        onLoginSuccess(finalEmail, session.id);
+      if (verifyResult.success) {
+        const session = startUserSession(email, role);
+        onLoginSuccess(email, session.id);
       } else {
-        setError('Invalid email or password. Please try again or register.');
+        setError(verifyResult.error || 'Invalid email or password. Please try again or register.');
       }
     } catch (err: any) {
       setError(err.message || 'Login failed');
@@ -166,9 +170,20 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
 
           <button
             type="submit"
-            className="w-full bg-[#36453B] hover:bg-[#2A362E] text-white rounded-xl py-3.5 font-bold tracking-wide transition-all duration-300 mt-4 flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98] shadow-md hover:shadow-xl group"
+            disabled={isLoading}
+            className="w-full bg-[#36453B] hover:bg-[#2A362E] disabled:opacity-80 disabled:cursor-not-allowed text-white rounded-xl py-3.5 font-bold tracking-wide transition-all duration-300 mt-4 flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98] shadow-md hover:shadow-xl group"
           >
-            Sign In <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
+            {isLoading ? (
+              <>
+                <svg className="animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                </svg>
+                Signing in...
+              </>
+            ) : (
+              <>Sign In <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" /></>
+            )}
           </button>
         </form>
 
