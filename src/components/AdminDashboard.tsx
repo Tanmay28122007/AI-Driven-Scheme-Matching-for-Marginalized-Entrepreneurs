@@ -45,7 +45,8 @@ import {
   ShieldAlert,
   Calendar,
   Shield,
-  Globe
+  Globe,
+  Info
 } from 'lucide-react';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import { CHANNEL_PARTNERS, ALL_PARTNERS } from '../data/partnersData';
@@ -1216,25 +1217,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* NOTIFICATION COMPOSER (7 cols) */}
             <div className="lg:col-span-7 bg-white rounded-3xl border border-[#EBE8E0] p-6 sm:p-7 shadow-xs">
-              <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#EBE8E0]">
-                <div className="w-10 h-10 rounded-2xl bg-[#E87A3E] text-white flex items-center justify-center shadow-xs">
-                  <Send className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-serif font-bold text-xl text-[#36453B]">
-                    Dispatch Notification to Applicant Portal
-                  </h3>
-                  <p className="text-xs text-[#5A6B5F]">
-                    Push urgent scheme subsidies, verification reminders, or loan updates directly to beneficiary inboxes.
-                  </p>
+              <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#EBE8E0]">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#E87A3E] text-white flex items-center justify-center shadow-xs shrink-0">
+                    <Send className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-serif font-bold text-xl text-[#36453B]">
+                        Push Notification to Applicant Portal
+                      </h3>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        Live Push Active
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#5A6B5F] mt-0.5">
+                      Publish official government updates, capital subsidy windows, and verification notices directly to applicant accounts.
+                    </p>
+                  </div>
                 </div>
               </div>
 
               {/* Quick Template Chips */}
-              <div className="mb-5">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5A6B5F] mb-2">
-                  Quick Government Templates
-                </label>
+              <div className="mb-5 p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#EBE8E0]">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5A6B5F]">
+                    ⚡ One-Click Government Templates
+                  </label>
+                  <span className="text-[10px] text-[#8A908D]">Auto-fills content & priority</span>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {[
                     { key: 'subsidy', label: '💰 35% Capital Subsidy Tranche' },
@@ -1246,7 +1258,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       key={tpl.key}
                       type="button"
                       onClick={() => applyNotificationTemplate(tpl.key)}
-                      className="px-3 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-orange-50 text-[#36453B] hover:text-orange-900 border border-[#EBE8E0] hover:border-orange-300 text-xs font-semibold transition-all cursor-pointer shadow-2xs hover:scale-105"
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-[#36453B] hover:text-orange-900 border border-[#EBE8E0] hover:border-orange-300 text-xs font-semibold transition-all cursor-pointer shadow-2xs hover:scale-105"
                     >
                       {tpl.label}
                     </button>
@@ -1254,115 +1266,285 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              <form onSubmit={handleSendNotification} className="space-y-4 text-xs">
+              <form onSubmit={handleSendNotification} className="space-y-5 text-xs">
                 {/* Targeting Mode */}
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                    Target Audience
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {[
-                      { id: 'all', label: '🌐 All Applicants' },
-                      { id: 'specific', label: '👤 Specific User' },
-                      { id: 'category', label: '🏷️ By Category' },
-                      { id: 'state', label: '🏛️ By State' }
-                    ].map(target => (
-                      <button
-                        key={target.id}
-                        type="button"
-                        onClick={() => {
-                          setNotifTargetType(target.id as any);
-                          if (target.id === 'all') setNotifTargetRecipient('');
-                          else if (target.id === 'category') setNotifTargetRecipient('SC');
-                          else if (target.id === 'state') setNotifTargetRecipient('Delhi');
-                          else if (target.id === 'specific' && registeredApplicants.length > 0) {
-                            setNotifTargetRecipient(registeredApplicants[0].email);
-                          }
-                        }}
-                        className={`py-2 px-2.5 rounded-xl font-bold border transition-all cursor-pointer text-center ${
-                          notifTargetType === target.id
-                            ? 'bg-[#36453B] text-white border-[#36453B] shadow-xs'
-                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                        }`}
-                      >
-                        {target.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Recipient Input depending on Target */}
-                {notifTargetType === 'specific' && (
+                <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#EBE8E0] space-y-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                      Select Beneficiary Email
+                      Target Audience in Applicant Portal
                     </label>
-                    {registeredApplicants.length > 0 ? (
+                    <p className="text-[11px] text-[#5A6B5F] mb-2.5">
+                      Choose who receives this notification inside their applicant portal:
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[
+                        { id: 'all', label: '🌐 All Applicants' },
+                        { id: 'specific', label: '👤 Specific User' },
+                        { id: 'category', label: '🏷️ By Category' },
+                        { id: 'state', label: '🏛️ By State' }
+                      ].map(target => (
+                        <button
+                          key={target.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifTargetType(target.id as any);
+                            if (target.id === 'all') setNotifTargetRecipient('');
+                            else if (target.id === 'category') setNotifTargetRecipient('SC');
+                            else if (target.id === 'state') setNotifTargetRecipient('Delhi');
+                            else if (target.id === 'specific' && registeredApplicants.length > 0) {
+                              setNotifTargetRecipient(registeredApplicants[0].email);
+                            }
+                          }}
+                          className={`py-2 px-2.5 rounded-xl font-bold border transition-all cursor-pointer text-center ${
+                            notifTargetType === target.id
+                              ? 'bg-[#36453B] text-white border-[#36453B] shadow-xs'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          {target.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Recipient Input depending on Target */}
+                  {notifTargetType === 'specific' && (
+                    <div className="pt-2 border-t border-[#EBE8E0]">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                        Select Beneficiary Email Address
+                      </label>
+                      {registeredApplicants.length > 0 ? (
+                        <select
+                          value={notifTargetRecipient}
+                          onChange={(e) => setNotifTargetRecipient(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                        >
+                          <option value="">-- Choose Registered Applicant --</option>
+                          {registeredApplicants.map((app: any, idx: number) => (
+                            <option key={idx} value={app.email}>
+                              {app.name ? `${app.name} (${app.email})` : app.email}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="email"
+                          value={notifTargetRecipient}
+                          onChange={(e) => setNotifTargetRecipient(e.target.value)}
+                          placeholder="applicant@example.com"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540] bg-white"
+                          required
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {notifTargetType === 'category' && (
+                    <div className="pt-2 border-t border-[#EBE8E0]">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                        Target Social Category
+                      </label>
                       <select
                         value={notifTargetRecipient}
                         onChange={(e) => setNotifTargetRecipient(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
                       >
-                        <option value="">-- Choose Registered Applicant --</option>
-                        {registeredApplicants.map((app: any, idx: number) => (
-                          <option key={idx} value={app.email}>
-                            {app.name ? `${app.name} (${app.email})` : app.email}
-                          </option>
-                        ))}
+                        <option value="SC">Scheduled Caste (SC)</option>
+                        <option value="ST">Scheduled Tribe (ST)</option>
+                        <option value="OBC">Other Backward Classes (OBC)</option>
+                        <option value="Minority">Minority Communities</option>
+                        <option value="Divyangjan">Persons with Disabilities (Divyangjan)</option>
+                        <option value="SafaiKaramchari">Safai Karamchari & Dependents</option>
+                        <option value="General">General / All Open</option>
                       </select>
-                    ) : (
-                      <input
-                        type="email"
+                    </div>
+                  )}
+
+                  {notifTargetType === 'state' && (
+                    <div className="pt-2 border-t border-[#EBE8E0]">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
+                        Target State / Union Territory
+                      </label>
+                      <select
                         value={notifTargetRecipient}
                         onChange={(e) => setNotifTargetRecipient(e.target.value)}
-                        placeholder="applicant@example.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540]"
-                        required
-                      />
-                    )}
-                  </div>
-                )}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
+                      >
+                        {ALL_28_INDIAN_STATES.map(st => (
+                          <option key={st} value={st}>{st}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
 
-                {notifTargetType === 'category' && (
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                      Target Social Category
+                {/* 1. CONTENT (Notification Title / Heading) */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-[#36453B] flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-orange-100 text-[#E87A3E] font-black uppercase text-[10px] tracking-wider">
+                        CONTENT
+                      </span>
+                      <span>Notification Title / Subject Headline</span>
+                      <span className="text-red-500 font-black text-sm">*</span>
                     </label>
-                    <select
-                      value={notifTargetRecipient}
-                      onChange={(e) => setNotifTargetRecipient(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
-                    >
-                      <option value="SC">Scheduled Caste (SC)</option>
-                      <option value="ST">Scheduled Tribe (ST)</option>
-                      <option value="OBC">Other Backward Classes (OBC)</option>
-                      <option value="Minority">Minority Communities</option>
-                      <option value="Divyangjan">Persons with Disabilities (Divyangjan)</option>
-                      <option value="SafaiKaramchari">Safai Karamchari & Dependents</option>
-                      <option value="General">General / All Open</option>
-                    </select>
+                    <span className="text-[10px] font-mono text-[#8A908D]">
+                      {notifTitle.length}/120 characters
+                    </span>
                   </div>
-                )}
+                  <p className="text-[11px] text-[#5A6B5F]">
+                    The primary headline displayed in bold on the applicant notification card and popup toast.
+                  </p>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={notifTitle}
+                    onChange={(e) => setNotifTitle(e.target.value)}
+                    placeholder="e.g. Special 35% Capital Subsidy Tranche Open for SC/ST Beneficiaries"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#E87A3E] focus:ring-2 focus:ring-orange-200 text-xs text-[#0A2540] font-bold placeholder:font-normal bg-white shadow-2xs transition-all"
+                    required
+                  />
+                </div>
 
-                {notifTargetType === 'state' && (
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                      Target State / Union Territory
+                {/* 2. MESSAGE BODY */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-[#36453B] flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-orange-100 text-[#E87A3E] font-black uppercase text-[10px] tracking-wider">
+                        MESSAGE BODY
+                      </span>
+                      <span>Detailed Notice Content & Guidelines</span>
+                      <span className="text-red-500 font-black text-sm">*</span>
                     </label>
-                    <select
-                      value={notifTargetRecipient}
-                      onChange={(e) => setNotifTargetRecipient(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
-                    >
-                      {ALL_28_INDIAN_STATES.map(st => (
-                        <option key={st} value={st}>{st}</option>
-                      ))}
-                    </select>
+                    <span className="text-[10px] font-mono text-[#8A908D]">
+                      {notifMessage.length} characters
+                    </span>
                   </div>
-                )}
+                  <p className="text-[11px] text-[#5A6B5F]">
+                    Comprehensive description, subsidy disbursement details, official deadlines, or verification requirements.
+                  </p>
+                  <textarea
+                    rows={4}
+                    value={notifMessage}
+                    onChange={(e) => setNotifMessage(e.target.value)}
+                    placeholder="Enter detailed notice instructions, subsidy amounts, eligible applicant categories, or required verification documents..."
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#E87A3E] focus:ring-2 focus:ring-orange-200 text-xs text-[#0A2540] leading-relaxed resize-none bg-white shadow-2xs transition-all"
+                    required
+                  />
+                </div>
 
-                {/* Category & Priority Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* 3. PRIORITY OF THE MESSAGE */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-[#36453B] flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-orange-100 text-[#E87A3E] font-black uppercase text-[10px] tracking-wider">
+                        PRIORITY
+                      </span>
+                      <span>Priority of the Message</span>
+                      <span className="text-red-500 font-black text-sm">*</span>
+                    </label>
+                    <span className="text-[10px] font-semibold text-[#5A6B5F]">
+                      Urgency Level: <span className="uppercase font-mono font-bold text-[#36453B]">{notifPriority}</span>
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#5A6B5F]">
+                    Select the urgency level to set the visual color coding, warning badge, and applicant toast priority.
+                  </p>
+
+                  {/* 4 Interactive Priority Selection Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    {/* Urgent */}
+                    <button
+                      type="button"
+                      onClick={() => setNotifPriority('urgent')}
+                      className={`p-3 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        notifPriority === 'urgent'
+                          ? 'bg-red-50/90 border-red-500 text-red-950 ring-2 ring-red-400/30 shadow-xs'
+                          : 'bg-white border-[#EBE8E0] hover:border-red-300 text-[#5A6B5F]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-200">
+                          <ShieldAlert className="w-3 h-3 text-red-600" />
+                          Urgent
+                        </span>
+                        {notifPriority === 'urgent' && <Check className="w-3.5 h-3.5 text-red-600" />}
+                      </div>
+                      <div className="text-[10px] text-red-900 font-medium leading-tight">
+                        Immediate action, strict deadline or critical alert
+                      </div>
+                    </button>
+
+                    {/* High */}
+                    <button
+                      type="button"
+                      onClick={() => setNotifPriority('high')}
+                      className={`p-3 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        notifPriority === 'high'
+                          ? 'bg-amber-50/90 border-amber-500 text-amber-950 ring-2 ring-amber-400/30 shadow-xs'
+                          : 'bg-white border-[#EBE8E0] hover:border-amber-300 text-[#5A6B5F]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
+                          <AlertTriangle className="w-3 h-3 text-amber-600" />
+                          High Priority
+                        </span>
+                        {notifPriority === 'high' && <Check className="w-3.5 h-3.5 text-amber-600" />}
+                      </div>
+                      <div className="text-[10px] text-amber-900 font-medium leading-tight">
+                        Subsidy release, funding allotment & loan sanction
+                      </div>
+                    </button>
+
+                    {/* Normal */}
+                    <button
+                      type="button"
+                      onClick={() => setNotifPriority('normal')}
+                      className={`p-3 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        notifPriority === 'normal'
+                          ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400/30 shadow-xs'
+                          : 'bg-white border-[#EBE8E0] hover:border-emerald-300 text-[#5A6B5F]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-200">
+                          <Sparkles className="w-3 h-3 text-emerald-600" />
+                          Normal
+                        </span>
+                        {notifPriority === 'normal' && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                      </div>
+                      <div className="text-[10px] text-emerald-900 font-medium leading-tight">
+                        Standard status update & scheme announcements
+                      </div>
+                    </button>
+
+                    {/* Info */}
+                    <button
+                      type="button"
+                      onClick={() => setNotifPriority('info')}
+                      className={`p-3 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        notifPriority === 'info'
+                          ? 'bg-blue-50/90 border-blue-500 text-blue-950 ring-2 ring-blue-400/30 shadow-xs'
+                          : 'bg-white border-[#EBE8E0] hover:border-blue-300 text-[#5A6B5F]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-900 border border-blue-200">
+                          <Info className="w-3 h-3 text-blue-600" />
+                          Informational
+                        </span>
+                        {notifPriority === 'info' && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                      </div>
+                      <div className="text-[10px] text-blue-900 font-medium leading-tight">
+                        General advisory, circular & portal guidance
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Additional Routing: Category & Action Link */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
                       Notice Category
@@ -1382,56 +1564,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                      Priority Level
-                    </label>
-                    <select
-                      value={notifPriority}
-                      onChange={(e) => setNotifPriority(e.target.value as any)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
-                    >
-                      <option value="urgent">🔴 Urgent (Immediate Action Required)</option>
-                      <option value="high">🟠 High Priority (Subsidy & Funding Alert)</option>
-                      <option value="normal">🟢 Normal Update</option>
-                      <option value="info">🔵 Informational Notice</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Title */}
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                    Notification Headline
-                  </label>
-                  <input
-                    type="text"
-                    value={notifTitle}
-                    onChange={(e) => setNotifTitle(e.target.value)}
-                    placeholder="e.g. Special 35% Capital Subsidy Tranche Open"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540] font-bold placeholder:font-normal"
-                    required
-                  />
-                </div>
-
-                {/* Message Body */}
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                    Message Body
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={notifMessage}
-                    onChange={(e) => setNotifMessage(e.target.value)}
-                    placeholder="Enter detailed notice instructions, subsidy amounts, or required verification documents..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540] leading-relaxed resize-none"
-                    required
-                  />
-                </div>
-
-                {/* Action Link Shortcut */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                      Portal Quick Action Link
+                      Applicant Portal Quick Link
                     </label>
                     <select
                       value={notifActionView}
@@ -1442,6 +1575,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         else if (val === 'channel-partners') setNotifActionLabel('Locate Partner Desk');
                         else if (val === 'finance-lounge') setNotifActionLabel('Open Finance Lounge');
                         else if (val === 'scheme-recommendations') setNotifActionLabel('Check Matched Schemes');
+                        else if (val === 'emergency-contacts') setNotifActionLabel('View Emergency Contacts');
                         else setNotifActionLabel('');
                       }}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0A2540] bg-white cursor-pointer"
@@ -1450,35 +1584,102 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <option value="channel-partners">Partner Map & Verification Desks</option>
                       <option value="finance-lounge">Finance Lounge & Bank Rates</option>
                       <option value="scheme-recommendations">Personalized Recommendations</option>
+                      <option value="emergency-contacts">Emergency Contacts (24x7 Helplines)</option>
                       <option value="">None (Notice Only)</option>
                     </select>
                   </div>
+                </div>
 
+                {notifActionView && (
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-[#36453B] mb-1.5">
-                      Action Button Text
+                      Action Button Label
                     </label>
                     <input
                       type="text"
                       value={notifActionLabel}
                       onChange={(e) => setNotifActionLabel(e.target.value)}
                       placeholder="e.g. View Subsidy Schemes"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#0A2540]"
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs text-[#0A2540] bg-white"
                     />
+                  </div>
+                )}
+
+                {/* LIVE APPLICANT PORTAL PREVIEW */}
+                <div className="rounded-2xl border border-orange-200 bg-[#FFFDF9] p-4 space-y-2.5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-[#A85832] uppercase tracking-wider flex items-center gap-1.5">
+                      <Radio className="w-3.5 h-3.5 text-orange-600 animate-pulse" />
+                      Live Applicant Portal Preview
+                    </span>
+                    <span className="text-[10px] font-mono text-[#8A908D]">
+                      Applicant Drawer Card Render
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-orange-200/80 bg-white p-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {notifPriority === 'urgent' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-200">
+                            <ShieldAlert className="w-3 h-3 text-red-600" /> Urgent
+                          </span>
+                        )}
+                        {notifPriority === 'high' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
+                            <AlertTriangle className="w-3 h-3 text-amber-600" /> High Priority
+                          </span>
+                        )}
+                        {notifPriority === 'normal' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-200">
+                            <Sparkles className="w-3 h-3 text-emerald-600" /> Update
+                          </span>
+                        )}
+                        {notifPriority === 'info' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-900 border border-blue-200">
+                            <Info className="w-3 h-3 text-blue-600" /> Info
+                          </span>
+                        )}
+                        <span className="w-2 h-2 rounded-full bg-[#E87A3E] animate-ping" />
+                      </div>
+                      <span className="text-[10px] text-[#7A877E] font-medium flex items-center gap-1 shrink-0">
+                        <Clock className="w-3 h-3" />
+                        Just now
+                      </span>
+                    </div>
+
+                    <h5 className="font-bold text-sm text-[#0A2540] mb-1 leading-snug">
+                      {notifTitle.trim() || 'Notification Title / Content will appear here...'}
+                    </h5>
+
+                    <p className="text-xs text-[#5A6B5F] leading-relaxed mb-3">
+                      {notifMessage.trim() || 'Detailed message body entered above will render here for the applicant in real-time...'}
+                    </p>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-[#EBE8E0]/70 text-[10px]">
+                      <span className="text-gray-400 font-mono truncate max-w-[200px]">
+                        From: {adminEmail}
+                      </span>
+                      {notifActionLabel && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#36453B] text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-xs">
+                          <span>{notifActionLabel}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 {/* Submit button */}
-                <div className="pt-3">
+                <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-6 rounded-2xl bg-[#E87A3E] hover:bg-[#D46930] text-white font-bold text-xs shadow-md hover:shadow-xl hover:scale-[1.01] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider"
+                    className="w-full py-4 px-6 rounded-2xl bg-[#E87A3E] hover:bg-[#D46930] text-white font-bold text-xs shadow-md hover:shadow-xl hover:scale-[1.01] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2 uppercase tracking-wider"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Push Notification to Applicant Profile</span>
+                    <span>Push Notification to Applicant Portal</span>
                   </button>
-                  <p className="text-[11px] text-center text-slate-500 mt-2">
-                    Logged-in applicants will immediately receive a live notification toast and an unread badge on their profile bell.
+                  <p className="text-[11px] text-center text-slate-500 mt-2 font-medium">
+                    ⚡ Beneficiaries will immediately receive an animated toast alert and an unread badge on their profile bell.
                   </p>
                 </div>
               </form>
@@ -1495,12 +1696,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {notifications.length} notices active in delivery network
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FAF9F6] border border-[#DDD7CD] text-[#36453B]">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FAF9F6] border border-[#DDD7CD] text-[#36453B] flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                   Live Sync
                 </span>
               </div>
 
-              <div className="flex-1 overflow-y-auto space-y-3 max-h-[640px] pr-1">
+              <div className="flex-1 overflow-y-auto space-y-3 max-h-[720px] pr-1">
                 {notifications.length === 0 ? (
                   <div className="py-16 text-center text-slate-400">
                     <Inbox className="w-8 h-8 mx-auto mb-2 opacity-40" />
@@ -1510,18 +1712,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   notifications.map(notif => (
                     <div
                       key={notif.id}
-                      className="p-3.5 rounded-2xl border border-[#EBE8E0] hover:border-orange-300 bg-[#FAF9F6] hover:bg-white transition-all shadow-2xs group"
+                      className="p-4 rounded-2xl border border-[#EBE8E0] hover:border-orange-300 bg-[#FAF9F6] hover:bg-white transition-all shadow-2xs group space-y-2"
                     >
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#EBE8E0] text-[#36453B]">
-                          {notif.targetType === 'all'
-                            ? '🌐 Broadcast (All)'
-                            : notif.targetType === 'specific'
-                            ? `👤 ${notif.targetRecipient}`
-                            : notif.targetType === 'category'
-                            ? `🏷️ ${notif.targetRecipient}`
-                            : `🏛️ ${notif.targetRecipient}`}
-                        </span>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {/* Priority Badge */}
+                          {notif.priority === 'urgent' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-200">
+                              <ShieldAlert className="w-3 h-3 text-red-600" /> Urgent
+                            </span>
+                          )}
+                          {notif.priority === 'high' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
+                              <AlertTriangle className="w-3 h-3 text-amber-600" /> High Priority
+                            </span>
+                          )}
+                          {notif.priority === 'normal' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-200">
+                              <Sparkles className="w-3 h-3 text-emerald-600" /> Normal
+                            </span>
+                          )}
+                          {notif.priority === 'info' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-900 border border-blue-200">
+                              <Info className="w-3 h-3 text-blue-600" /> Info
+                            </span>
+                          )}
+
+                          {/* Target Pill */}
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#EBE8E0] text-[#36453B]">
+                            {notif.targetType === 'all'
+                              ? '🌐 All Applicants'
+                              : notif.targetType === 'specific'
+                              ? `👤 ${notif.targetRecipient}`
+                              : notif.targetType === 'category'
+                              ? `🏷️ ${notif.targetRecipient}`
+                              : `🏛️ ${notif.targetRecipient}`}
+                          </span>
+                        </div>
 
                         <button
                           type="button"
@@ -1533,12 +1760,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </button>
                       </div>
 
-                      <h5 className="font-bold text-xs text-[#0A2540] mb-1">
-                        {notif.title}
-                      </h5>
-                      <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed mb-2">
-                        {notif.message}
-                      </p>
+                      {/* Content (Title) */}
+                      <div>
+                        <div className="text-[10px] uppercase font-bold text-[#8A908D] tracking-wider">
+                          CONTENT
+                        </div>
+                        <h5 className="font-bold text-xs text-[#0A2540] leading-snug">
+                          {notif.title}
+                        </h5>
+                      </div>
+
+                      {/* Message Body */}
+                      <div>
+                        <div className="text-[10px] uppercase font-bold text-[#8A908D] tracking-wider">
+                          MESSAGE BODY
+                        </div>
+                        <p className="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">
+                          {notif.message}
+                        </p>
+                      </div>
+
+                      {notif.actionLabel && (
+                        <div className="text-[10px] font-semibold text-[#467A63] flex items-center gap-1">
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Action: {notif.actionLabel}</span>
+                        </div>
+                      )}
 
                       <div className="flex items-center justify-between pt-2 border-t border-[#EBE8E0]/60 text-[10px] text-slate-500">
                         <span>Read: <strong>{notif.readBy.length}</strong> applicants</span>
