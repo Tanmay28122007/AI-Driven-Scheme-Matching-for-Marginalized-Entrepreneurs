@@ -84,7 +84,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
             <span className="w-8 h-8 rounded-full bg-[#F5F2EC] hover:bg-[#36453B] hover:text-white flex items-center justify-center text-sm font-bold text-[#36453B] transition-all duration-200 cursor-default">1</span>
             Personal Details
           </h3>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">1. Full Name *</label>
@@ -197,15 +197,15 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
               <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-3">14. Enterprise Location (State, District, City/Sub-Town) *</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <input 
-                    type="text" 
-                    name="locationState" 
-                    required 
-                    list="indian-states-list" 
-                    value={formData.locationState} 
-                    onChange={handleChange} 
-                    placeholder="Select or Type State" 
-                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" 
+                  <input
+                    type="text"
+                    name="locationState"
+                    required
+                    list="indian-states-list"
+                    value={formData.locationState}
+                    onChange={handleChange}
+                    placeholder="Select or Type State"
+                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]"
                   />
                   <datalist id="indian-states-list">
                     <option value="Andhra Pradesh" />

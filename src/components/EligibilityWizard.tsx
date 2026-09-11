@@ -23,6 +23,7 @@ import {
   EducationLevel 
 } from '../types';
 import { SupportedLanguage, TRANSLATIONS } from '../data/translations';
+import { ALL_28_INDIAN_STATES } from '../data/statesData';
 
 interface EligibilityWizardProps {
   onComplete: (profile: ApplicantProfile) => void;
@@ -31,26 +32,12 @@ interface EligibilityWizardProps {
 }
 
 const INDIAN_STATES = [
-  'Maharashtra',
-  'Uttar Pradesh',
-  'Bihar',
-  'Tamil Nadu',
-  'Karnataka',
-  'Madhya Pradesh',
-  'Rajasthan',
-  'West Bengal',
-  'Gujarat',
+  ...ALL_28_INDIAN_STATES,
   'Delhi',
-  'Telangana',
-  'Andhra Pradesh',
-  'Kerala',
-  'Punjab',
-  'Haryana',
-  'Assam',
-  'Odisha',
-  'Jharkhand',
-  'Chhattisgarh',
-  'Uttarakhand'
+  'Jammu and Kashmir',
+  'Ladakh',
+  'Puducherry',
+  'Chandigarh'
 ];
 
 const DISTRICTS_BY_STATE: Record<string, string[]> = {

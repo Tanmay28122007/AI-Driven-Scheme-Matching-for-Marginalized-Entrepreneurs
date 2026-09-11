@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { SchemeDefinition } from '../types';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
+import { ALL_28_INDIAN_STATES, UNION_TERRITORIES, ALL_STATES_AND_UTS } from '../data/statesData';
 import { SupportedLanguage, TRANSLATIONS } from '../data/translations';
 
 interface SchemesDirectoryViewProps {
@@ -48,20 +49,11 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
 
   const t = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
 
+  // All 28 States and Union Territories of India
   const states = [
     'All',
-    'Maharashtra',
-    'Karnataka',
-    'Tamil Nadu',
-    'Uttar Pradesh',
-    'Rajasthan',
-    'Gujarat',
-    'West Bengal',
-    'Bihar',
-    'Telangana',
-    'Andhra Pradesh',
-    'Madhya Pradesh',
-    'Delhi'
+    ...ALL_28_INDIAN_STATES,
+    ...UNION_TERRITORIES
   ];
 
   const filteredSchemes = useMemo(() => {
@@ -203,16 +195,24 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
             </select>
           </div>
 
-          {/* State Scope Filter */}
+          {/* State Scope Filter with All 28 States & UTs */}
           <div>
             <select
               value={selectedState}
               onChange={(e) => setSelectedState(e.target.value)}
               className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              {states.map(s => (
-                <option key={s} value={s}>{s === 'All' ? 'All States (Pan-India)' : `State: ${s}`}</option>
-              ))}
+              <option value="All">All 28 States &amp; UTs (Pan-India)</option>
+              <optgroup label="All 28 States of India">
+                {ALL_28_INDIAN_STATES.map(s => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Union Territories">
+                {UNION_TERRITORIES.map(ut => (
+                  <option key={ut} value={ut}>{ut}</option>
+                ))}
+              </optgroup>
             </select>
           </div>
 
