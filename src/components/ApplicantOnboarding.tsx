@@ -1,9 +1,12 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { ArrowRight, Save, Info, AlertCircle, ChevronDown, Check, MapPin, Building } from 'lucide-react';
+import { ArrowRight, Save, Info, AlertCircle, ChevronDown, Check, MapPin, Building, Zap } from 'lucide-react';
 import { 
   ALL_STATES_AND_UTS, 
   getCitiesForState, 
-  getDistrictsForState 
+  getDistrictsForState,
+  getPincodeForCity,
+  getDistrictForCity,
+  lookupLocationByPincode
 } from '../data/indianLocationsData';
 
 export type ApplicantFormData = {
@@ -60,6 +63,8 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
 
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
   const [isDistrictDropdownOpen, setIsDistrictDropdownOpen] = useState(false);
+  const [autoDetectedPin, setAutoDetectedPin] = useState<string>('');
+  const [pinDetectedPlace, setPinDetectedPlace] = useState<string>('');
   const cityDropdownRef = useRef<HTMLDivElement>(null);
   const districtDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -117,13 +122,98 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
         ...prev,
         locationState: stateVal,
         locationDistrict: isDifferent ? '' : prev.locationDistrict,
-        locationCity: isDifferent ? '' : prev.locationCity
+        locationCity: isDifferent ? '' : prev.locationCity,
+        locationPin: isDifferent ? '' : prev.locationPin
       };
     });
+    setAutoDetectedPin('');
+    setPinDetectedPlace('');
     // Auto-open city list as soon as state is chosen so all cities in that state are immediately visible!
     if (stateVal) {
       setTimeout(() => setIsCityDropdownOpen(true), 120);
     }
+  };
+
+  const handleCitySelect = (selectedCity: string) => {
+    const currentState = formData.locationState;
+    const detectedPin = getPincodeForCity(currentState, selectedCity);
+    const detectedDistrict = getDistrictForCity(currentState, selectedCity);
+
+    setFormData(prev => ({
+      ...prev,
+      locationCity: selectedCity,
+      locationDistrict: detectedDistrict || prev.locationDistrict,
+      locationPin: detectedPin || prev.locationPin
+    }));
+
+    if (detectedPin) {
+      setAutoDetectedPin(detectedPin);
+    }
+    setPinDetectedPlace('');
+    setIsCityDropdownOpen(false);
+  };
+
+  const handleCityInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    const currentState = formData.locationState;
+    const detectedPin = getPincodeForCity(currentState, val);
+    const detectedDistrict = getDistrictForCity(currentState, val);
+
+    setFormData(prev => ({
+      ...prev,
+      locationCity: val,
+      locationDistrict: (detectedDistrict && (!prev.locationDistrict || !prev.locationDistrict.trim())) 
+        ? detectedDistrict 
+        : prev.locationDistrict,
+      locationPin: detectedPin ? detectedPin : prev.locationPin
+    }));
+
+    if (detectedPin) {
+      setAutoDetectedPin(detectedPin);
+    }
+    setIsCityDropdownOpen(true);
+  };
+
+  const handleDistrictSelect = (selectedDistrict: string) => {
+    setFormData(prev => {
+      const next = { ...prev, locationDistrict: selectedDistrict };
+      if (!prev.locationPin) {
+        const pin = getPincodeForCity(prev.locationState, selectedDistrict);
+        if (pin) {
+          next.locationPin = pin;
+          setAutoDetectedPin(pin);
+        }
+      }
+      return next;
+    });
+    setIsDistrictDropdownOpen(false);
+  };
+
+  const handlePinInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawVal = e.target.value.replace(/\D/g, '').slice(0, 6);
+    
+    if (rawVal.length === 6) {
+      const loc = lookupLocationByPincode(rawVal);
+      if (loc) {
+        setPinDetectedPlace(`${loc.city}, ${loc.state}`);
+        setAutoDetectedPin(rawVal);
+        setFormData(prev => ({
+          ...prev,
+          locationPin: rawVal,
+          locationState: prev.locationState ? prev.locationState : loc.state,
+          locationCity: prev.locationCity ? prev.locationCity : loc.city,
+          locationDistrict: prev.locationDistrict ? prev.locationDistrict : (loc.district || '')
+        }));
+        return;
+      }
+    } else {
+      setPinDetectedPlace('');
+      if (rawVal !== autoDetectedPin) {
+        setAutoDetectedPin('');
+      }
+    }
+
+    setFormData(prev => ({ ...prev, locationPin: rawVal }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -361,7 +451,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
                             <div>No exact district match for "{formData.locationDistrict}"</div>
                             <button
                               type="button"
-                              onClick={() => setIsDistrictDropdownOpen(false)}
+                              onClick={() => handleDistrictSelect(formData.locationDistrict)}
                               className="mt-1 text-xs text-[#36453B] font-bold underline cursor-pointer"
                             >
                               Use custom: "{formData.locationDistrict}"
@@ -372,10 +462,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
                             <button
                               key={dist}
                               type="button"
-                              onClick={() => {
-                                setFormData(prev => ({ ...prev, locationDistrict: dist }));
-                                setIsDistrictDropdownOpen(false);
-                              }}
+                              onClick={() => handleDistrictSelect(dist)}
                               className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                                 formData.locationDistrict.toLowerCase() === dist.toLowerCase()
                                   ? 'bg-[#36453B] text-white'
@@ -404,10 +491,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
                       list="state-cities-list"
                       autoComplete="off"
                       value={formData.locationCity}
-                      onChange={(e) => {
-                        handleChange(e);
-                        setIsCityDropdownOpen(true);
-                      }}
+                      onChange={handleCityInputChange}
                       onFocus={() => {
                         if (formData.locationState && availableCities.length > 0) {
                           setIsCityDropdownOpen(true);
@@ -460,7 +544,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
                             <div>No exact city match for "{formData.locationCity}"</div>
                             <button
                               type="button"
-                              onClick={() => setIsCityDropdownOpen(false)}
+                              onClick={() => handleCitySelect(formData.locationCity)}
                               className="mt-1.5 text-xs text-[#36453B] font-bold underline cursor-pointer"
                             >
                               Use custom city: "{formData.locationCity}"
@@ -471,13 +555,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
                             <button
                               key={city}
                               type="button"
-                              onClick={() => {
-                                setFormData(prev => ({
-                                  ...prev,
-                                  locationCity: city
-                                }));
-                                setIsCityDropdownOpen(false);
-                              }}
+                              onClick={() => handleCitySelect(city)}
                               className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                                 formData.locationCity.toLowerCase() === city.toLowerCase()
                                   ? 'bg-[#36453B] text-white'
@@ -496,18 +574,48 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
                   )}
                 </div>
 
-                {/* 4. PIN CODE */}
+                {/* 4. PIN CODE (Auto-detected from City / Reverse Detects Place) */}
                 <div>
-                  <input
-                    type="text"
-                    name="locationPin"
-                    required
-                    maxLength={6}
-                    value={formData.locationPin}
-                    onChange={handleChange}
-                    placeholder="PIN Code (e.g. 110001)"
-                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B] font-medium placeholder:font-normal"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      name="locationPin"
+                      required
+                      maxLength={6}
+                      value={formData.locationPin}
+                      onChange={handlePinInputChange}
+                      placeholder="PIN Code (e.g. 110001)"
+                      className={`w-full pl-4 pr-10 py-3 rounded-xl border bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B] font-medium placeholder:font-normal transition-all ${
+                        (autoDetectedPin && formData.locationPin === autoDetectedPin) || pinDetectedPlace
+                          ? 'border-[#2D6A4F]/40 bg-[#F4F9F5]'
+                          : 'border-[#EBE8E0]'
+                      }`}
+                    />
+                    {((autoDetectedPin && formData.locationPin === autoDetectedPin) || pinDetectedPlace) && (
+                      <div 
+                        className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-[#2D6A4F]"
+                        title="Postal PIN Code auto-detected"
+                      >
+                        <Zap className="w-4 h-4 fill-[#2D6A4F]" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Auto-detected Visual Badge */}
+                  {autoDetectedPin && formData.locationPin === autoDetectedPin ? (
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#2D6A4F] font-semibold animate-fadeIn">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2D6A4F] text-[10px] font-bold tracking-wide shadow-xs">
+                        <Zap className="w-3 h-3 fill-[#2D6A4F]" /> Auto-detected
+                      </span>
+                      <span>PIN for {formData.locationCity || formData.locationState}</span>
+                    </div>
+                  ) : pinDetectedPlace ? (
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#2D6A4F] font-semibold animate-fadeIn">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2D6A4F] text-[10px] font-bold shadow-xs">
+                        <MapPin className="w-3 h-3 text-[#2D6A4F]" /> Detected: {pinDetectedPlace}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>
