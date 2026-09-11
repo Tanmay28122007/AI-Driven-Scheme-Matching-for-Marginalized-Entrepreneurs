@@ -749,15 +749,21 @@ export function App() {
                   onClick={() => setCurrentView('emergency-contacts')}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     currentView === 'emergency-contacts'
-                      ? 'bg-red-600 text-white shadow-xs'
-                      : 'bg-white border border-red-200 hover:border-red-400 text-red-700 hover:bg-red-50/70'
+                      ? 'bg-[#36453B] text-white shadow-xs'
+                      : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
                   }`}
-                  title="Official Government Emergency Contacts & 24x7 Helplines"
+                  title="Official Government Emergency Contacts & Grievance Directory"
                 >
-                  <ShieldAlert className="w-3.5 h-3.5 text-red-600" />
+                  <PhoneCall className={`w-3.5 h-3.5 ${currentView === 'emergency-contacts' ? 'text-white' : 'text-[#467A63]'}`} />
                   <span className="hidden sm:inline">Emergency Contacts</span>
-                  <span className="sm:hidden">SOS</span>
-                  <span className="text-[10px] bg-red-100 text-red-800 font-bold px-1.5 py-0.2 rounded-full border border-red-200">24x7</span>
+                  <span className="sm:hidden">Contacts</span>
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${
+                    currentView === 'emergency-contacts'
+                      ? 'bg-white/20 text-white border-white/30'
+                      : 'bg-[#F4F7F4] text-[#467A63] border-[#D5E2D9]'
+                  }`}>
+                    24x7
+                  </span>
                 </button>
               </>
             )}
