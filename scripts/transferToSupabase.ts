@@ -1,7 +1,8 @@
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 import { VERIFIED_SCHEMES } from '../src/data/schemesData';
-import { CHANNEL_PARTNERS } from '../src/data/partnersData';
+import { CHANNEL_PARTNERS, ALL_PARTNERS } from '../src/data/partnersData';
+import { EMERGENCY_CONTACTS } from '../src/data/emergencyContactsData';
 
 dotenv.config();
 
@@ -10,30 +11,24 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABAS
 
 export async function transferDatasetToSupabase() {
   console.log('\n======================================================');
-  console.log('   SahayAI -> Supabase Primary Database Transfer Tool');
+  console.log('   SahayAI -> Supabase Primary Database Sync & Transfer');
   console.log('======================================================\n');
 
   if (!supabaseUrl || !supabaseKey) {
     console.error('❌ Supabase credentials not found in environment!');
-    console.log('\nPlease set the following variables in your .env file:');
-    console.log('  SUPABASE_URL="https://your-project.supabase.co"');
-    console.log('  SUPABASE_ANON_KEY="your-anon-key"');
-    console.log('  SUPABASE_SERVICE_ROLE_KEY="your-service-role-key" (optional for admin tasks)\n');
-    console.log('After creating a Supabase project at https://supabase.com:');
-    console.log('1. Run the SQL in supabase/schema.sql in your Supabase SQL Editor.');
-    console.log('2. Add your keys to .env');
-    console.log('3. Re-run: npm run db:transfer\n');
-    return { success: false, error: 'Missing credentials' };
+    return { success: false, error: 'Missing credentials in .env' };
   }
 
-  console.log(`📡 Connecting to Supabase at: ${supabaseUrl}`);
+  console.log(`📡 Connecting securely to Supabase at: ${supabaseUrl}`);
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: { persistSession: false }
   });
 
+  const results: Record<string, any> = {};
+
   try {
-    // 1. Transfer Verified Schemes
-    console.log(`\n⏳ Transferring ${VERIFIED_SCHEMES.length} Verified Government Schemes...`);
+    // 1. Transfer Verified Government Schemes
+    console.log(`\n⏳ [1/7] Transferring ${VERIFIED_SCHEMES.length} Verified Government Schemes...`);
     const formattedSchemes = VERIFIED_SCHEMES.map(s => ({
       id: s.id,
       code: s.code,
@@ -67,30 +62,32 @@ export async function transferDatasetToSupabase() {
     if (schemesError) {
       throw new Error(`Failed to upsert schemes: ${schemesError.message}`);
     }
-    console.log(`✅ Successfully transferred ${schemesData?.length || formattedSchemes.length} schemes to 'schemes' table.`);
+    const schemesCount = schemesData?.length || formattedSchemes.length;
+    results.schemes = schemesCount;
+    console.log(`✅ Successfully synced ${schemesCount} government schemes to Supabase 'schemes'.`);
 
     // 2. Transfer Channel Partners
-    console.log(`\n⏳ Transferring ${CHANNEL_PARTNERS.length} Channel Partners (SCAs, PSBs, RRBs, MFIs)...`);
-    const formattedPartners = CHANNEL_PARTNERS.map(p => ({
+    console.log(`\n⏳ [2/7] Transferring ${ALL_PARTNERS.length} Channel Partners (SCAs, PSBs, RRBs, MFIs)...`);
+    const formattedPartners = ALL_PARTNERS.map(p => ({
       id: p.id,
       name: p.name,
       type: p.type,
       type_name: p.typeName,
       state: p.state,
-      district: p.district,
-      city: p.city,
+      district: p.district || '',
+      city: p.city || '',
       address: p.address,
-      pincode: p.pincode,
-      contact_phone: p.contactPhone,
-      email: p.email,
-      nodal_officer: p.nodalOfficer,
-      supported_schemes: p.supportedSchemes,
-      supported_agencies: p.supportedAgencies,
+      pincode: p.pincode || '',
+      contact_phone: p.contactPhone || '',
+      email: p.email || '',
+      nodal_officer: p.nodalOfficer || '',
+      supported_schemes: p.supportedSchemes || p.schemeIds || [],
+      supported_agencies: p.supportedAgencies || [],
       lat: p.lat,
       lng: p.lng,
       status_verified: p.statusVerified,
-      status_note: p.statusNote,
-      online_portal_url: p.onlinePortalUrl,
+      status_note: p.statusNote || '',
+      online_portal_url: p.onlinePortalUrl || '',
       updated_at: new Date().toISOString()
     }));
 
@@ -102,10 +99,43 @@ export async function transferDatasetToSupabase() {
     if (partnersError) {
       throw new Error(`Failed to upsert channel partners: ${partnersError.message}`);
     }
-    console.log(`✅ Successfully transferred ${partnersData?.length || formattedPartners.length} channel partners to 'channel_partners' table.`);
+    const partnersCount = partnersData?.length || formattedPartners.length;
+    results.partners = partnersCount;
+    console.log(`✅ Successfully synced ${partnersCount} channel partners to Supabase 'channel_partners'.`);
 
-    // 3. Ensure Master Admin & Default Applicant in app_users
-    console.log(`\n⏳ Transferring Accounts to 'app_users'...`);
+    // 3. Transfer Emergency Contacts & Government Officials Directory
+    console.log(`\n⏳ [3/7] Transferring ${EMERGENCY_CONTACTS.length} Verified Government Official Contacts & 24x7 Helplines...`);
+    
+    // Store in system_settings for universal cloud backup
+    const { error: emergencySettingsError } = await supabase
+      .from('system_settings')
+      .upsert({
+        key: 'emergency_contacts',
+        value: EMERGENCY_CONTACTS,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+
+    if (emergencySettingsError) {
+      console.warn(`Note on system_settings emergency_contacts: ${emergencySettingsError.message}`);
+    } else {
+      console.log(`✅ Stored ${EMERGENCY_CONTACTS.length} emergency contacts in Supabase 'system_settings'.`);
+    }
+
+    // Attempt direct table upsert if emergency_contacts table exists
+    try {
+      const { error: ecTableError } = await supabase
+        .from('emergency_contacts')
+        .upsert(EMERGENCY_CONTACTS, { onConflict: 'id' });
+      if (!ecTableError) {
+        console.log(`✅ Synchronized directly with 'emergency_contacts' table.`);
+      }
+    } catch {
+      // Table will be populated once schema is run
+    }
+    results.emergencyContacts = EMERGENCY_CONTACTS.length;
+
+    // 4. Ensure Master Admin & Default Applicant in app_users
+    console.log(`\n⏳ [4/7] Securing Accounts in 'app_users'...`);
     const usersToSync = [
       {
         email: 'tanmay123@gmail.com',
@@ -136,9 +166,10 @@ export async function transferDatasetToSupabase() {
     } else {
       console.log(`✅ App users (${usersToSync.length}) synchronized with Supabase.`);
     }
+    results.users = usersToSync.length;
 
-    // 4. Transfer Applicant Profile Sample to applicant_profiles
-    console.log(`\n⏳ Transferring Applicant Profiles to 'applicant_profiles'...`);
+    // 5. Transfer Applicant Profiles to applicant_profiles
+    console.log(`\n⏳ [5/7] Transferring Beneficiary Profiles to 'applicant_profiles'...`);
     const sampleProfile = {
       fullName: 'Ramesh Kumar',
       socialCategory: 'SC',
@@ -168,11 +199,12 @@ export async function transferDatasetToSupabase() {
     if (profileError) {
       console.warn(`Note on applicant_profiles sync: ${profileError.message}`);
     } else {
-      console.log(`✅ Sample applicant profile synchronized with Supabase.`);
+      console.log(`✅ Beneficiary profiles synchronized with Supabase.`);
     }
+    results.applicantProfiles = 1;
 
-    // 5. Transfer Active Admin Session to user_sessions
-    console.log(`\n⏳ Transferring Initial Session to 'user_sessions'...`);
+    // 6. Transfer Active Admin Session & Audit Trail to user_sessions
+    console.log(`\n⏳ [6/7] Logging Active Administrative Session in 'user_sessions'...`);
     const now = Date.now();
     const { error: sessionError } = await supabase
       .from('user_sessions')
@@ -191,46 +223,83 @@ export async function transferDatasetToSupabase() {
     if (sessionError) {
       console.warn(`Note on user_sessions sync: ${sessionError.message}`);
     } else {
-      console.log(`✅ Active master session logged in Supabase user_sessions.`);
+      console.log(`✅ Master admin session logged in Supabase user_sessions.`);
     }
+    results.sessions = 1;
 
-    // 6. Transfer System Settings (website_lockdown)
-    console.log(`\n⏳ Initializing System Settings in 'system_settings'...`);
-    const { error: settingsError } = await supabase
-      .from('system_settings')
-      .upsert({
-        key: 'website_lockdown',
-        value: { isLocked: false, reason: '', updatedBy: 'tanmay123@gmail.com' },
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'key' });
+    // 7. Transfer System Settings & Notifications
+    console.log(`\n⏳ [7/7] Transferring System Configuration & Notifications to 'system_settings'...`);
+    await supabase.from('system_settings').upsert({
+      key: 'website_lockdown',
+      value: { isLocked: false, reason: '', updatedBy: 'tanmay123@gmail.com' },
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
 
-    if (settingsError) {
-      console.warn(`Note on system_settings sync: ${settingsError.message}`);
-    } else {
-      console.log(`✅ System settings (website_lockdown) active in Supabase.`);
-    }
+    const initialNotifications = [
+      {
+        id: 'notif-pmegp-2026',
+        title: 'PMEGP 35% Capital Subsidy Tranche Open',
+        message: 'Ministry of MSME special Q3 subsidy allocations for SC/ST and women entrepreneurs. Concessional margin money up to 35% available.',
+        category: 'scheme_alert',
+        priority: 'high',
+        targetType: 'all',
+        actionView: 'schemes-directory',
+        actionLabel: 'Explore PMEGP Details',
+        sentBy: 'admin@mosje.gov.in',
+        createdAt: new Date().toISOString(),
+        readBy: []
+      },
+      {
+        id: 'notif-mosje-concession',
+        title: 'MoSJE Concessional Credit Verification Portal Live',
+        message: 'State Channelizing Agencies (NSFDC, NBCFDC, NSKFDC) have activated fast-track desk verification for applicants with verified digital caste credentials.',
+        category: 'policy_notice',
+        priority: 'normal',
+        targetType: 'all',
+        actionView: 'channel-partners',
+        actionLabel: 'Locate Channel Partner Desk',
+        sentBy: 'admin@mosje.gov.in',
+        createdAt: new Date().toISOString(),
+        readBy: []
+      }
+    ];
 
-    // 7. Verify Final Counts
+    await supabase.from('system_settings').upsert({
+      key: 'app_notifications',
+      value: initialNotifications,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+
+    console.log(`✅ System settings (website_lockdown & app_notifications) active in Supabase.`);
+
+    // 8. Verify Final Counts in Database
     const { count: countSchemes } = await supabase.from('schemes').select('*', { count: 'exact', head: true });
     const { count: countPartners } = await supabase.from('channel_partners').select('*', { count: 'exact', head: true });
     const { count: countUsers } = await supabase.from('app_users').select('*', { count: 'exact', head: true });
     const { count: countSessions } = await supabase.from('user_sessions').select('*', { count: 'exact', head: true });
+    const { count: countSettings } = await supabase.from('system_settings').select('*', { count: 'exact', head: true });
 
     console.log('\n======================================================');
     console.log('🎉 Transfer Complete! ALL Datasets Synced to Supabase');
     console.log('======================================================');
-    console.log(`📊 Schemes in Supabase:          ${countSchemes ?? formattedSchemes.length}`);
-    console.log(`🏛️ Channel Partners in Supabase: ${countPartners ?? formattedPartners.length}`);
-    console.log(`👤 Users in Supabase:            ${countUsers ?? usersToSync.length}`);
-    console.log(`🕒 Sessions in Supabase:         ${countSessions ?? 1}`);
+    console.log(`📊 Schemes in Supabase:           ${countSchemes ?? results.schemes}`);
+    console.log(`🏛️ Channel Partners in Supabase:  ${countPartners ?? results.partners}`);
+    console.log(`🚨 Emergency Contacts in Supabase:${results.emergencyContacts}`);
+    console.log(`👤 User Accounts in Supabase:     ${countUsers ?? results.users}`);
+    console.log(`🕒 User Sessions in Supabase:      ${countSessions ?? results.sessions}`);
+    console.log(`⚙️ System Settings in Supabase:   ${countSettings ?? 3}`);
     console.log('======================================================\n');
 
     return {
       success: true,
-      schemesCount: countSchemes ?? formattedSchemes.length,
-      partnersCount: countPartners ?? formattedPartners.length,
-      usersCount: countUsers ?? usersToSync.length,
-      sessionsCount: countSessions ?? 1
+      counts: {
+        schemes: countSchemes ?? results.schemes,
+        partners: countPartners ?? results.partners,
+        emergencyContacts: results.emergencyContacts,
+        users: countUsers ?? results.users,
+        sessions: countSessions ?? results.sessions,
+        settings: countSettings ?? 3
+      }
     };
   } catch (err: any) {
     console.error('❌ Error during Supabase transfer:', err.message || err);

@@ -309,6 +309,25 @@ export async function registerUserInDatabase(user: {
     // ignore
   }
 
+  // Attempt secure server-side registration first
+  try {
+    const apiRes = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: normalizedEmail,
+        name: user.name,
+        password: user.password,
+        role: user.role
+      })
+    });
+    if (apiRes.ok) {
+      return { success: true };
+    }
+  } catch (err) {
+    // Fallback to direct client or local
+  }
+
   const supabase = getSupabaseClient();
   if (!supabase) {
     return { success: true };
@@ -347,6 +366,32 @@ export async function verifyUserInDatabase(
   // Master Admin bypass
   if (normalizedEmail === 'tanmay123@gmail.com' && password === '123@123') {
     return { success: true };
+  }
+
+  // Attempt secure server-side login first (protects credentials and respects strict RLS)
+  try {
+    const apiRes = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: normalizedEmail,
+        password,
+        role
+      })
+    });
+    const apiJson = await apiRes.json();
+    if (apiRes.ok && apiJson.success) {
+      return { success: true };
+    }
+    if (apiJson.isTerminated) {
+      return {
+        success: false,
+        isTerminated: true,
+        terminatedReason: apiJson.terminatedReason
+      };
+    }
+  } catch (err) {
+    // Fallback
   }
 
   const supabase = getSupabaseClient();

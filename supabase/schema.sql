@@ -129,15 +129,61 @@ INSERT INTO system_settings (key, value)
 VALUES ('website_lockdown', '{"isLocked": false, "reason": ""}'::jsonb)
 ON CONFLICT (key) DO NOTHING;
 
+-- 7. EMERGENCY CONTACTS TABLE (Official Government Escalation Desks & Helplines)
+CREATE TABLE IF NOT EXISTS emergency_contacts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  designation TEXT NOT NULL,
+  department TEXT NOT NULL,
+  tier TEXT NOT NULL, -- 'sos_helpline' | 'national_apex' | 'state_nodal' | 'district_grievance'
+  state TEXT NOT NULL,
+  district TEXT,
+  phone TEXT NOT NULL,
+  alternate_phone TEXT,
+  email TEXT NOT NULL,
+  office_address TEXT,
+  operating_hours TEXT,
+  escalation_scope TEXT,
+  official_portal TEXT,
+  is_24x7 BOOLEAN DEFAULT FALSE,
+  priority_badge TEXT,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now())
+);
+
+CREATE INDEX IF NOT EXISTS idx_emergency_contacts_tier ON emergency_contacts(tier);
+CREATE INDEX IF NOT EXISTS idx_emergency_contacts_state ON emergency_contacts(state);
+
+-- 8. APP NOTIFICATIONS TABLE (Admin Broadcasts & Scheme Alerts)
+CREATE TABLE IF NOT EXISTS app_notifications (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  category TEXT NOT NULL,
+  priority TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_recipient TEXT,
+  target_recipient_name TEXT,
+  action_view TEXT,
+  action_label TEXT,
+  sent_by TEXT NOT NULL,
+  read_by JSONB DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now())
+);
+
 -- ==============================================================================
--- ROW LEVEL SECURITY (RLS) POLICIES
+-- ROW LEVEL SECURITY (RLS) POLICIES (HARDENED ZERO-TRUST)
 -- ==============================================================================
 ALTER TABLE schemes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE channel_partners ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE applicant_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_sessions ENABLE ROW LEVEL SECURITY;
--- Drop existing policies if they already exist to allow clean re-runs
+ALTER TABLE system_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emergency_contacts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app_notifications ENABLE ROW LEVEL SECURITY;
+
+-- Clean up any previous permissive policies
 DROP POLICY IF EXISTS "Public Read Access for Schemes" ON schemes;
 DROP POLICY IF EXISTS "Public Read Access for Channel Partners" ON channel_partners;
 DROP POLICY IF EXISTS "Full Access Schemes" ON schemes;
@@ -147,29 +193,59 @@ DROP POLICY IF EXISTS "Full Access Applicant Profiles" ON applicant_profiles;
 DROP POLICY IF EXISTS "Full Access User Sessions" ON user_sessions;
 DROP POLICY IF EXISTS "Full Access System Settings" ON system_settings;
 
--- Allow public read access to verified schemes and channel partners
-CREATE POLICY "Public Read Access for Schemes" ON schemes
-  FOR SELECT USING (true);
+-- Public Read-Only for Schemes, Channel Partners, and Emergency Contacts
+CREATE POLICY "Public Read Schemes" ON schemes
+  FOR SELECT TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Public Read Access for Channel Partners" ON channel_partners
-  FOR SELECT USING (true);
+CREATE POLICY "Service Role Full Access Schemes" ON schemes
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
 
--- Allow full read/write for all client apps (using anon key) and service role
-CREATE POLICY "Full Access Schemes" ON schemes
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public Read Channel Partners" ON channel_partners
+  FOR SELECT TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Full Access Channel Partners" ON channel_partners
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Service Role Full Access Channel Partners" ON channel_partners
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
 
-CREATE POLICY "Full Access App Users" ON app_users
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public Read Emergency Contacts" ON emergency_contacts
+  FOR SELECT TO anon, authenticated
+  USING (true);
 
-CREATE POLICY "Full Access Applicant Profiles" ON applicant_profiles
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Service Role Full Access Emergency Contacts" ON emergency_contacts
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
 
-CREATE POLICY "Full Access User Sessions" ON user_sessions
-  FOR ALL USING (true) WITH CHECK (true);
+-- STRICT PRIVACY: App Users, Applicant Profiles, and User Sessions
+-- Only the backend server (service_role) has access. Anon users CANNOT dump passwords or profiles!
+CREATE POLICY "Service Role Full Access App Users" ON app_users
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
 
-CREATE POLICY "Full Access System Settings" ON system_settings
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Service Role Full Access Applicant Profiles" ON applicant_profiles
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
+
+CREATE POLICY "Service Role Full Access User Sessions" ON user_sessions
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
+
+-- System Settings: Public can read non-sensitive status (lockdown), mutations restricted to service_role
+CREATE POLICY "Public Read System Settings" ON system_settings
+  FOR SELECT TO anon, authenticated
+  USING (key IN ('website_lockdown', 'emergency_contacts'));
+
+CREATE POLICY "Service Role Full Access System Settings" ON system_settings
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
+
+CREATE POLICY "Public Read App Notifications" ON app_notifications
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
+CREATE POLICY "Service Role Full Access App Notifications" ON app_notifications
+  FOR ALL TO service_role
+  USING (true) WITH CHECK (true);
 
