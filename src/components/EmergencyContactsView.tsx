@@ -103,14 +103,14 @@ export const EmergencyContactsView: React.FC<EmergencyContactsViewProps> = ({
       {/* Header Section */}
       <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#EBE8E0] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF9F6] text-[#556358] border border-[#EBE8E0] text-xs font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FAF9F6] text-[#556358] border border-[#EBE8E0] text-xs font-semibold">
             <Building2 className="w-3.5 h-3.5 text-[#467A63]" />
             <span>Statutory Redressal & Support Directory</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#36453B]">
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-serif font-bold tracking-tight text-[#36453B] leading-tight">
             Emergency Contacts & Official Grievance Directory
           </h1>
-          <p className="text-xs sm:text-sm text-[#556358] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#556358] leading-relaxed">
             Direct escalation channels for entrepreneurs and marginalized applicants facing unlawful loan rejection, collateral extortion, subsidy denial, or procedural delays. Directly reach Central Ministry directors, State Channelizing Agencies (SCAs), and RBI Banking Ombudsmen.
           </p>
         </div>
@@ -118,10 +118,10 @@ export const EmergencyContactsView: React.FC<EmergencyContactsViewProps> = ({
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="tel:14566"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#36453B] hover:bg-[#27322B] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#36453B] hover:bg-[#27322B] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
             title="Call Ministry of Social Justice & Empowerment 24x7 Helpline"
           >
-            <PhoneCall className="w-3.5 h-3.5 text-[#E87A3E]" />
+            <PhoneCall className="w-4 h-4 text-[#E87A3E]" />
             <span>National MoSJE Desk: 14566</span>
           </a>
         </div>
@@ -161,11 +161,11 @@ export const EmergencyContactsView: React.FC<EmergencyContactsViewProps> = ({
             className="bg-white rounded-xl border border-[#EBE8E0] hover:border-[#CAD6CF] p-3.5 flex items-center justify-between gap-3 shadow-2xs hover:shadow-xs transition-all group cursor-pointer"
           >
             <div className="min-w-0">
-              <span className="text-[11px] font-semibold text-[#556358] block truncate">{sos.title}</span>
-              <div className="text-base font-semibold text-[#36453B] mt-0.5 group-hover:text-[#467A63] transition-colors flex items-center gap-1.5">
+              <span className="text-xs sm:text-[13px] font-bold text-[#556358] block truncate">{sos.title}</span>
+              <div className="text-lg sm:text-xl font-bold text-[#36453B] mt-0.5 group-hover:text-[#467A63] transition-colors flex items-center gap-1.5">
                 <span>{sos.number}</span>
               </div>
-              <span className="text-[10px] text-[#7A877E] block truncate mt-0.5">{sos.label}</span>
+              <span className="text-[11px] text-[#7A877E] block truncate mt-0.5">{sos.label}</span>
             </div>
             <div className="w-8 h-8 rounded-lg bg-[#FAF9F6] border border-[#EBE8E0] group-hover:border-[#CAD6CF] flex items-center justify-center text-[#467A63] shrink-0 transition-colors">
               <sos.icon className="w-3.5 h-3.5" />
@@ -294,13 +294,13 @@ export const EmergencyContactsView: React.FC<EmergencyContactsViewProps> = ({
 
                 {/* Officer / Authority Info */}
                 <div>
-                  <h3 className="font-serif font-medium text-base text-[#36453B] leading-snug">
+                  <h3 className="font-serif font-bold text-lg sm:text-xl md:text-[22px] text-[#36453B] leading-snug">
                     {contact.name}
                   </h3>
-                  <p className="text-xs font-semibold text-[#467A63] mt-0.5">
+                  <p className="text-xs sm:text-sm font-semibold text-[#467A63] mt-1">
                     {contact.designation}
                   </p>
-                  <p className="text-xs text-[#556358] mt-1 leading-snug">
+                  <p className="text-xs sm:text-[13px] text-[#556358] mt-1 leading-snug">
                     {contact.department}
                   </p>
                 </div>

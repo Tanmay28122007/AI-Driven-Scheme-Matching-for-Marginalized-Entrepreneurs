@@ -672,10 +672,10 @@ export function App() {
                 className="h-10 sm:h-12 w-auto object-contain drop-shadow-xs transition-transform duration-200 group-hover:scale-105" 
               />
               <div className="flex flex-col text-left leading-tight hidden xs:flex sm:flex">
-                <span className="font-serif font-bold text-[11px] sm:text-xs text-[#2A372E] tracking-tight">
+                <span className="font-serif font-bold text-xs sm:text-sm text-[#2A372E] tracking-tight">
                   भारत सरकार
                 </span>
-                <span className="text-[9px] font-semibold text-[#5A6B5F] tracking-wider uppercase">
+                <span className="text-[10px] sm:text-[11px] font-semibold text-[#5A6B5F] tracking-wider uppercase">
                   Govt. of India
                 </span>
               </div>
@@ -684,20 +684,20 @@ export function App() {
             {/* Logo & Platform Name */}
             <button 
               onClick={handleHomeOrLogoClick} 
-              className="flex items-center gap-2.5 text-left group cursor-pointer"
+              className="flex items-center gap-3 text-left group cursor-pointer"
               title={loggedInEmail ? "Go to Government Schemes" : "Go to Home"}
             >
-              <div className="w-9 h-9 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs">
-                <Sunrise className="w-5 h-5 text-[#E87A3E] group-hover:text-white transition-colors" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs">
+                <Sunrise className="w-6 h-6 text-[#E87A3E] group-hover:text-white transition-colors" />
               </div>
               <div>
-                <div className="font-serif font-bold text-base sm:text-lg text-[#36453B] leading-tight flex items-center gap-2">
-                  <span>SahayAI</span>
-                  <span className="hidden sm:inline-block text-[10px] font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2 py-0.5 rounded border border-[#D5E2D9]">
+                <div className="font-serif font-bold text-xl sm:text-2xl md:text-[26px] text-[#36453B] leading-none flex items-center gap-2.5">
+                  <span className="tracking-tight">SahayAI</span>
+                  <span className="hidden sm:inline-block text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2.5 py-0.5 rounded-md border border-[#D5E2D9]">
                     MoSJE OS
                   </span>
                 </div>
-                <div className="text-[10px] text-[#7A877E] font-medium hidden md:block">
+                <div className="text-xs sm:text-[13px] text-[#5A6B5F] font-medium hidden md:block mt-1">
                   Digital Scheme Matching & Loan Navigator
                 </div>
               </div>
