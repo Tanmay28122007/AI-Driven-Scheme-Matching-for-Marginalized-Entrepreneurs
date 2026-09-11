@@ -191,11 +191,32 @@ export function App() {
   const renderCurrentView = () => {
     switch (currentView) {
       case 'schemes-directory':
+        if (!loggedInEmail) {
+          return (
+            <LoginView 
+              role="Applicant" 
+              onBack={() => setCurrentView('home')} 
+              onLoginSuccess={(email, profile) => {
+                handleLoginSuccess(email, 'Applicant', profile);
+                setCurrentView('schemes-directory');
+              }}
+              onNavigateRegister={() => setCurrentView('register-applicant')}
+            />
+          );
+        }
         return (
           <SchemesDirectoryView 
             onBack={() => {
-              if (applicantData) setCurrentView('scheme-recommendations');
+              if (userRole === 'Admin') setCurrentView('admin-dashboard');
+              else if (applicantData) setCurrentView('scheme-recommendations');
               else setCurrentView('home');
+            }}
+            onSelectSchemeForCalculator={(_scheme) => {
+              setCurrentView('finance-lounge');
+            }}
+            onSelectSchemeForPartners={(scheme) => {
+              setSelectedSchemeForPartner(scheme);
+              setCurrentView('channel-partners');
             }}
             onStartAssessment={() => {
               if (loggedInEmail && userRole === 'Applicant') {
@@ -204,9 +225,7 @@ export function App() {
                 setCurrentView('login-applicant');
               }
             }}
-            onSelectSchemeForCalculator={(_scheme) => {
-              setCurrentView('finance-lounge');
-            }}
+            currentLanguage={currentLanguage}
           />
         );
       case 'scheme-recommendations':
@@ -231,6 +250,19 @@ export function App() {
           )
         );
       case 'channel-partners':
+        if (!loggedInEmail) {
+          return (
+            <LoginView 
+              role="Applicant" 
+              onBack={() => setCurrentView('home')} 
+              onLoginSuccess={(email, profile) => {
+                handleLoginSuccess(email, 'Applicant', profile);
+                setCurrentView('channel-partners');
+              }}
+              onNavigateRegister={() => setCurrentView('register-applicant')}
+            />
+          );
+        }
         return (
           <ChannelPartnersView 
             initialScheme={selectedSchemeForPartner}
@@ -238,7 +270,8 @@ export function App() {
             applicantState={applicantData?.locationState}
             applicantDistrict={applicantData?.locationDistrict}
             onBack={() => {
-              if (applicantData) setCurrentView('scheme-recommendations');
+              if (userRole === 'Admin') setCurrentView('admin-dashboard');
+              else if (applicantData) setCurrentView('scheme-recommendations');
               else setCurrentView('home');
             }}
           />
@@ -456,35 +489,37 @@ export function App() {
               </button>
             </div>
 
-            {/* All-India Scheme Explorer Banner (Open to All) */}
-            <div className="w-full max-w-4xl mt-12 bg-gradient-to-r from-[#FAF9F5] via-[#F3EFE6] to-[#EAE3D2] border border-[#DDD4C4] hover:border-[#E87A3E] rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm hover:shadow-xl transition-all duration-300 group">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#36453B] text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-110 group-hover:bg-[#E87A3E] transition-all duration-300">
-                  <Compass className="w-7 h-7 text-[#FAF9F6]" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                      Open to All States & Municipalities
-                    </span>
-                    <span className="text-xs font-bold text-[#A85832]">36+ Verified Schemes</span>
+            {/* All-India Scheme Explorer Banner (Only visible when logged in as Applicant or Admin) */}
+            {Boolean(loggedInEmail) && (
+              <div className="w-full max-w-4xl mt-12 bg-gradient-to-r from-[#FAF9F5] via-[#F3EFE6] to-[#EAE3D2] border border-[#DDD4C4] hover:border-[#E87A3E] rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm hover:shadow-xl transition-all duration-300 group">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-[#36453B] text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-110 group-hover:bg-[#E87A3E] transition-all duration-300">
+                    <Compass className="w-7 h-7 text-[#FAF9F6]" />
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#36453B]">
-                    All-India Schemes Directory
-                  </h3>
-                  <p className="text-sm text-[#5A6B5F] mt-1 max-w-xl">
-                    Browse Central Open Schemes (PMEGP, MUDRA, PM Vishwakarma, PM SVANidhi), state-level capital subsidies, and town vendor credit. No login required.
-                  </p>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        Open to All States & Municipalities
+                      </span>
+                      <span className="text-xs font-bold text-[#A85832]">36+ Verified Schemes</span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#36453B]">
+                      All-India Schemes Directory
+                    </h3>
+                    <p className="text-sm text-[#5A6B5F] mt-1 max-w-xl">
+                      Browse Central Open Schemes (PMEGP, MUDRA, PM Vishwakarma, PM SVANidhi), state-level capital subsidies, and town vendor credit.
+                    </p>
+                  </div>
                 </div>
+                <button
+                  onClick={() => setCurrentView('schemes-directory')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-xl hover:shadow-[#36453B]/20 transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
+                >
+                  <span>Explore Directory</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
               </div>
-              <button
-                onClick={() => setCurrentView('schemes-directory')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-xl hover:shadow-[#36453B]/20 transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
-              >
-                <span>Explore Directory</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
+            )}
 
             {/* Bottom Logo Mark */}
             <div className="mt-20 flex flex-col items-center justify-center text-[#A3A8A4] hover:text-[#36453B] transition-all duration-300 group cursor-default">
@@ -571,34 +606,39 @@ export function App() {
               <span>Home</span>
             </button>
 
-            <button
-              onClick={() => setCurrentView('channel-partners')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                currentView === 'channel-partners'
-                  ? 'bg-[#36453B] text-white shadow-xs'
-                  : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
-              }`}
-              title="Google Maps Verified Partner Locator & Routing"
-            >
-              <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" />
-              <span className="hidden sm:inline">Partner Map</span>
-              <span className="sm:hidden">Partners</span>
-            </button>
+            {/* Partner Map & Schemes Directory: Only visible when logged in as Applicant or Admin */}
+            {Boolean(loggedInEmail) && (
+              <>
+                <button
+                  onClick={() => setCurrentView('channel-partners')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    currentView === 'channel-partners'
+                      ? 'bg-[#36453B] text-white shadow-xs'
+                      : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
+                  }`}
+                  title="Google Maps Verified Partner Locator & Routing"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" />
+                  <span className="hidden sm:inline">Partner Map</span>
+                  <span className="sm:hidden">Partners</span>
+                </button>
 
-            <button
-              onClick={() => setCurrentView('schemes-directory')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                currentView === 'schemes-directory'
-                  ? 'bg-[#36453B] text-white shadow-xs'
-                  : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
-              }`}
-              title="Explore 36+ National, State, and District Schemes"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#E87A3E]" />
-              <span className="hidden sm:inline">Schemes Directory</span>
-              <span className="sm:hidden">Directory</span>
-              <span className="text-[10px] bg-[#E87A3E]/15 text-[#A85832] font-bold px-1.5 py-0.5 rounded-full border border-[#E87A3E]/30">36+</span>
-            </button>
+                <button
+                  onClick={() => setCurrentView('schemes-directory')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    currentView === 'schemes-directory'
+                      ? 'bg-[#36453B] text-white shadow-xs'
+                      : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
+                  }`}
+                  title="Explore 36+ National, State, and District Schemes"
+                >
+                  <Compass className="w-3.5 h-3.5 text-[#E87A3E]" />
+                  <span className="hidden sm:inline">Schemes Directory</span>
+                  <span className="sm:hidden">Directory</span>
+                  <span className="text-[10px] bg-[#E87A3E]/15 text-[#A85832] font-bold px-1.5 py-0.5 rounded-full border border-[#E87A3E]/30">36+</span>
+                </button>
+              </>
+            )}
 
             <button
               onClick={() => {
