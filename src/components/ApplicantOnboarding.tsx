@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
-import { ArrowRight, Save, Info, AlertCircle } from 'lucide-react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { ArrowRight, Save, Info, AlertCircle, ChevronDown, Check, MapPin, Building } from 'lucide-react';
+import { 
+  ALL_STATES_AND_UTS, 
+  getCitiesForState, 
+  getDistrictsForState 
+} from '../data/indianLocationsData';
 
 export type ApplicantFormData = {
   fullName: string;
@@ -53,9 +58,72 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
     currentBusinessExperience: 'No experience'
   });
 
+  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
+  const [isDistrictDropdownOpen, setIsDistrictDropdownOpen] = useState(false);
+  const cityDropdownRef = useRef<HTMLDivElement>(null);
+  const districtDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Available cities for currently selected state
+  const availableCities = useMemo(() => {
+    return getCitiesForState(formData.locationState);
+  }, [formData.locationState]);
+
+  // Available districts for currently selected state
+  const availableDistricts = useMemo(() => {
+    return getDistrictsForState(formData.locationState);
+  }, [formData.locationState]);
+
+  // Live filter cities based on what user has typed (e.g. "ko" matches "Karol Bagh", "Connaught Place", "Kotla", "Kondli", etc.)
+  const filteredCities = useMemo(() => {
+    if (!formData.locationCity || !formData.locationCity.trim()) {
+      return availableCities;
+    }
+    const q = formData.locationCity.trim().toLowerCase();
+    return availableCities.filter(c => c.toLowerCase().includes(q));
+  }, [availableCities, formData.locationCity]);
+
+  // Live filter districts based on what user has typed
+  const filteredDistricts = useMemo(() => {
+    if (!formData.locationDistrict || !formData.locationDistrict.trim()) {
+      return availableDistricts;
+    }
+    const q = formData.locationDistrict.trim().toLowerCase();
+    return availableDistricts.filter(d => d.toLowerCase().includes(q));
+  }, [availableDistricts, formData.locationDistrict]);
+
+  // Close dropdowns on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (cityDropdownRef.current && !cityDropdownRef.current.contains(e.target as Node)) {
+        setIsCityDropdownOpen(false);
+      }
+      if (districtDropdownRef.current && !districtDropdownRef.current.contains(e.target as Node)) {
+        setIsDistrictDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleStateChange = (stateVal: string) => {
+    setFormData(prev => {
+      const isDifferent = prev.locationState.trim().toLowerCase() !== stateVal.trim().toLowerCase();
+      return {
+        ...prev,
+        locationState: stateVal,
+        locationDistrict: isDifferent ? '' : prev.locationDistrict,
+        locationCity: isDifferent ? '' : prev.locationCity
+      };
+    });
+    // Auto-open city list as soon as state is chosen so all cities in that state are immediately visible!
+    if (stateVal) {
+      setTimeout(() => setIsCityDropdownOpen(true), 120);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -194,46 +262,253 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
 
             {/* 14. Business Location */}
             <div className="md:col-span-2 mt-2">
-              <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-3">14. Enterprise Location (State, District, City/Sub-Town) *</label>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider">
+                  14. Enterprise Location (State, District, City/Sub-Town) *
+                </label>
+                {formData.locationState && availableCities.length > 0 && (
+                  <span className="text-[11px] font-bold text-[#467A63] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                    <Check className="w-3 h-3 text-emerald-600" />
+                    <span>{availableCities.length} Cities in {formData.locationState} Ready</span>
+                  </span>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
+                {/* 1. STATE */}
+                <div className="relative">
                   <input
                     type="text"
                     name="locationState"
                     required
-                    list="indian-states-list"
+                    list="all-indian-states-list"
+                    autoComplete="off"
                     value={formData.locationState}
-                    onChange={handleChange}
-                    placeholder="Select or Type State"
-                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]"
+                    onChange={(e) => handleStateChange(e.target.value)}
+                    placeholder="Select or Type State *"
+                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B] font-medium placeholder:font-normal"
                   />
-                  <datalist id="indian-states-list">
-                    <option value="Andhra Pradesh" />
-                    <option value="Assam" />
-                    <option value="Bihar" />
-                    <option value="Chhattisgarh" />
-                    <option value="Delhi" />
-                    <option value="Gujarat" />
-                    <option value="Haryana" />
-                    <option value="Himachal Pradesh" />
-                    <option value="Jharkhand" />
-                    <option value="Karnataka" />
-                    <option value="Kerala" />
-                    <option value="Madhya Pradesh" />
-                    <option value="Maharashtra" />
-                    <option value="Odisha" />
-                    <option value="Punjab" />
-                    <option value="Rajasthan" />
-                    <option value="Tamil Nadu" />
-                    <option value="Telangana" />
-                    <option value="Uttar Pradesh" />
-                    <option value="Uttarakhand" />
-                    <option value="West Bengal" />
+                  <datalist id="all-indian-states-list">
+                    {ALL_STATES_AND_UTS.map(st => (
+                      <option key={st} value={st} />
+                    ))}
                   </datalist>
                 </div>
-                <input type="text" name="locationDistrict" required value={formData.locationDistrict} onChange={handleChange} placeholder="District (e.g. Pune, Lucknow)" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
-                <input type="text" name="locationCity" required value={formData.locationCity} onChange={handleChange} placeholder="City / Sub-Town / Village" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
-                <input type="text" name="locationPin" required value={formData.locationPin} onChange={handleChange} placeholder="PIN Code (e.g. 411001)" className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B]" />
+
+                {/* 2. DISTRICT (State-Linked) */}
+                <div className="relative" ref={districtDropdownRef}>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      name="locationDistrict"
+                      required
+                      list="state-districts-list"
+                      autoComplete="off"
+                      value={formData.locationDistrict}
+                      onChange={(e) => {
+                        handleChange(e);
+                        setIsDistrictDropdownOpen(true);
+                      }}
+                      onFocus={() => {
+                        if (formData.locationState && availableDistricts.length > 0) {
+                          setIsDistrictDropdownOpen(true);
+                        }
+                      }}
+                      disabled={!formData.locationState}
+                      placeholder={
+                        formData.locationState 
+                          ? (availableDistricts.length > 0 ? `District in ${formData.locationState}` : "District (e.g. Pune)")
+                          : "Select State First"
+                      }
+                      className="w-full pl-4 pr-9 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B] disabled:opacity-50 disabled:cursor-not-allowed font-medium placeholder:font-normal"
+                    />
+                    {formData.locationState && availableDistricts.length > 0 && (
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => setIsDistrictDropdownOpen(prev => !prev)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-[#36453B] transition-colors cursor-pointer"
+                        title={`View all ${availableDistricts.length} districts in ${formData.locationState}`}
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isDistrictDropdownOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    )}
+                  </div>
+
+                  <datalist id="state-districts-list">
+                    {availableDistricts.map(dist => (
+                      <option key={dist} value={dist} />
+                    ))}
+                  </datalist>
+
+                  {/* Dropdown for Districts */}
+                  {isDistrictDropdownOpen && formData.locationState && availableDistricts.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-[#EBE8E0] shadow-xl z-50 overflow-hidden animate-fadeIn max-h-60 flex flex-col">
+                      <div className="p-2.5 bg-[#FAF9F6] border-b border-[#EBE8E0] flex items-center justify-between text-[11px] font-bold text-[#5A6B5F]">
+                        <span>🏛️ Districts in {formData.locationState} ({filteredDistricts.length})</span>
+                        <button
+                          type="button"
+                          onClick={() => setIsDistrictDropdownOpen(false)}
+                          className="text-gray-400 hover:text-gray-700 font-bold px-1 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      <div className="overflow-y-auto p-1.5 divide-y divide-[#F5F2EC]">
+                        {filteredDistricts.length === 0 ? (
+                          <div className="p-3 text-center text-xs text-gray-400">
+                            <div>No exact district match for "{formData.locationDistrict}"</div>
+                            <button
+                              type="button"
+                              onClick={() => setIsDistrictDropdownOpen(false)}
+                              className="mt-1 text-xs text-[#36453B] font-bold underline cursor-pointer"
+                            >
+                              Use custom: "{formData.locationDistrict}"
+                            </button>
+                          </div>
+                        ) : (
+                          filteredDistricts.map(dist => (
+                            <button
+                              key={dist}
+                              type="button"
+                              onClick={() => {
+                                setFormData(prev => ({ ...prev, locationDistrict: dist }));
+                                setIsDistrictDropdownOpen(false);
+                              }}
+                              className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                                formData.locationDistrict.toLowerCase() === dist.toLowerCase()
+                                  ? 'bg-[#36453B] text-white'
+                                  : 'text-[#36453B] hover:bg-[#FAF9F6]'
+                              }`}
+                            >
+                              <span>{dist}</span>
+                              {formData.locationDistrict.toLowerCase() === dist.toLowerCase() && (
+                                <Check className="w-3.5 h-3.5 text-white" />
+                              )}
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. CITY / SUB-TOWN (State-Linked: All cities appear as soon as state is chosen) */}
+                <div className="relative" ref={cityDropdownRef}>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      name="locationCity"
+                      required
+                      list="state-cities-list"
+                      autoComplete="off"
+                      value={formData.locationCity}
+                      onChange={(e) => {
+                        handleChange(e);
+                        setIsCityDropdownOpen(true);
+                      }}
+                      onFocus={() => {
+                        if (formData.locationState && availableCities.length > 0) {
+                          setIsCityDropdownOpen(true);
+                        }
+                      }}
+                      disabled={!formData.locationState}
+                      placeholder={
+                        formData.locationState
+                          ? `City in ${formData.locationState} (${availableCities.length})`
+                          : "Select State First"
+                      }
+                      className="w-full pl-4 pr-9 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B] disabled:opacity-50 disabled:cursor-not-allowed font-medium placeholder:font-normal"
+                    />
+                    {formData.locationState && availableCities.length > 0 && (
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => setIsCityDropdownOpen(prev => !prev)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-[#36453B] transition-colors cursor-pointer"
+                        title={`View all ${availableCities.length} cities in ${formData.locationState}`}
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCityDropdownOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    )}
+                  </div>
+
+                  <datalist id="state-cities-list">
+                    {availableCities.map(city => (
+                      <option key={city} value={city} />
+                    ))}
+                  </datalist>
+
+                  {/* Interactive Dropdown for Cities */}
+                  {isCityDropdownOpen && formData.locationState && availableCities.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-[#EBE8E0] shadow-2xl z-50 overflow-hidden animate-fadeIn max-h-64 flex flex-col ring-1 ring-black/5">
+                      <div className="p-2.5 bg-[#FAF9F6] border-b border-[#EBE8E0] flex items-center justify-between text-[11px] font-bold text-[#5A6B5F]">
+                        <span>🏙️ Cities in {formData.locationState} ({filteredCities.length})</span>
+                        <button
+                          type="button"
+                          onClick={() => setIsCityDropdownOpen(false)}
+                          className="text-gray-400 hover:text-gray-700 font-bold px-1 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      <div className="overflow-y-auto p-1.5 divide-y divide-[#F5F2EC]">
+                        {filteredCities.length === 0 ? (
+                          <div className="p-3 text-center text-xs text-gray-400">
+                            <div>No exact city match for "{formData.locationCity}"</div>
+                            <button
+                              type="button"
+                              onClick={() => setIsCityDropdownOpen(false)}
+                              className="mt-1.5 text-xs text-[#36453B] font-bold underline cursor-pointer"
+                            >
+                              Use custom city: "{formData.locationCity}"
+                            </button>
+                          </div>
+                        ) : (
+                          filteredCities.map((city) => (
+                            <button
+                              key={city}
+                              type="button"
+                              onClick={() => {
+                                setFormData(prev => ({
+                                  ...prev,
+                                  locationCity: city
+                                }));
+                                setIsCityDropdownOpen(false);
+                              }}
+                              className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                                formData.locationCity.toLowerCase() === city.toLowerCase()
+                                  ? 'bg-[#36453B] text-white'
+                                  : 'text-[#36453B] hover:bg-[#FAF9F6]'
+                              }`}
+                            >
+                              <span>{city}</span>
+                              {formData.locationCity.toLowerCase() === city.toLowerCase() && (
+                                <Check className="w-3.5 h-3.5 text-white" />
+                              )}
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. PIN CODE */}
+                <div>
+                  <input
+                    type="text"
+                    name="locationPin"
+                    required
+                    maxLength={6}
+                    value={formData.locationPin}
+                    onChange={handleChange}
+                    placeholder="PIN Code (e.g. 110001)"
+                    className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#36453B] text-sm text-[#36453B] font-medium placeholder:font-normal"
+                  />
+                </div>
               </div>
             </div>
           </div>
