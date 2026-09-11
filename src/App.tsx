@@ -707,7 +707,7 @@ export function App() {
           {/* Navigation Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* National Initiative Pill */}
-            <div className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#FAF9F5] border border-[#EBE8E0] text-[11px] font-semibold text-[#5A6B5F] shadow-2xs" title="Republic of India National Initiative">
+            <div className="hidden 2xl:flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#FAF9F5] border border-[#EBE8E0] text-[11px] font-semibold text-[#5A6B5F] shadow-2xs" title="Republic of India National Initiative">
               <img src="/indian-flag.svg" alt="Flag of India" className="w-4 h-2.5 rounded-xs object-cover shadow-xs border border-black/10" />
               <span>India Schemes</span>
             </div>
@@ -993,7 +993,7 @@ export function App() {
           <img src="/indian-flag.svg" alt="Flag of India" className="w-5 h-3.5 rounded-xs object-cover shadow-xs opacity-90 border border-white/20" />
         </div>
         <span className="text-xs sm:text-sm text-slate-300">
-          2026 © SahayAI Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs
+          2026 SahayAI Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs
         </span>
       </footer>
     </div>
