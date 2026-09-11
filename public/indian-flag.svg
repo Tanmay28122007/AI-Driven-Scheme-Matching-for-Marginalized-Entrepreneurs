@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <path fill="#FF9933" d="M0 0h900v200H0z"/>
+  <path fill="#FFFFFF" d="M0 200h900v200H0z"/>
+  <path fill="#138808" d="M0 400h900v200H0z"/>
+  <g transform="translate(450 300)">
+    <circle r="80" fill="none" stroke="#000080" stroke-width="6.5"/>
+    <circle r="16" fill="#000080"/>
+    <g id="spokes">
+      <g id="spoke4">
+        <g id="spoke2">
+          <line x1="0" y1="-80" x2="0" y2="80" stroke="#000080" stroke-width="3.5"/>
+          <line x1="-80" y1="0" x2="80" y2="0" stroke="#000080" stroke-width="3.5"/>
+        </g>
+        <g transform="rotate(45)">
+          <line x1="0" y1="-80" x2="0" y2="80" stroke="#000080" stroke-width="3.5"/>
+          <line x1="-80" y1="0" x2="80" y2="0" stroke="#000080" stroke-width="3.5"/>
+        </g>
+      </g>
+      <g transform="rotate(15)">
+        <use href="#spoke4"/>
+      </g>
+      <g transform="rotate(30)">
+        <use href="#spoke4"/>
+      </g>
+    </g>
+  </g>
+</svg>
