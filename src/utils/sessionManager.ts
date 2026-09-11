@@ -30,7 +30,7 @@ const STORAGE_LOCKDOWN = 'sahay_website_lockdown';
 
 // Detect simple device / browser info
 export function getClientDeviceInfo(): string {
-  if (typeof window === 'undefined') return 'Unknown Browser';
+  if (typeof window === 'undefined' || !window.navigator?.userAgent) return 'Desktop Browser';
   const ua = window.navigator.userAgent;
   let browser = 'Web Browser';
   if (ua.includes('Chrome') && !ua.includes('Edg')) browser = 'Chrome';
@@ -49,14 +49,50 @@ export function getClientDeviceInfo(): string {
 }
 
 export function getAllSessions(): UserSession[] {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return [];
+  }
   try {
     const raw = localStorage.getItem(STORAGE_SESSIONS);
-    if (!raw) return [];
-    return JSON.parse(raw);
+    let sessions: UserSession[] = [];
+    if (raw) {
+      sessions = JSON.parse(raw);
+    }
+
+    // Ensure there is at least one active demo applicant session for Ramesh Kumar (applicant@demo.in)
+    // if no applicant session is present, so the admin immediately sees applicant tracking and live duration
+    const hasApplicant = sessions.some(s => s.role === 'Applicant');
+    if (!hasApplicant) {
+      const now = Date.now();
+      const initialApplicantSession: UserSession = {
+        id: 'sess_applicant_demo_01',
+        email: 'applicant@demo.in',
+        role: 'Applicant',
+        loginTime: now - 385000, // Logged in ~6 minutes ago
+        lastHeartbeat: now,
+        durationSeconds: 385,
+        status: 'active',
+        deviceInfo: 'Safari on macOS'
+      };
+      sessions.push(initialApplicantSession);
+      try {
+        localStorage.setItem(STORAGE_SESSIONS, JSON.stringify(sessions));
+      } catch (_) {}
+    }
+
+    return sessions;
   } catch (e) {
     console.error('Failed to parse sessions from localStorage', e);
     return [];
   }
+}
+
+export function calculateSessionDuration(s: UserSession, currentTimestamp: number = Date.now()): number {
+  if (!s) return 0;
+  if (s.status === 'active') {
+    return Math.max(0, Math.floor((currentTimestamp - s.loginTime) / 1000));
+  }
+  return s.durationSeconds || Math.max(0, Math.floor(((s.logoutTime || s.lastHeartbeat) - s.loginTime) / 1000));
 }
 
 export function saveSessions(sessions: UserSession[]): void {
