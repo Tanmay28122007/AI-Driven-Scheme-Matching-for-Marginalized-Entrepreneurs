@@ -656,11 +656,11 @@ export function App() {
         </div>
       </div>
 
-      {/* Top Main Navigation Header Bar */}
-      <header className="bg-white/95 backdrop-blur-md border-b border-[#EBE8E0] sticky top-0 z-40 px-4 sm:px-6 lg:px-8 py-3 shadow-xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      {/* Top Navbar */}
+      <header className="bg-white/95 backdrop-blur-md border-b border-[#EBE8E0] sticky top-0 z-40 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 shadow-xs">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto">
           {/* Left Corner: National Emblem of India + SahayAI Brand */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
             {/* Official State Emblem of India */}
             <div 
               className="flex items-center gap-2 sm:gap-2.5 pr-2.5 sm:pr-3.5 border-r border-[#EBE8E0] shrink-0 group cursor-default" 
@@ -672,10 +672,10 @@ export function App() {
                 className="h-10 sm:h-12 w-auto object-contain drop-shadow-xs transition-transform duration-200 group-hover:scale-105" 
               />
               <div className="flex flex-col text-left leading-tight hidden xs:flex sm:flex">
-                <span className="font-serif font-bold text-xs sm:text-sm text-[#2A372E] tracking-tight">
+                <span className="font-serif font-bold text-xs sm:text-sm text-[#2A372E] tracking-tight whitespace-nowrap">
                   भारत सरकार
                 </span>
-                <span className="text-[10px] sm:text-[11px] font-semibold text-[#5A6B5F] tracking-wider uppercase">
+                <span className="text-[10px] sm:text-[11px] font-semibold text-[#5A6B5F] tracking-wider uppercase whitespace-nowrap">
                   Govt. of India
                 </span>
               </div>
@@ -684,20 +684,20 @@ export function App() {
             {/* Logo & Platform Name */}
             <button 
               onClick={handleHomeOrLogoClick} 
-              className="flex items-center gap-3 text-left group cursor-pointer"
+              className="flex items-center gap-3 text-left group cursor-pointer shrink-0"
               title={loggedInEmail ? "Go to Government Schemes" : "Go to Home"}
             >
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs shrink-0">
                 <Sunrise className="w-6 h-6 text-[#E87A3E] group-hover:text-white transition-colors" />
               </div>
-              <div>
+              <div className="shrink-0">
                 <div className="font-serif font-bold text-xl sm:text-2xl md:text-[26px] text-[#36453B] leading-none flex items-center gap-2.5">
-                  <span className="tracking-tight">SahayAI</span>
-                  <span className="hidden sm:inline-block text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2.5 py-0.5 rounded-md border border-[#D5E2D9]">
+                  <span className="tracking-tight whitespace-nowrap">SahayAI</span>
+                  <span className="hidden sm:inline-block text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2.5 py-0.5 rounded-md border border-[#D5E2D9] whitespace-nowrap">
                     MoSJE OS
                   </span>
                 </div>
-                <div className="text-xs sm:text-[13px] text-[#5A6B5F] font-medium hidden md:block mt-1">
+                <div className="text-xs sm:text-[13px] text-[#5A6B5F] font-medium hidden md:block mt-1 whitespace-nowrap">
                   Digital Scheme Matching & Loan Navigator
                 </div>
               </div>
@@ -705,17 +705,12 @@ export function App() {
           </div>
 
           {/* Navigation Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* National Initiative Pill */}
-            <div className="hidden 2xl:flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#FAF9F5] border border-[#EBE8E0] text-[11px] font-semibold text-[#5A6B5F] shadow-2xs" title="Republic of India National Initiative">
-              <img src="/indian-flag.svg" alt="Flag of India" className="w-4 h-2.5 rounded-xs object-cover shadow-xs border border-black/10" />
-              <span>India Schemes</span>
-            </div>
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* FINANCE LOUNGE BUTTON - ONLY VISIBLE IF SIGNED IN AS APPLICANT */}
             {userRole === 'Applicant' && loggedInEmail && (
               <button
                 onClick={() => setCurrentView('finance-lounge')}
-                className={`relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs ${
+                className={`relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-xs shrink-0 whitespace-nowrap ${
                   currentView === 'finance-lounge'
                     ? 'bg-[#276749] text-white ring-2 ring-[#276749]/30 shadow-md'
                     : 'bg-gradient-to-r from-[#F0FDF4] via-[#DCFCE7] to-[#E8F7EE] text-[#166534] border border-[#86EFAC] hover:border-[#4ADE80] hover:shadow-md hover:scale-105'
