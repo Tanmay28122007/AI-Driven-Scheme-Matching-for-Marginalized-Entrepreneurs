@@ -221,6 +221,7 @@ How can I assist your business or loan requirement today?`,
               type="text"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
+              maxLength={800}
               placeholder="Ask anything about concessional schemes, interest rates, SCAs..."
               className="flex-1 px-4 py-2.5 text-xs sm:text-sm rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent font-medium text-[#0A2540]"
             />

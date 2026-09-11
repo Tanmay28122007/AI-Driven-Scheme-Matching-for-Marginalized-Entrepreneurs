@@ -1417,7 +1417,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <span className="text-red-500 font-black text-sm">*</span>
                     </label>
                     <span className="text-[10px] font-mono text-[#8A908D]">
-                      {notifMessage.length} characters
+                      {notifMessage.length}/2000 characters
                     </span>
                   </div>
                   <p className="text-[11px] text-[#5A6B5F]">
@@ -1425,6 +1425,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </p>
                   <textarea
                     rows={4}
+                    maxLength={2000}
                     value={notifMessage}
                     onChange={(e) => setNotifMessage(e.target.value)}
                     placeholder="Enter detailed notice instructions, subsidy amounts, eligible applicant categories, or required verification documents..."

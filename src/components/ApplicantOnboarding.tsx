@@ -218,6 +218,71 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // --- Client-side Validation (defence-in-depth beyond HTML5 attributes) ---
+    const name = formData.fullName.trim();
+    if (!name || name.length < 2) {
+      alert('Full Name must be at least 2 characters.');
+      return;
+    }
+    if (name.length > 100) {
+      alert('Full Name must not exceed 100 characters.');
+      return;
+    }
+
+    const age = Number(formData.age);
+    if (!formData.age || isNaN(age) || age < 18 || age > 100) {
+      alert('Age must be a number between 18 and 100.');
+      return;
+    }
+
+    const income = Number(formData.annualFamilyIncome);
+    if (!formData.annualFamilyIncome || isNaN(income) || income < 0) {
+      alert('Annual Family Income must be 0 or greater.');
+      return;
+    }
+
+    const projectCost = Number(formData.estimatedProjectCost);
+    if (!formData.estimatedProjectCost || isNaN(projectCost) || projectCost <= 0) {
+      alert('Estimated Project Cost must be greater than 0.');
+      return;
+    }
+
+    const loanAmount = Number(formData.loanAmountRequired);
+    if (!formData.loanAmountRequired || isNaN(loanAmount) || loanAmount <= 0) {
+      alert('Loan Amount Required must be greater than 0.');
+      return;
+    }
+    if (loanAmount > projectCost) {
+      alert('Loan Amount Required cannot exceed Estimated Project Cost.');
+      return;
+    }
+
+    if (!formData.locationState.trim()) {
+      alert('Please select a State.');
+      return;
+    }
+    if (!formData.locationCity.trim()) {
+      alert('Please enter a City.');
+      return;
+    }
+
+    const pin = formData.locationPin.trim();
+    if (!pin || !/^\d{6}$/.test(pin)) {
+      alert('PIN Code must be exactly 6 digits.');
+      return;
+    }
+
+    const projectType = formData.businessProjectType.trim();
+    if (!projectType || projectType.length < 3) {
+      alert('Business / Project Type must be at least 3 characters.');
+      return;
+    }
+    if (projectType.length > 200) {
+      alert('Business / Project Type must not exceed 200 characters.');
+      return;
+    }
+
     onComplete(formData);
   };
 

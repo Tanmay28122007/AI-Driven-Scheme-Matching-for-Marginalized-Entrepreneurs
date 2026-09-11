@@ -14,7 +14,39 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json({ limit: '10mb' }));
+// --- In-Memory Rate Limiter (Brute-Force Protection) ---
+const loginAttempts = new Map<string, { count: number; firstAttemptAt: number }>();
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_MAX_ATTEMPTS = 10;
+
+function checkRateLimit(ip: string): { blocked: boolean; remainingMs?: number } {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+  if (!entry) {
+    loginAttempts.set(ip, { count: 1, firstAttemptAt: now });
+    return { blocked: false };
+  }
+  if (now - entry.firstAttemptAt > RATE_LIMIT_WINDOW_MS) {
+    // Window expired — reset
+    loginAttempts.set(ip, { count: 1, firstAttemptAt: now });
+    return { blocked: false };
+  }
+  entry.count += 1;
+  if (entry.count > RATE_LIMIT_MAX_ATTEMPTS) {
+    const remainingMs = RATE_LIMIT_WINDOW_MS - (now - entry.firstAttemptAt);
+    return { blocked: true, remainingMs };
+  }
+  return { blocked: false };
+}
+
+function resetRateLimit(ip: string) {
+  loginAttempts.delete(ip);
+}
+
+app.use(express.json({ limit: '1mb' }));
+
+// Allow larger payloads only for document analysis (base64 file upload)
+app.use('/api/gemini/analyze-document', express.json({ limit: '8mb' }));
 
 // Supabase Primary Database Server Client
 let supabaseClient: SupabaseClient | null = null;
@@ -410,6 +442,24 @@ app.patch('/api/partners/:id', async (req, res) => {
       }
     }
 
+    // Validate free-text fields
+    if (nodalOfficer !== undefined) {
+      if (typeof nodalOfficer !== 'string' || nodalOfficer.trim().length > 100) {
+        return res.status(400).json({ success: false, error: 'nodalOfficer must be a string of max 100 characters.' });
+      }
+    }
+    if (contactPhone !== undefined) {
+      if (typeof contactPhone !== 'string' || contactPhone.length > 20 || !/^[+\d\s\-()]*$/.test(contactPhone)) {
+        return res.status(400).json({ success: false, error: 'contactPhone must be a valid phone number (max 20 chars).' });
+      }
+    }
+    if (email !== undefined) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (typeof email !== 'string' || email.length > 254 || !emailRegex.test(email)) {
+        return res.status(400).json({ success: false, error: 'email must be a valid email address (max 254 chars).' });
+      }
+    }
+
     const nowIso = new Date().toISOString();
     const updatedPartner: ChannelPartner = {
       ...currentPartner,
@@ -733,6 +783,16 @@ app.get('/api/supabase/health', async (req, res) => {
 
 // Secure Server-side Authentication (uses service_role, NEVER exposes credentials to browser)
 app.post('/api/auth/login', async (req, res) => {
+  const ip = (req.headers['x-forwarded-for'] as string || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  const rateCheck = checkRateLimit(ip);
+  if (rateCheck.blocked) {
+    const waitMin = Math.ceil((rateCheck.remainingMs || 0) / 60000);
+    return res.status(429).json({
+      success: false,
+      error: `Too many login attempts. Please try again in ${waitMin} minute(s).`
+    });
+  }
+
   const { email, password, role } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ success: false, error: 'Email and password are required' });
@@ -742,6 +802,7 @@ app.post('/api/auth/login', async (req, res) => {
 
   // Master Admin bypass
   if (normalizedEmail === 'tanmay123@gmail.com' && password === '123@123') {
+    resetRateLimit(ip);
     return res.json({
       success: true,
       user: {
@@ -785,7 +846,7 @@ app.post('/api/auth/login', async (req, res) => {
             device_info: req.headers['user-agent'] || 'Web Client'
           });
 
-          return res.json({
+      return res.json({
             success: true,
             sessionId: sessId,
             user: {
@@ -794,6 +855,8 @@ app.post('/api/auth/login', async (req, res) => {
               role: data.role
             }
           });
+        } else {
+          // wrong password — don't reset rate limit (keep counting)
         }
       }
     } catch (err: any) {
@@ -803,6 +866,7 @@ app.post('/api/auth/login', async (req, res) => {
 
   // Fallback demo user
   if (normalizedEmail === 'applicant@demo.in' && password === 'demo@123') {
+    resetRateLimit(ip);
     return res.json({
       success: true,
       user: {
@@ -821,6 +885,20 @@ app.post('/api/auth/register', async (req, res) => {
   const { email, password, name, role } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ success: false, error: 'Email and password are required' });
+  }
+
+  // --- Server-side Input Validation ---
+  if (typeof name === 'string' && name.trim().length > 80) {
+    return res.status(400).json({ success: false, error: 'Name must not exceed 80 characters.' });
+  }
+  if (typeof email === 'string' && email.trim().length > 254) {
+    return res.status(400).json({ success: false, error: 'Email address is too long.' });
+  }
+  if (typeof password !== 'string' || password.length < 6) {
+    return res.status(400).json({ success: false, error: 'Password must be at least 6 characters.' });
+  }
+  if (password.length > 128) {
+    return res.status(400).json({ success: false, error: 'Password must not exceed 128 characters.' });
   }
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -902,6 +980,10 @@ app.post('/api/gemini/chat', async (req, res) => {
     const { message, history = [], language = 'en', applicantContext } = req.body;
     if (!message) {
       return res.status(400).json({ error: 'Message is required' });
+    }
+    // Guard against oversized messages that could abuse AI token budget
+    if (typeof message !== 'string' || message.trim().length > 2000) {
+      return res.status(400).json({ error: 'Message is too long. Please limit your query to 2000 characters.' });
     }
 
     const ai = getAIClient();

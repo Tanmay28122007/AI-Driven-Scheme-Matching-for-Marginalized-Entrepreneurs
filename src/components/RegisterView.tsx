@@ -14,29 +14,51 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (name && email && password) {
+    setError('');
+
+    const trimmedName = name.trim();
+    if (!trimmedName || trimmedName.length < 2) {
+      setError('Full name must be at least 2 characters.');
+      return;
+    }
+    if (trimmedName.length > 80) {
+      setError('Full name must not exceed 80 characters.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password.length > 128) {
+      setError('Password must not exceed 128 characters.');
+      return;
+    }
+
+    if (email && name && password) {
       const cleanEmail = email.trim().toLowerCase();
 
       // Check if user has been terminated
       if (isUserTerminated(cleanEmail)) {
-        alert('This email / ID has been terminated by the Administrator and cannot be registered.');
+        setError('This email / ID has been terminated by the Administrator and cannot be registered.');
         return;
       }
 
       setIsSubmitting(true);
       try {
         const result = await registerUserInDatabase({
-          name,
+          name: trimmedName,
           email: cleanEmail,
           password,
           role
         });
 
         if (!result.success) {
-          alert(`Registration error: ${result.error}`);
+          setError(`Registration error: ${result.error}`);
           return;
         }
 
@@ -44,7 +66,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
         alert('Registration successful! Your account is active in the primary database.');
         onRegisterSuccess();
       } catch (err: any) {
-        alert(`Registration failed: ${err.message}`);
+        setError(`Registration failed: ${err.message}`);
       } finally {
         setIsSubmitting(false);
       }
@@ -80,6 +102,12 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
+          {error && (
+            <div className="bg-red-50 text-red-600 p-3 rounded-xl border border-red-100 flex items-start gap-2 text-sm shadow-xs">
+              <span className="font-bold shrink-0">⚠</span>
+              <span>{error}</span>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
               Full Name
@@ -87,6 +115,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
             <input
               type="text"
               required
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
@@ -115,10 +144,12 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onRegisterSuccess, o
             <input
               type="password"
               required
+              minLength={6}
+              maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
-              placeholder="••••••••"
+              placeholder="Min 6 characters"
             />
           </div>
 
