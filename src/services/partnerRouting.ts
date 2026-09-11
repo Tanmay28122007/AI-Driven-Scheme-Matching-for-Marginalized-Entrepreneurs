@@ -82,8 +82,10 @@ export function routePartners(
         'SC', 'ST', 'OBC', 'GENERAL', 'EBC', 'DNT', 'SafaiKaramchari', 'Divyangjan', 'Minority', 'General_EWS'
       ];
 
-      // 1. Supported scheme filter
+      // 1. Supported scheme filter (supports 'all' / '*' wildcard for general state/category routing)
+      const isAllSchemes = !scheme?.id || scheme.id.toLowerCase() === 'all' || scheme.id === '*';
       const handlesScheme =
+        isAllSchemes ||
         schemeIds.includes(scheme.id) ||
         (scheme.code && schemeIds.includes(scheme.code)) ||
         (p.supportedSchemes && p.supportedSchemes.includes(scheme.id));

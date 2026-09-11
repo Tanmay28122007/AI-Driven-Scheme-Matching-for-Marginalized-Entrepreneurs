@@ -298,15 +298,8 @@ export async function registerUserInDatabase(user: {
 }): Promise<{ success: boolean; error?: string }> {
   const normalizedEmail = user.email.trim().toLowerCase();
 
-  // Save to local storage mirror
-  const storageKey = `users_${user.role}`;
-  try {
-    const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    const filtered = existing.filter((u: any) => u.email?.toLowerCase() !== normalizedEmail);
-    filtered.push(user);
-    localStorage.setItem(storageKey, JSON.stringify(filtered));
-  } catch (e) {
-    // ignore
+  if (normalizedEmail === 'tanmay123@gmail.com') {
+    return { success: false, error: 'Super Administrator account cannot be re-registered.' };
   }
 
   // Attempt secure server-side registration first
@@ -321,28 +314,62 @@ export async function registerUserInDatabase(user: {
         role: user.role
       })
     });
-    if (apiRes.ok) {
-      return { success: true };
+    const data = await apiRes.json().catch(() => null);
+    if (!apiRes.ok) {
+      return { success: false, error: data?.error || `Registration failed (${apiRes.status})` };
     }
+    // Update local mirror only upon successful registration
+    const storageKey = `users_${user.role}`;
+    try {
+      const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      const filtered = existing.filter((u: any) => u.email?.toLowerCase() !== normalizedEmail);
+      filtered.push(user);
+      localStorage.setItem(storageKey, JSON.stringify(filtered));
+    } catch (e) {
+      // ignore
+    }
+    return { success: true };
   } catch (err) {
-    // Fallback to direct client or local
+    // Fallback if backend server unreachable
   }
 
   const supabase = getSupabaseClient();
   if (!supabase) {
+    // Local storage fallback
+    const storageKey = `users_${user.role}`;
+    try {
+      const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (existing.some((u: any) => u.email?.toLowerCase() === normalizedEmail)) {
+        return { success: false, error: 'An account with this email already exists locally.' };
+      }
+      existing.push(user);
+      localStorage.setItem(storageKey, JSON.stringify(existing));
+    } catch (e) {
+      // ignore
+    }
     return { success: true };
   }
 
   try {
-    const { error } = await supabase.from('app_users').upsert({
+    const { data: existingUser } = await supabase
+      .from('app_users')
+      .select('email')
+      .eq('email', normalizedEmail)
+      .maybeSingle();
+
+    if (existingUser) {
+      return { success: false, error: 'An account with this email already exists. Please log in instead.' };
+    }
+
+    const { error } = await supabase.from('app_users').insert({
       email: normalizedEmail,
       name: user.name,
       password: user.password,
       role: user.role,
-      is_permanent: normalizedEmail === 'tanmay123@gmail.com',
+      is_permanent: false,
       is_terminated: false,
       updated_at: new Date().toISOString()
-    }, { onConflict: 'email' });
+    });
 
     if (error) {
       return { success: false, error: error.message };

@@ -1,15 +1,24 @@
 import { ApplicantProfile, SchemeDefinition, ChannelPartner } from '../types';
+import { 
+  getSchemesFromDatabase, 
+  getChannelPartnersFromDatabase, 
+  getDatabaseStatus, 
+  transferDatasetToSupabase 
+} from '../lib/supabaseClient';
+import { routePartners } from './partnerRouting';
+import { ALL_PARTNERS } from '../data/partnersData';
 
 export async function askSahayAIAssistant(
   message: string,
   language = 'en',
-  applicantContext?: Partial<ApplicantProfile>
+  applicantContext?: Partial<ApplicantProfile>,
+  history: Array<{ role: 'user' | 'model'; text: string }> = []
 ): Promise<{ response: string; isFallback?: boolean }> {
   try {
     const res = await fetch('/api/gemini/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, language, applicantContext }),
+      body: JSON.stringify({ message, language, applicantContext, history }),
     });
 
     if (!res.ok) {
@@ -97,7 +106,6 @@ export async function fetchSchemesFromApi(): Promise<{ schemes: SchemeDefinition
     };
   } catch (err) {
     console.warn('Failed to fetch schemes from /api/schemes, using Supabase client directly:', err);
-    const { getSchemesFromDatabase } = await import('../lib/supabaseClient');
     const schemes = await getSchemesFromDatabase();
     return { schemes, source: 'supabase_direct' };
   }
@@ -128,7 +136,6 @@ export async function fetchPartnersFromApi(filters?: {
     };
   } catch (err) {
     console.warn('Failed to fetch partners from /api/partners, using Supabase client directly:', err);
-    const { getChannelPartnersFromDatabase } = await import('../lib/supabaseClient');
     const partners = await getChannelPartnersFromDatabase(filters);
     return { partners, source: 'supabase_direct' };
   }
@@ -155,8 +162,6 @@ export async function routePartnersApi(body: {
     return await res.json();
   } catch (err) {
     console.warn('Server route endpoint unreachable, fallback to client routing:', err);
-    const { routePartners } = await import('./partnerRouting');
-    const { ALL_PARTNERS } = await import('../data/partnersData');
     const partners = routePartners(
       { state: body.applicantState, socialCategory: body.applicantCategory },
       body.selectedScheme || { id: 'all' },
@@ -207,7 +212,6 @@ export async function fetchDatabaseHealth(): Promise<any> {
   } catch (e) {
     // fallback to client check
   }
-  const { getDatabaseStatus } = await import('../lib/supabaseClient');
   return await getDatabaseStatus();
 }
 
@@ -215,6 +219,5 @@ export async function fetchDatabaseHealth(): Promise<any> {
  * Transfer dataset to Supabase
  */
 export async function transferDatasetToSupabaseApi(): Promise<{ success: boolean; schemesCount?: number; partnersCount?: number; error?: string }> {
-  const { transferDatasetToSupabase } = await import('../lib/supabaseClient');
   return await transferDatasetToSupabase();
 }

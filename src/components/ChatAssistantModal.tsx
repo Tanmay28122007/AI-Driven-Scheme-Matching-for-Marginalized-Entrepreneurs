@@ -56,11 +56,11 @@ How can I assist your business or loan requirement today?`,
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const quickChips = [
-    'What schemes are available for SC Women?',
-    'What is the interest rate under NBCFDC New Swarnima?',
-    'How does the Moratorium period work?',
-    'How do I apply at the State Channelizing Agency?',
-    'Is collateral required for loans under ₹10 Lakhs?'
+    'Which scheme has the lowest interest rate for SC women?',
+    'Compare MoSJE concessional loans vs commercial bank rates',
+    'How do I apply at the State Channelizing Agency (SCA)?',
+    'What documents are required for Stand-Up India or PM Vishwakarma?',
+    'What is the emergency helpline for financial fraud (1930) or MoSJE (14566)?'
   ];
 
   useEffect(() => {
@@ -84,12 +84,21 @@ How can I assist your business or loan requirement today?`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
+    // Prepare conversational history (omitting the initial greeting)
+    const historyPayload = messages
+      .filter((m) => m.id !== 'msg-welcome' && m.text.trim())
+      .slice(-8)
+      .map((m) => ({
+        role: (m.sender === 'user' ? 'user' : 'model') as 'user' | 'model',
+        text: m.text
+      }));
+
     setMessages((prev) => [...prev, userMsg]);
     if (!textToSend) setInputQuery('');
     setLoading(true);
 
     try {
-      const res = await askSahayAIAssistant(query, currentLanguage, applicantProfile);
+      const res = await askSahayAIAssistant(query, currentLanguage, applicantProfile, historyPayload);
       const assistantMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         sender: 'assistant',
@@ -127,12 +136,13 @@ How can I assist your business or loan requirement today?`,
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-black text-white">SahayAI Scheme Assistant</h3>
-                <span className="bg-orange-500/20 text-orange-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-500/30">
-                  MoSJE Grounded
+                <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Project Analysis Grounded &bull; Ultra Fast
                 </span>
               </div>
               <p className="text-xs text-slate-300 font-medium">
-                Grounded in official statutory scheme rules &bull; Zero Hallucinations
+                Grounded strictly in verified MoSJE project data &bull; Zero Hallucinations
               </p>
             </div>
           </div>
@@ -176,7 +186,7 @@ How can I assist your business or loan requirement today?`,
             <div className="flex justify-start">
               <div className="bg-white rounded-3xl rounded-bl-none p-4 border border-slate-200 shadow-xs flex items-center space-x-2 text-slate-500 text-xs">
                 <RefreshCw className="w-4 h-4 animate-spin text-orange-600" />
-                <span>Checking verified MoSJE rules...</span>
+                <span>Consulting SahayAI Project Analysis...</span>
               </div>
             </div>
           )}

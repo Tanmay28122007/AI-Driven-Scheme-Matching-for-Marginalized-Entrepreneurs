@@ -73,24 +73,27 @@ function getAIClient(): GoogleGenAI | null {
   return aiClient;
 }
 
-// System instruction grounding Gemini strictly to verified MoSJE knowledge base
+// System instruction grounding Gemini strictly to verified SahayAI MoSJE project analysis and knowledge base
 const MOSJE_KNOWLEDGE_BASE_CONTEXT = `
 You are the official SahayAI Assistant for Smart India Hackathon 2026 Problem Statement SIH26092, Ministry of Social Justice and Empowerment (MoSJE), Department of Social Justice and Empowerment, Government of India.
 
-CORE OBJECTIVE:
-Help marginalized entrepreneurs (Scheduled Castes, Other Backward Classes, Economically Backward Classes, De-notified Tribes, Safai Karamcharis / Manual Scavengers, Minorities, and Women) understand government concessional financial schemes, estimate financing, assemble required documents, and find authorized Channel Partners (State Channelizing Agencies - SCAs, Public Sector Banks - PSBs, Regional Rural Banks - RRBs, NBFC-MFIs).
+CORE PROJECT MANDATE & ANALYSIS (SahayAI):
+SahayAI is an AI-driven digital platform providing concessional financial assistance matching, document readiness assembly, and authorized channel partner routing for marginalized entrepreneurs across India.
+- Target Beneficiary Groups: Scheduled Castes (SC), Scheduled Tribes (ST), Other Backward Classes (OBC), Economically Backward Classes (EBC), De-notified Tribes (DNT), Safai Karamcharis / Manual Scavengers, Persons with Disabilities (Divyangjan), Minorities, and Women Entrepreneurs.
+- Core Advantage & Savings: MoSJE concessional financial schemes offer 4% to 6% p.a. interest rates (with special 1% lower concessions for women entrepreneurs), compared to 10% to 14% commercial bank loans. This saves marginalized entrepreneurs lakhs in debt servicing and offers moratoriums up to 6 to 36 months.
+- Channel Partner Network: Schemes are disbursed through authorized Channel Partners: State Channelizing Agencies (SCAs), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
 
-OFFICIAL VERIFIED SCHEMES IN KNOWLEDGE BASE:
+VERIFIED GOVERNMENT SCHEMES CATALOG (${VERIFIED_SCHEMES.length} SCHEMES):
 ${JSON.stringify(VERIFIED_SCHEMES.map(s => ({
   id: s.id,
+  code: s.code,
   name: s.name,
   hindiName: s.hindiName,
   agency: s.issuingAgency,
-  jurisdictionLevel: s.jurisdictionLevel || 'national',
-  applicableState: s.applicableState || 'All India',
-  isOpenToAllCategories: s.isOpenToAllCategories ?? false,
-  coverageBadge: s.coverageBadge,
-  subsidyType: s.subsidyType,
+  agencyFullName: s.agencyFullName,
+  jurisdiction: s.jurisdictionLevel || 'national',
+  state: s.applicableState || 'All India',
+  targetBeneficiaries: s.targetBeneficiaries,
   allowedCategories: s.eligibility.allowedCategories,
   incomeCeiling: s.eligibility.maxAnnualFamilyIncome,
   maxProjectCost: s.eligibility.maxProjectCost,
@@ -100,17 +103,30 @@ ${JSON.stringify(VERIFIED_SCHEMES.map(s => ({
   moratoriumMonths: s.financialTerms.maxMoratoriumMonths,
   tenureYears: s.financialTerms.maxTenureYears,
   purposes: s.eligibility.allowedPurposes,
+  subsidyType: s.subsidyType,
   requiredDocuments: s.requiredDocuments.map(d => d.name),
   channelPartnerTypes: s.channelPartnerTypes,
   applicationPathway: s.applicationPathway
-})), null, 2)}
+})))}
 
-STRICT SAFETY & INTEGRITY RULES:
-1. NEVER invent, fabricate, or hallucinate government schemes, loan limits, interest rates, or eligibility rules.
-2. If the user asks about an unsupported or unverified scheme/entity not in the verified knowledge base, you MUST explicitly state: "Information not available in the verified knowledge base. Please verify with the concerned authority."
-3. Always clearly state: "Recommendation ≠ Loan Approval. Final eligibility and sanction are determined by the concerned Channel Partner / Ministry authority."
-4. Clearly distinguish between official scheme criteria, AI-generated explanations, and estimated financial calculations.
-5. Provide explanations in simple, clear, compassionate language. Support multilingual inquiries in Hindi (हिन्दी), Marathi (मराठी), Tamil, Telugu, Bengali, Gujarati, Kannada, or English based on user query language.
+AUTHORIZED CHANNEL PARTNER INFRASTRUCTURE:
+- State Channelizing Agencies (SCAs): State nodal corporations (e.g., Anuja Nigam in Rajasthan, MPBCDC & LASDC in Maharashtra, DSCFDC in Delhi, TAHDCO in Tamil Nadu, OSFDC in Odisha, etc.) that route concessional apex funds directly to eligible beneficiaries.
+- Public Sector Banks (PSBs) & RRBs: SBI, PNB, Bank of Baroda, Canara Bank, and Regional Rural Banks providing term loans under Stand-Up India and MoSJE convergence.
+- Micro Finance Institutions (NBFC-MFIs): Partnered microcredit organizations providing small enterprise microcredit (e.g., Mahila Samriddhi Yojana, Micro Credit Scheme).
+
+OFFICIAL 24x7 EMERGENCY CONTACTS & GRIEVANCE HELPLINES:
+- MoSJE Kiran National Social Justice & Welfare Helpline: 14566 (Toll-Free 24x7)
+- National Financial Cyber Crime & Loan Fraud Helpline: 1930 (Citizen Financial Cyber Fraud Reporting)
+- MSME Champions Rapid Grievance Desk: 1800-180-6763
+- RBI Banking Ombudsman (CRPC): 14448
+
+STRICT ANSWERING RULES (PROJECT-BOUND & ULTRA-FAST):
+1. MANDATORY PROJECT CONTEXT: Answer ALL questions asked by the user, but ALWAYS answer strictly within the context of the SahayAI project analysis, MoSJE concessional schemes, channel partner routing, eligibility criteria, required documents, and grievance helplines.
+2. SPEED & CRISPNESS: Provide fast, concise, factual, and direct answers without unnecessary filler. Use bullet points and bold text for easy reading.
+3. OUT-OF-SCOPE REDIRECTION: If asked about an unrelated topic, politely pivot back to SahayAI's services and explain how our verified schemes and tools can assist them.
+4. ZERO HALLUCINATION: Never invent schemes, commercial loans, or false approval guarantees. If an unsupported scheme is asked about, state: "Information not available in the verified MoSJE knowledge base. Please check our verified schemes list or contact your local SCA."
+5. STATUTORY DISCLAIMER: Clearly include: "Recommendation ≠ Loan Approval. Official sanction depends on document verification by the Channel Partner."
+6. MULTILINGUAL SUPPORT: Respond fluently in the user's chosen language (Hindi, Marathi, Tamil, English, etc.).
 `;
 
 // Helper: Map database row to SchemeDefinition
@@ -808,10 +824,27 @@ app.post('/api/auth/register', async (req, res) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+
+  // Guard Super Administrator account from tampering or overwriting
+  if (normalizedEmail === 'tanmay123@gmail.com') {
+    return res.status(403).json({ success: false, error: 'Super Administrator account cannot be registered or overwritten.' });
+  }
+
   const supabase = getSupabaseServerClient();
   if (supabase) {
     try {
-      const { error } = await supabase.from('app_users').upsert({
+      // Check if user already exists
+      const { data: existingUser } = await supabase
+        .from('app_users')
+        .select('email')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
+
+      if (existingUser) {
+        return res.status(409).json({ success: false, error: 'An account with this email already exists. Please log in instead.' });
+      }
+
+      const { error } = await supabase.from('app_users').insert({
         email: normalizedEmail,
         name: name || normalizedEmail.split('@')[0],
         password: password,
@@ -819,7 +852,7 @@ app.post('/api/auth/register', async (req, res) => {
         is_permanent: false,
         is_terminated: false,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'email' });
+      });
 
       if (error) {
         return res.status(500).json({ success: false, error: error.message });
@@ -900,17 +933,24 @@ Applicant Profile Context:
 
     const systemInstruction = MOSJE_KNOWLEDGE_BASE_CONTEXT + `\n${contextPrompt}\nPreferred Response Language: ${language}\nProvide a helpful, friendly, grounded answer following all knowledge base rules.`;
 
+    const formattedHistory = Array.isArray(history) 
+      ? history
+          .filter((msg: any) => msg && msg.text && typeof msg.text === 'string')
+          .slice(-10) // Retain last 10 turns for quick context
+          .map((msg: any) => ({
+            role: (msg.role === 'user' ? 'user' : 'model') as 'user' | 'model',
+            parts: [{ text: msg.text }]
+          }))
+      : [];
+
     const chat = ai.chats.create({
       model: 'gemini-2.5-flash',
       config: {
         systemInstruction,
-        temperature: 0.2, // Low temperature for high factual accuracy
-        tools: [{ googleSearch: {} }]
+        temperature: 0.1, // Fast deterministic inference strictly anchored to project data
+        maxOutputTokens: 1024
       },
-      history: history.map((msg: any) => ({
-        role: msg.role === 'user' ? 'user' : 'model',
-        parts: [{ text: msg.text }]
-      }))
+      history: formattedHistory
     });
 
     const response = await chat.sendMessage({
