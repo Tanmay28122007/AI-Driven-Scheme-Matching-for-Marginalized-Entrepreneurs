@@ -659,50 +659,27 @@ export function App() {
       {/* Top Navbar */}
       <header className="bg-white/95 backdrop-blur-md border-b border-[#EBE8E0] sticky top-0 z-40 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 shadow-xs">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 overflow-x-auto">
-          {/* Left Corner: National Emblem of India + SahayAI Brand */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-            {/* Official State Emblem of India */}
-            <div 
-              className="flex items-center gap-2 sm:gap-2.5 pr-2.5 sm:pr-3.5 border-r border-[#EBE8E0] shrink-0 group cursor-default" 
-              title="भारत सरकार | Government of India - State Emblem of India"
-            >
-              <img 
-                src="/emblem-of-india.svg" 
-                alt="State Emblem of India" 
-                className="h-10 sm:h-12 w-auto object-contain drop-shadow-xs transition-transform duration-200 group-hover:scale-105" 
-              />
-              <div className="flex flex-col text-left leading-tight hidden xs:flex sm:flex">
-                <span className="font-serif font-bold text-xs sm:text-sm text-[#2A372E] tracking-tight whitespace-nowrap">
-                  भारत सरकार
+          {/* Logo & Platform Name */}
+          <button 
+            onClick={handleHomeOrLogoClick} 
+            className="flex items-center gap-3 text-left group cursor-pointer shrink-0"
+            title={loggedInEmail ? "Go to Government Schemes" : "Go to Home"}
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs shrink-0">
+              <Sunrise className="w-5 h-5 text-[#E87A3E] group-hover:text-white transition-colors" />
+            </div>
+            <div className="shrink-0">
+              <div className="font-serif font-bold text-lg sm:text-xl text-[#36453B] leading-none flex items-center gap-2">
+                <span className="tracking-tight whitespace-nowrap">SahayAI</span>
+                <span className="hidden sm:inline-block text-[10px] sm:text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2 py-0.5 rounded-md border border-[#D5E2D9] whitespace-nowrap">
+                  MoSJE OS
                 </span>
-                <span className="text-[10px] sm:text-[11px] font-semibold text-[#5A6B5F] tracking-wider uppercase whitespace-nowrap">
-                  Govt. of India
-                </span>
+              </div>
+              <div className="text-[11px] sm:text-xs text-[#5A6B5F] font-medium hidden md:block mt-0.5 whitespace-nowrap">
+                Digital Scheme Matching & Loan Navigator
               </div>
             </div>
-
-            {/* Logo & Platform Name */}
-            <button 
-              onClick={handleHomeOrLogoClick} 
-              className="flex items-center gap-3 text-left group cursor-pointer shrink-0"
-              title={loggedInEmail ? "Go to Government Schemes" : "Go to Home"}
-            >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F2EC] group-hover:bg-[#467A63] flex items-center justify-center transition-colors shadow-xs shrink-0">
-                <Sunrise className="w-5 h-5 text-[#E87A3E] group-hover:text-white transition-colors" />
-              </div>
-              <div className="shrink-0">
-                <div className="font-serif font-bold text-lg sm:text-xl text-[#36453B] leading-none flex items-center gap-2">
-                  <span className="tracking-tight whitespace-nowrap">SahayAI</span>
-                  <span className="hidden sm:inline-block text-[10px] sm:text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2 py-0.5 rounded-md border border-[#D5E2D9] whitespace-nowrap">
-                    MoSJE OS
-                  </span>
-                </div>
-                <div className="text-[11px] sm:text-xs text-[#5A6B5F] font-medium hidden md:block mt-0.5 whitespace-nowrap">
-                  Digital Scheme Matching & Loan Navigator
-                </div>
-              </div>
-            </button>
-          </div>
+          </button>
 
           {/* Navigation Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -959,34 +936,8 @@ export function App() {
         applicantName={getApplicantFirstName(applicantData, loggedInEmail)}
       />
 
-      {/* Floating Corner National Emblem Badge (Bottom-Left Corner) */}
-      <div 
-        className="fixed bottom-4 left-4 z-30 hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#EBE8E0] shadow-md hover:shadow-xl transition-all duration-300 text-[#36453B] group cursor-default hover:border-[#467A63]/50"
-        title="सत्यमेव जयते | Republic of India National Initiative"
-      >
-        <img 
-          src="/emblem-of-india.svg" 
-          alt="National Emblem of India" 
-          className="h-6 w-auto object-contain transition-transform duration-200 group-hover:scale-110" 
-        />
-        <div className="flex flex-col text-left leading-none">
-          <span className="text-[10px] font-serif font-bold text-[#2A372E]">सत्यमेव जयते</span>
-          <span className="text-[8px] font-semibold text-[#5A6B5F] uppercase tracking-wider">Government of India</span>
-        </div>
-        <div className="w-px h-3.5 bg-[#EBE8E0] mx-0.5" />
-        <img 
-          src="/indian-flag.svg" 
-          alt="National Flag of India" 
-          className="w-4 h-2.5 rounded-xs object-cover shadow-xs border border-black/10" 
-        />
-      </div>
-
       {/* Footer */}
-      <footer className="bg-[#1E293B] text-[#94A3B8] py-6 px-4 text-center text-sm font-medium w-full mt-auto border-t border-slate-700/50 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <div className="flex items-center gap-2.5">
-          <img src="/emblem-of-india.svg" alt="Emblem of India" className="h-6 w-auto brightness-200 contrast-125 opacity-80" />
-          <img src="/indian-flag.svg" alt="Flag of India" className="w-5 h-3.5 rounded-xs object-cover shadow-xs opacity-90 border border-white/20" />
-        </div>
+      <footer className="bg-[#1E293B] text-[#94A3B8] py-6 px-4 text-center text-sm font-medium w-full mt-auto border-t border-slate-700/50 flex items-center justify-center">
         <span className="text-xs sm:text-sm text-slate-300">
           2026 SahayAI Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs
         </span>
