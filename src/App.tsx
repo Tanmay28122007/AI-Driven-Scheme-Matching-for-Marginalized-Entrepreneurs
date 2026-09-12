@@ -487,6 +487,7 @@ export function App() {
             adminEmail={loggedInEmail || 'Tanmay123@gmail.com'}
             onBack={() => setCurrentView('home')}
             onLogout={handleLogout}
+            currentLanguage={currentLanguage}
           />
         );
       case 'finance-lounge':
