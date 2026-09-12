@@ -93,13 +93,13 @@ export function App() {
       updateUnread();
     };
 
-    window.addEventListener('sahay_notification_pushed', handleNotifPushed);
-    window.addEventListener('sahay_notification_updated', handleNotifUpdated);
+    window.addEventListener('arthsetu_notification_pushed', handleNotifPushed);
+    window.addEventListener('arthsetu_notification_updated', handleNotifUpdated);
     window.addEventListener('storage', handleNotifUpdated);
 
     return () => {
-      window.removeEventListener('sahay_notification_pushed', handleNotifPushed);
-      window.removeEventListener('sahay_notification_updated', handleNotifUpdated);
+      window.removeEventListener('arthsetu_notification_pushed', handleNotifPushed);
+      window.removeEventListener('arthsetu_notification_updated', handleNotifUpdated);
       window.removeEventListener('storage', handleNotifUpdated);
     };
   }, [loggedInEmail, userRole, applicantData]);
@@ -531,7 +531,7 @@ export function App() {
             
             {/* Headings */}
             <h1 className="text-5xl md:text-6xl font-serif text-[#36453B] font-medium tracking-tight text-center mb-6">
-              SahayAI Financial OS
+              ArthSetu Financial OS
             </h1>
             <p className="text-[#5A6B5F] text-lg md:text-xl text-center max-w-2xl mx-auto mb-20 font-medium">
               Welcome to the Digital Assistant. Please select your role to continue.
@@ -670,7 +670,7 @@ export function App() {
             </div>
             <div className="shrink-0">
               <div className="font-serif font-bold text-lg sm:text-xl text-[#36453B] leading-none flex items-center gap-2">
-                <span className="tracking-tight whitespace-nowrap">SahayAI</span>
+                <span className="tracking-tight whitespace-nowrap">ArthSetu</span>
                 <span className="hidden sm:inline-block text-[10px] sm:text-xs font-mono font-bold bg-[#F4F7F4] text-[#467A63] px-2 py-0.5 rounded-md border border-[#D5E2D9] whitespace-nowrap">
                   MoSJE OS
                 </span>
@@ -939,7 +939,7 @@ export function App() {
       {/* Footer */}
       <footer className="bg-[#1E293B] text-[#94A3B8] py-6 px-4 text-center text-sm font-medium w-full mt-auto border-t border-slate-700/50 flex items-center justify-center">
         <span className="text-xs sm:text-sm text-slate-300">
-          2026 SahayAI Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs
+          2026 ArthSetu Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs
         </span>
       </footer>
     </div>

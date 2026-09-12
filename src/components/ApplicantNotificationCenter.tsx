@@ -57,12 +57,12 @@ export const ApplicantNotificationCenter: React.FC<ApplicantNotificationCenterPr
 
   useEffect(() => {
     const handleUpdate = () => refreshNotifications();
-    window.addEventListener('sahay_notification_pushed', handleUpdate);
-    window.addEventListener('sahay_notification_updated', handleUpdate);
+    window.addEventListener('arthsetu_notification_pushed', handleUpdate);
+    window.addEventListener('arthsetu_notification_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
     return () => {
-      window.removeEventListener('sahay_notification_pushed', handleUpdate);
-      window.removeEventListener('sahay_notification_updated', handleUpdate);
+      window.removeEventListener('arthsetu_notification_pushed', handleUpdate);
+      window.removeEventListener('arthsetu_notification_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
   }, [applicantEmail, applicantCategory, applicantState]);

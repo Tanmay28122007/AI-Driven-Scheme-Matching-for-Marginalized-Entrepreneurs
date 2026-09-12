@@ -1,7 +1,7 @@
 /**
  * Complete Dataset of Republic of India: 28 States and 8 Union Territories
  * with official Administrative Districts and Comprehensive Cities / Sub-Towns.
- * Used for dynamic state-to-city and state-to-district auto-population across SahayAI.
+ * Used for dynamic state-to-city and state-to-district auto-population across ArthSetu.
  */
 
 export const ALL_INDIAN_STATES = [

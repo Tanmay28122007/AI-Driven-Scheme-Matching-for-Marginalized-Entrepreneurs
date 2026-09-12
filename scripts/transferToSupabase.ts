@@ -11,7 +11,7 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABAS
 
 export async function transferDatasetToSupabase() {
   console.log('\n======================================================');
-  console.log('   SahayAI -> Supabase Primary Database Sync & Transfer');
+  console.log('   ArthSetu -> Supabase Primary Database Sync & Transfer');
   console.log('======================================================\n');
 
   if (!supabaseUrl || !supabaseKey) {

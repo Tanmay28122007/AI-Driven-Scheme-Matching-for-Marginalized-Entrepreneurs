@@ -18,7 +18,7 @@ export interface AppNotification {
   readBy: string[]; // array of emails of applicants who marked this read
 }
 
-const STORAGE_KEY = 'sahay_notifications';
+const STORAGE_KEY = 'arthsetu_notifications';
 
 const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
@@ -43,7 +43,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
     targetType: 'all',
     actionView: 'channel-partners',
     actionLabel: 'Locate Channel Partner Desk',
-    sentBy: 'central.admin@sahayai.gov.in',
+    sentBy: 'central.admin@arthsetu.gov.in',
     createdAt: new Date(Date.now() - 3600000 * 18).toISOString(),
     readBy: []
   }
@@ -60,7 +60,7 @@ export function getAllNotifications(): AppNotification[] {
     if (!Array.isArray(parsed)) return INITIAL_NOTIFICATIONS;
     return parsed;
   } catch (err) {
-    console.warn('Error reading sahay_notifications from localStorage:', err);
+    console.warn('Error reading arthsetu_notifications from localStorage:', err);
     return INITIAL_NOTIFICATIONS;
   }
 }
@@ -68,7 +68,7 @@ export function getAllNotifications(): AppNotification[] {
 export function saveNotifications(notifications: AppNotification[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
-    window.dispatchEvent(new CustomEvent('sahay_notification_updated', { detail: { count: notifications.length } }));
+    window.dispatchEvent(new CustomEvent('arthsetu_notification_updated', { detail: { count: notifications.length } }));
   } catch (err) {
     console.error('Failed to save notifications to localStorage:', err);
   }
@@ -108,7 +108,7 @@ export function pushNotification(data: {
   saveNotifications(updated);
 
   // Dispatch live real-time push event for active sessions
-  window.dispatchEvent(new CustomEvent('sahay_notification_pushed', { detail: newNotif }));
+  window.dispatchEvent(new CustomEvent('arthsetu_notification_pushed', { detail: newNotif }));
 
   return newNotif;
 }

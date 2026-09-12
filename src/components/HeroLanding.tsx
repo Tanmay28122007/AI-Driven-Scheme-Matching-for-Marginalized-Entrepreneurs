@@ -60,7 +60,7 @@ export const HeroLanding: React.FC<HeroLandingProps> = ({
 
       {/* Headings */}
       <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#36453B] font-medium tracking-tight text-center mb-5">
-        SahayAI Financial OS
+        ArthSetu Financial OS
       </h1>
       <p className="text-[#5A6B5F] text-lg md:text-xl text-center max-w-2xl mx-auto mb-16 font-medium">
         Welcome to the MoSJE Digital Assistant. Please select your role or path to continue.

@@ -55,7 +55,7 @@ export const EmergencyLockdownView: React.FC<EmergencyLockdownViewProps> = ({ on
           Portal Emergency Shutdown
         </h1>
         <p className="text-slate-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed mb-8">
-          The entire <strong className="text-slate-200">SahayAI Financial OS</strong> and all public services, onboarding forms, and scheme matching endpoints have been terminated by Administrative Command.
+          The entire <strong className="text-slate-200">ArthSetu Financial OS</strong> and all public services, onboarding forms, and scheme matching endpoints have been terminated by Administrative Command.
         </p>
 
         {/* Status details card */}

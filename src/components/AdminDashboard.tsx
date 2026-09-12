@@ -320,8 +320,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     window.addEventListener('sahay_user_restored', handleStorageChange);
     window.addEventListener('sahay_lockdown_changed', handleStorageChange);
     window.addEventListener('sahay_session_terminated', handleStorageChange);
-    window.addEventListener('sahay_notification_updated', handleStorageChange);
-    window.addEventListener('sahay_notification_pushed', handleStorageChange);
+    window.addEventListener('arthsetu_notification_updated', handleStorageChange);
+    window.addEventListener('arthsetu_notification_pushed', handleStorageChange);
 
     return () => {
       clearInterval(timer);
@@ -331,8 +331,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       window.removeEventListener('sahay_user_restored', handleStorageChange);
       window.removeEventListener('sahay_lockdown_changed', handleStorageChange);
       window.removeEventListener('sahay_session_terminated', handleStorageChange);
-      window.removeEventListener('sahay_notification_updated', handleStorageChange);
-      window.removeEventListener('sahay_notification_pushed', handleStorageChange);
+      window.removeEventListener('arthsetu_notification_updated', handleStorageChange);
+      window.removeEventListener('arthsetu_notification_pushed', handleStorageChange);
     };
   }, [adminEmail]);
 
@@ -450,7 +450,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
             </div>
             <h1 className="text-3xl font-serif text-[#36453B] font-bold mt-1">
-              MoSJE SahayAI Command Center
+              MoSJE ArthSetu Command Center
             </h1>
             <p className="text-sm text-[#5A6B5F] mt-0.5">
               Logged in as <strong className="text-[#36453B]">{adminEmail}</strong> (Master Security Administrator)
@@ -633,7 +633,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {adminEmail}
                 </h2>
                 <p className="text-xs text-[#5A6B5F]">
-                  Authorized administrator credentials logged into the MoSJE SahayAI Command Center.
+                  Authorized administrator credentials logged into the MoSJE ArthSetu Command Center.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
@@ -853,7 +853,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 </div>
                 <p className="text-xs text-[#5A6B5F] mt-0.5">
-                  Authenticated administrative credentials currently controlling the MoSJE SahayAI portal.
+                  Authenticated administrative credentials currently controlling the MoSJE ArthSetu portal.
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200">
@@ -2490,7 +2490,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         });
                         setNotifications(getAllNotifications());
                         setBroadcastOfficialToast(`Broadcasted ${contact.designation} notice to applicants!`);
-                        window.dispatchEvent(new CustomEvent('sahay_notification_pushed', { detail: newNotif }));
+                        window.dispatchEvent(new CustomEvent('arthsetu_notification_pushed', { detail: newNotif }));
                       }}
                       className="py-1.5 px-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
                       title="Broadcast official contact notice to registered applicants"

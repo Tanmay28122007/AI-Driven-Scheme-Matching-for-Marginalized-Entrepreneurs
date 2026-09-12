@@ -90,7 +90,7 @@ Recommendation ≠ Loan Approval. Official verification and sanction are perform
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `SahayAI_Dossier_${(applicantProfile.fullName || 'Applicant').replace(/\s+/g, '_')}.txt`;
+    a.download = `ArthSetu_Dossier_${(applicantProfile.fullName || 'Applicant').replace(/\s+/g, '_')}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };

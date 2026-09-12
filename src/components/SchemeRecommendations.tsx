@@ -263,13 +263,13 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  window.dispatchEvent(new CustomEvent('open-sahayai-chatbot'));
+                  window.dispatchEvent(new CustomEvent('open-arthsetu-chatbot'));
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm hover:shadow-xl hover:shadow-[#36453B]/25 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shrink-0 cursor-pointer self-start sm:self-center active:scale-95"
-                title="Open SahayAI Assistant"
+                title="Open ArthSetu Assistant"
               >
                 <MessageSquare className="w-4 h-4 text-[#E87A3E]" />
-                <span>Ask SahayAI Assistant</span>
+                <span>Ask ArthSetu Assistant</span>
               </button>
             </div>
 

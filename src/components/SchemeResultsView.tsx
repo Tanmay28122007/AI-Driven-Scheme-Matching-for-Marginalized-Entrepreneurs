@@ -232,7 +232,7 @@ export const SchemeResultsView: React.FC<SchemeResultsViewProps> = ({
                       className="px-4 py-2 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold flex items-center gap-1.5 border border-orange-200 transition-colors cursor-pointer"
                     >
                       <Bot className="w-3.5 h-3.5 text-orange-600" />
-                      <span>Ask SahayAI Assistant</span>
+                      <span>Ask ArthSetu Assistant</span>
                     </button>
                   </div>
 

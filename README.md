@@ -1,4 +1,4 @@
-# SahayAI - AI-Driven Scheme Matching for Marginalized Entrepreneurs
+# ArthSetu - AI-Driven Scheme Matching for Marginalized Entrepreneurs
 
 An intelligent, transparent financial assistant and scheme recommendation platform built for the **Ministry of Social Justice and Empowerment (MoSJE)**, Department of Social Justice and Empowerment, Government of India.
 
@@ -6,11 +6,11 @@ An intelligent, transparent financial assistant and scheme recommendation platfo
 
 ## Overview
 
-SahayAI empowers marginalized entrepreneurs (Scheduled Castes, Other Backward Classes, Economically Backward Classes, De-notified Tribes, Safai Karamcharis, and Women) by:
+ArthSetu empowers marginalized entrepreneurs (Scheduled Castes, Other Backward Classes, Economically Backward Classes, De-notified Tribes, Safai Karamcharis, and Women) by:
 - **Personalized Eligibility Assessment**: Assessing individual eligibility criteria against verified MoSJE schemes (NSFDC, NBCFDC, NSKFDC, NMDFC, Stand-Up India, PMMY Mudra).
 - **Concessional Financing Calculations**: Real-time evaluation of concessional interest rates, moratorium periods, repayment terms, and capital subsidies.
 - **Channel Partner Routing**: Connecting eligible beneficiaries directly with nearest authorized State Channelizing Agencies (SCAs), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
-- **Intelligent Assistant**: SahayAI conversational assistant providing scheme guidance, multilingual inquiries, and seamless user onboarding.
+- **Intelligent Assistant**: ArthSetu conversational assistant providing scheme guidance, multilingual inquiries, and seamless user onboarding.
 
 ---
 

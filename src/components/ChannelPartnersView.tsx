@@ -271,7 +271,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `SahayAI_RoutingSlip_${partner.id}.txt`;
+    a.download = `ArthSetu_RoutingSlip_${partner.id}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -44,8 +44,8 @@ export function Chatbot({
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
-    window.addEventListener('open-sahayai-chatbot', handleOpen);
-    return () => window.removeEventListener('open-sahayai-chatbot', handleOpen);
+    window.addEventListener('open-arthsetu-chatbot', handleOpen);
+    return () => window.removeEventListener('open-arthsetu-chatbot', handleOpen);
   }, []);
 
   useEffect(() => {
@@ -53,8 +53,8 @@ export function Chatbot({
       const timeGreeting = getTimeGreeting();
       const displayName = applicantName || getApplicantFirstName(null, userEmail);
       const welcomeText = isLoggedIn
-        ? `${timeGreeting} ${displayName}! I am SahayAI, your official digital assistant. How can I help you navigate and apply for government schemes or subsidies today?`
-        : 'Hello! I am SahayAI, your official digital assistant. How can I help you understand government schemes today?';
+        ? `${timeGreeting} ${displayName}! I am ArthSetu, your official digital assistant. How can I help you navigate and apply for government schemes or subsidies today?`
+        : 'Hello! I am ArthSetu, your official digital assistant. How can I help you understand government schemes today?';
 
       setMessages([
         {
@@ -252,7 +252,7 @@ export function Chatbot({
               <Bot className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-serif font-bold text-lg leading-tight">SahayAI Assistant</h3>
+              <h3 className="font-serif font-bold text-lg leading-tight">ArthSetu Assistant</h3>
               <p className="text-xs text-white/80 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
                 {isLoggedIn ? `Logged in (${userEmail})` : 'Online & Ready to help'}

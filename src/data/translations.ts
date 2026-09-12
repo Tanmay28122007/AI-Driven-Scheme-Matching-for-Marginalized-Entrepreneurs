@@ -19,7 +19,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 
 export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
   en: {
-    app_title: 'SahayAI',
+    app_title: 'ArthSetu',
     app_subtitle: 'AI-Powered Financial Assistance Navigator',
     ministry_label: 'Ministry of Social Justice & Empowerment (MoSJE)',
     sih_tag: 'Smart India Hackathon 2026 • Problem SIH26092',
@@ -66,7 +66,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'Displaying MoSJE verified scheme rules. Real-time bank capacity subject to branch verification.'
   },
   hi: {
-    app_title: 'सहाय एआई (SahayAI)',
+    app_title: 'अर्थसेतु (ArthSetu)',
     app_subtitle: 'एआई-संचालित वित्तीय सहायता नेविगेटर',
     ministry_label: 'सामाजिक न्याय एवं अधिकारिता मंत्रालय (MoSJE)',
     sih_tag: 'स्मार्ट इंडिया हैकथॉन 2026 • समस्या SIH26092',
@@ -113,7 +113,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'MoSJE की सत्यापित योजनाओं के नियमों पर आधारित। वास्तविक बैंक उपलब्धता शाखा स्तर पर पुष्टि योग्य है।'
   },
   mr: {
-    app_title: 'सहाय AI (SahayAI)',
+    app_title: 'अर्थसेतु (ArthSetu)',
     app_subtitle: 'एआय-सक्षम शासकीय आर्थिक साहाय्य नेव्हिगेटर',
     ministry_label: 'सामाजिक न्याय आणि अधिकारिता मंत्रालय (MoSJE)',
     sih_tag: 'स्मार्ट इंडिया हॅकाथॉन 2026 • समस्या SIH26092',
@@ -160,7 +160,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'सत्यापित शासकीय नियमांवर आधारित माहिती.'
   },
   ta: {
-    app_title: 'சகாய் AI (SahayAI)',
+    app_title: 'அர்த்தசேது (ArthSetu)',
     app_subtitle: 'அரசு நிதி உதவி வழிகாட்டி',
     ministry_label: 'சமூக நீதி மற்றும் அதிகாரமளித்தல் அமைச்சகம் (MoSJE)',
     sih_tag: 'ஸ்மார்ட் இந்தியா ஹேக்கத்தான் 2026 • SIH26092',
@@ -207,7 +207,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'சரிபார்க்கப்பட்ட திட்ட விதிகளின்படி.'
   },
   te: {
-    app_title: 'సహాయ్ AI (SahayAI)',
+    app_title: 'అర్థసేతు (ArthSetu)',
     app_subtitle: 'ప్రభుత్వ ఆర్థిక సహాయ నావిగేటర్',
     ministry_label: 'సామాజిక న్యాయం మరియు సాధికారత మంత్రిత్వ శాఖ (MoSJE)',
     sih_tag: 'స్మార్ట్ ఇండియా హ్యాకథాన్ 2026 • SIH26092',
@@ -254,7 +254,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'ధృవీకరించబడిన నిబంధనల ఆధారంగా.'
   },
   bn: {
-    app_title: 'সহায় এআই (SahayAI)',
+    app_title: 'অর্থসেতু (ArthSetu)',
     app_subtitle: 'এআই-চালিত আর্থিক সহায়তা নেভিগেটর',
     ministry_label: 'সামাজিক ন্যায়বিচার ও ক্ষমতায়ন মন্ত্রক (MoSJE)',
     sih_tag: 'স্মার্ট ইন্ডিয়া হ্যাকাথন ২০২৬ • সমস্যা SIH26092',
@@ -301,7 +301,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'সরকারি নিয়মের ভিত্তিতে যাচাইকৃত।'
   },
   gu: {
-    app_title: 'સહાય AI (SahayAI)',
+    app_title: 'અર્થસેતુ (ArthSetu)',
     app_subtitle: 'AI-સંચાલિત સરકારી નાણાકીય સહાય નેવિગેટર',
     ministry_label: 'સામાજિક ન્યાય અને અધિકારીતા મંત્રાલય (MoSJE)',
     sih_tag: 'સ્માર્ટ ઇન્ડિયા હેકાથોન 2026 • SIH26092',
@@ -348,7 +348,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     demo_mode_desc: 'ચકાસાયેલ યોજના નિયમો અનુસાર.'
   },
   kn: {
-    app_title: 'ಸಹಾಯ್ AI (SahayAI)',
+    app_title: 'ಅರ್ಥಸೇತು (ArthSetu)',
     app_subtitle: 'ಸರ್ಕಾರಿ ಆರ್ಥಿಕ ನೆರವು ಮಾರ್ಗದರ್ಶಿ',
     ministry_label: 'ಸಾಮಾಜಿಕ ನ್ಯಾಯ ಮತ್ತು ಸಬಲೀಕರಣ ಸಚಿವಾಲಯ (MoSJE)',
     sih_tag: 'ಸ್ಮಾರ್ಟ್ ಇಂಡಿಯಾ ಹ್ಯಾಕಥಾನ್ 2026 • SIH26092',

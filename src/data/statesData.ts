@@ -1,6 +1,6 @@
 /**
  * Official 28 States and 8 Union Territories of the Republic of India
- * Standardized naming across MoSJE SahayAI Financial OS
+ * Standardized naming across MoSJE ArthSetu Financial OS
  */
 
 export const ALL_28_INDIAN_STATES = [

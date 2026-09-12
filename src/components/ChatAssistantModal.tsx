@@ -12,7 +12,7 @@ import {
   ChevronDown,
   Building2
 } from 'lucide-react';
-import { askSahayAIAssistant } from '../services/api';
+import { askArthSetuAssistant } from '../services/api';
 import { ApplicantProfile, SchemeDefinition } from '../types';
 import { SupportedLanguage } from '../data/translations';
 
@@ -43,7 +43,7 @@ export const ChatAssistantModal: React.FC<ChatAssistantModalProps> = ({
     {
       id: 'msg-welcome',
       sender: 'assistant',
-      text: `Namaste! I am the **SahayAI MoSJE Scheme Assistant**.
+      text: `Namaste! I am the **ArthSetu MoSJE Scheme Assistant**.
 I can answer your queries regarding concessional financial schemes by NSFDC, NBCFDC, NSKFDC, NMDFC, Stand-Up India, and Mudra in your preferred language.
 
 How can I assist your business or loan requirement today?`,
@@ -98,7 +98,7 @@ How can I assist your business or loan requirement today?`,
     setLoading(true);
 
     try {
-      const res = await askSahayAIAssistant(query, currentLanguage, applicantProfile, historyPayload);
+      const res = await askArthSetuAssistant(query, currentLanguage, applicantProfile, historyPayload);
       const assistantMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         sender: 'assistant',
@@ -135,7 +135,7 @@ How can I assist your business or loan requirement today?`,
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-black text-white">SahayAI Scheme Assistant</h3>
+                <h3 className="text-base font-black text-white">ArthSetu Scheme Assistant</h3>
                 <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Project Analysis Grounded &bull; Ultra Fast
@@ -186,7 +186,7 @@ How can I assist your business or loan requirement today?`,
             <div className="flex justify-start">
               <div className="bg-white rounded-3xl rounded-bl-none p-4 border border-slate-200 shadow-xs flex items-center space-x-2 text-slate-500 text-xs">
                 <RefreshCw className="w-4 h-4 animate-spin text-orange-600" />
-                <span>Consulting SahayAI Project Analysis...</span>
+                <span>Consulting ArthSetu Project Analysis...</span>
               </div>
             </div>
           )}

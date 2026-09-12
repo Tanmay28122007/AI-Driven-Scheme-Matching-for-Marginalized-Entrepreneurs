@@ -39,7 +39,7 @@ export const TransparencyModal: React.FC<TransparencyModalProps> = ({
             </div>
             <div>
               <h3 className="text-lg font-black text-white">
-                SahayAI System Transparency &amp; Trust Mandate
+                ArthSetu System Transparency &amp; Trust Mandate
               </h3>
               <p className="text-xs text-slate-300 font-medium">
                 MoSJE Smart India Hackathon 2026 Problem Statement SIH26092
@@ -102,7 +102,7 @@ export const TransparencyModal: React.FC<TransparencyModalProps> = ({
               <span>2. Zero Hallucination Guarantee</span>
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Under no circumstances does SahayAI generate or invent imaginary government schemes, interest rates, or eligibility rules. If an inquiry refers to unverified external claims, the system automatically falls back to: 
+              Under no circumstances does ArthSetu generate or invent imaginary government schemes, interest rates, or eligibility rules. If an inquiry refers to unverified external claims, the system automatically falls back to: 
               <span className="font-semibold text-slate-800 block mt-1 bg-slate-100 p-2 rounded">
                 "Information not available in the verified knowledge base. Please verify with the concerned authority."
               </span>

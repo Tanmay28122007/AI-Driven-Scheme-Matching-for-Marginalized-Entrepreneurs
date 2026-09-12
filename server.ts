@@ -91,7 +91,7 @@ function getAIClient(): GoogleGenAI | null {
         apiKey: apiKey,
         httpOptions: {
           headers: {
-            'User-Agent': 'SahayAI-Financial-Navigator/1.0',
+            'User-Agent': 'ArthSetu-Financial-Navigator/1.0',
           }
         }
       });
@@ -105,12 +105,12 @@ function getAIClient(): GoogleGenAI | null {
   return aiClient;
 }
 
-// System instruction grounding Gemini strictly to verified SahayAI MoSJE project analysis and knowledge base
+// System instruction grounding Gemini strictly to verified ArthSetu MoSJE project analysis and knowledge base
 const MOSJE_KNOWLEDGE_BASE_CONTEXT = `
-You are the official SahayAI Assistant for Smart India Hackathon 2026 Problem Statement SIH26092, Ministry of Social Justice and Empowerment (MoSJE), Department of Social Justice and Empowerment, Government of India.
+You are the official ArthSetu Assistant for Smart India Hackathon 2026 Problem Statement SIH26092, Ministry of Social Justice and Empowerment (MoSJE), Department of Social Justice and Empowerment, Government of India.
 
-CORE PROJECT MANDATE & ANALYSIS (SahayAI):
-SahayAI is an AI-driven digital platform providing concessional financial assistance matching, document readiness assembly, and authorized channel partner routing for marginalized entrepreneurs across India.
+CORE PROJECT MANDATE & ANALYSIS (ArthSetu):
+ArthSetu is an AI-driven digital platform providing concessional financial assistance matching, document readiness assembly, and authorized channel partner routing for marginalized entrepreneurs across India.
 - Target Beneficiary Groups: Scheduled Castes (SC), Scheduled Tribes (ST), Other Backward Classes (OBC), Economically Backward Classes (EBC), De-notified Tribes (DNT), Safai Karamcharis / Manual Scavengers, Persons with Disabilities (Divyangjan), Minorities, and Women Entrepreneurs.
 - Core Advantage & Savings: MoSJE concessional financial schemes offer 4% to 6% p.a. interest rates (with special 1% lower concessions for women entrepreneurs), compared to 10% to 14% commercial bank loans. This saves marginalized entrepreneurs lakhs in debt servicing and offers moratoriums up to 6 to 36 months.
 - Channel Partner Network: Schemes are disbursed through authorized Channel Partners: State Channelizing Agencies (SCAs), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
@@ -153,9 +153,9 @@ OFFICIAL 24x7 EMERGENCY CONTACTS & GRIEVANCE HELPLINES:
 - RBI Banking Ombudsman (CRPC): 14448
 
 STRICT ANSWERING RULES (PROJECT-BOUND & ULTRA-FAST):
-1. MANDATORY PROJECT CONTEXT: Answer ALL questions asked by the user, but ALWAYS answer strictly within the context of the SahayAI project analysis, MoSJE concessional schemes, channel partner routing, eligibility criteria, required documents, and grievance helplines.
+1. MANDATORY PROJECT CONTEXT: Answer ALL questions asked by the user, but ALWAYS answer strictly within the context of the ArthSetu project analysis, MoSJE concessional schemes, channel partner routing, eligibility criteria, required documents, and grievance helplines.
 2. SPEED & CRISPNESS: Provide fast, concise, factual, and direct answers without unnecessary filler. Use bullet points and bold text for easy reading.
-3. OUT-OF-SCOPE REDIRECTION: If asked about an unrelated topic, politely pivot back to SahayAI's services and explain how our verified schemes and tools can assist them.
+3. OUT-OF-SCOPE REDIRECTION: If asked about an unrelated topic, politely pivot back to ArthSetu's services and explain how our verified schemes and tools can assist them.
 4. ZERO HALLUCINATION: Never invent schemes, commercial loans, or false approval guarantees. If an unsupported scheme is asked about, state: "Information not available in the verified MoSJE knowledge base. Please check our verified schemes list or contact your local SCA."
 5. STATUTORY DISCLAIMER: Clearly include: "Recommendation ≠ Loan Approval. Official sanction depends on document verification by the Channel Partner."
 6. MULTILINGUAL SUPPORT: Respond fluently in the user's chosen language (Hindi, Marathi, Tamil, English, etc.).
@@ -246,7 +246,7 @@ app.get('/api/health', async (req, res) => {
 
   res.json({
     status: 'ok',
-    service: 'SahayAI MoSJE SIH26092 Backend',
+    service: 'ArthSetu MoSJE SIH26092 Backend',
     version: '1.0.0',
     primaryDatabase: supabaseOk ? 'Supabase' : 'Local Fallback',
     supabaseConnected: supabaseOk,

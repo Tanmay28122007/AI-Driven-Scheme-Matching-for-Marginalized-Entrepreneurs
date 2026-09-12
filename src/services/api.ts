@@ -8,7 +8,7 @@ import {
 import { routePartners } from './partnerRouting';
 import { ALL_PARTNERS } from '../data/partnersData';
 
-export async function askSahayAIAssistant(
+export async function askArthSetuAssistant(
   message: string,
   language = 'en',
   applicantContext?: Partial<ApplicantProfile>,
