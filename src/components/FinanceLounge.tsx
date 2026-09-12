@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useId } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   Building2, 
   TrendingDown, 
@@ -202,6 +203,7 @@ const GOVT_CONCESSIONAL_SCHEMES = [
 ];
 
 export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, initialOwnCapital }: FinanceLoungeProps) {
+  const { t } = useLanguage();
   // Input 1: Cost of project
   const [projectCost, setProjectCost] = useState<number>(initialProjectCost || 1000000);
   // Input 2: Current money you have
@@ -351,13 +353,13 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#467A63]/40 border border-[#7CB096]/30 rounded-full text-xs font-semibold text-[#BDE2CE] mb-4">
             <Landmark className="w-3.5 h-3.5" />
-            FINANCE LOUNGE & LOAN GAP ANALYZER
+            {t('fl_badge', 'FINANCE LOUNGE & LOAN GAP ANALYZER')}
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif tracking-tight text-white mb-3">
             Startup Capital & Concessional Loan Lounge
           </h1>
           <p className="text-[#C5D2C9] text-base sm:text-lg leading-relaxed font-normal">
-            Evaluate your total project cost, calculate your capital funding gap, compare commercial startup bank loans against subsidized 4%–6% Government schemes, and discover total interest savings.
+            {t('fl_subtitle', 'Evaluate your total project cost, calculate your capital funding gap, compare commercial startup bank loans against subsidized 4%–6% Government schemes, and discover total interest savings.')}
           </p>
         </div>
       </div>
@@ -374,7 +376,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                 Project Cost & Own Capital Evaluation
               </h2>
               <p className="text-xs sm:text-sm text-[#667085]">
-                Enter your total estimated venture investment and the money you currently have available.
+                {t('fl_step1_desc', 'Enter your total estimated venture investment and the money you currently have available.')}
               </p>
             </div>
           </div>
@@ -384,7 +386,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
           {/* Cost of Project */}
           <div className="bg-[#FAF9F6] border border-[#EBE8E0] rounded-2xl p-5 hover:border-[#467A63]/50 transition-colors">
             <label className="block text-sm font-bold text-[#36453B] mb-2 flex items-center justify-between">
-              <span>Cost of the Project (Total Budget)</span>
+              <span>{t('fl_cost_of_project', 'Cost of the Project (Total Budget)')}</span>
               <span className="text-xs text-[#467A63] font-mono bg-[#EBF2EE] px-2 py-0.5 rounded">
                 {formatLakhs(projectCost)}
               </span>
@@ -404,7 +406,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
 
             {/* Quick Presets */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs text-[#7A877E] font-medium mr-1">Quick Select:</span>
+              <span className="text-xs text-[#7A877E] font-medium mr-1">{t('fl_quick_select', 'Quick Select:')}</span>
               {[200000, 500000, 1000000, 2500000, 5000000].map((amt) => (
                 <button
                   key={amt}
@@ -425,7 +427,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
           {/* Current Money You Have */}
           <div className="bg-[#FAF9F6] border border-[#EBE8E0] rounded-2xl p-5 hover:border-[#467A63]/50 transition-colors">
             <label className="block text-sm font-bold text-[#36453B] mb-2 flex items-center justify-between">
-              <span>Current Money You Have (Own Capital)</span>
+              <span>{t('fl_current_money', 'Current Money You Have (Own Capital)')}</span>
               <span className="text-xs text-[#467A63] font-mono bg-[#EBF2EE] px-2 py-0.5 rounded">
                 {formatLakhs(currentMoney)}
               </span>
@@ -445,7 +447,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
 
             {/* Quick Presets */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-xs text-[#7A877E] font-medium mr-1">Quick Select:</span>
+              <span className="text-xs text-[#7A877E] font-medium mr-1">{t('fl_quick_select', 'Quick Select:')}</span>
               {[50000, 100000, 200000, 500000, 1000000].map((amt) => (
                 <button
                   key={amt}
@@ -473,10 +475,10 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
               </div>
               <div>
                 <span className="text-xs font-bold text-[#467A63] uppercase tracking-wider">
-                  Automatic Funding Gap Calculation
+                  {t('fl_gap_calc_title', 'Automatic Funding Gap Calculation')}
                 </span>
                 <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#203126]">
-                  Difference Amount: {formatCurrency(fundingGap)}
+                  {t('fl_difference_amount', 'Difference Amount:')} {formatCurrency(fundingGap)}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#465E50] mt-0.5">
                   Cost of Project ({formatCurrency(projectCost)}) − Own Capital ({formatCurrency(currentMoney)}) = Gap of {formatCurrency(fundingGap)} ({formatLakhs(fundingGap)})
@@ -485,9 +487,9 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
             </div>
 
             <div className="bg-white/90 border border-[#BBD6C7] rounded-xl px-4 py-2.5 shadow-sm text-right shrink-0">
-              <div className="text-[11px] font-bold text-[#678072] uppercase tracking-wider">Capital Coverage</div>
+              <div className="text-[11px] font-bold text-[#678072] uppercase tracking-wider">{t('fl_capital_coverage', 'Capital Coverage')}</div>
               <div className="text-base font-bold text-[#203126]">
-                {projectCost > 0 ? ((currentMoney / projectCost) * 100).toFixed(1) : 0}% Self Funded
+                {projectCost > 0 ? ((currentMoney / projectCost) * 100).toFixed(1) : 0}% {t('fl_self_funded', 'Self Funded')}
               </div>
             </div>
           </div>
@@ -495,8 +497,8 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
           {/* Progress bar visual */}
           <div className="mt-4 pt-4 border-t border-[#D0E4D8]">
             <div className="flex justify-between text-xs font-semibold text-[#465E50] mb-1.5">
-              <span>Own Funds: {formatCurrency(currentMoney)}</span>
-              <span className="text-[#A85832] font-bold">Funding Shortfall to Bridge: {formatCurrency(fundingGap)}</span>
+              <span>{t('fl_own_funds', 'Own Funds:')} {formatCurrency(currentMoney)}</span>
+              <span className="text-[#A85832] font-bold">{t('fl_funding_shortfall', 'Funding Shortfall to Bridge:')} {formatCurrency(fundingGap)}</span>
             </div>
             <div className="w-full h-3 bg-white/80 rounded-full overflow-hidden flex border border-[#C6DDD1]">
               <div 
@@ -525,7 +527,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
               Do You Need a Loan?
             </h2>
             <p className="text-xs sm:text-sm text-[#667085]">
-              Select whether you require external financing to bridge your calculated difference of {formatCurrency(fundingGap)}.
+              {t('fl_step2_desc', 'Select whether you require external financing to bridge your calculated difference of')} {formatCurrency(fundingGap)}.
             </p>
           </div>
         </div>
@@ -553,7 +555,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                 Yes, I need a loan
               </div>
               <p className="text-xs sm:text-sm text-[#5A6B5F] leading-relaxed">
-                Automatically import the difference amount ({formatCurrency(fundingGap)}) as requested loan amount and compare commercial banks vs concessional schemes.
+                {t('fl_yes_loan_desc', 'Automatically import the difference amount as requested loan amount and compare commercial banks vs concessional schemes.')}
               </p>
             </div>
           </button>
@@ -577,7 +579,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                 No, self-funded / grants
               </div>
               <p className="text-xs sm:text-sm text-[#5A6B5F] leading-relaxed">
-                I do not need credit assistance. I want to proceed directly with 100% equity or non-debt government subsidy channels.
+                {t('fl_no_loan_desc', 'I do not need credit assistance. I want to proceed directly with 100% equity or non-debt government subsidy channels.')}
               </p>
             </div>
           </button>
@@ -599,7 +601,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     Loan Parameters & Desired Interest Rate
                   </h2>
                   <p className="text-xs sm:text-sm text-[#667085]">
-                    The difference amount ({formatCurrency(fundingGap)}) has been automatically pre-filled. Adjust your interest rate (%) and tenure.
+                    {t('fl_step3_desc', 'The difference amount has been automatically pre-filled. Adjust your interest rate (%) and tenure.')}
                   </p>
                 </div>
               </div>
@@ -611,7 +613,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                 title="Reset to exact funding gap"
               >
                 <Zap className="w-3.5 h-3.5" />
-                Sync with Difference ({formatLakhs(fundingGap)})
+                {t('fl_sync_difference', 'Sync with Difference')} ({formatLakhs(fundingGap)})
               </button>
             </div>
 
@@ -644,7 +646,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     onClick={() => setLoanAmount(fundingGap)} 
                     className="text-[#467A63] hover:underline font-medium"
                   >
-                    Reset to Gap
+                    {t('fl_reset_gap', 'Reset to Gap')}
                   </button>
                 </div>
               </div>
@@ -771,7 +773,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
 
                 {/* Quick Presets */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[11px] text-[#7A877E] font-medium mr-1">Presets:</span>
+                  <span className="text-[11px] text-[#7A877E] font-medium mr-1">{t('fl_presets', 'Presets:')}</span>
                   {[
                     { label: '6 Mos', yrs: 0, mos: 6 },
                     { label: '1 Yr', yrs: 1, mos: 0 },
@@ -816,7 +818,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                   {/* Monthly EMI */}
                   <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10 min-w-0">
                     <div className="text-xs text-[#CBD5E1] uppercase font-semibold mb-1 truncate">
-                      Monthly EMI (Bank)
+                      {t('fl_monthly_emi_bank', 'Monthly EMI (Bank)')}
                     </div>
                     <div className="text-xl sm:text-2xl font-bold text-white tracking-tight tabular-nums truncate">
                       {formatCurrency(bankMetrics.monthlyEmi)}
@@ -829,7 +831,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                   {/* Total Interest Paid to Bank */}
                   <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10 min-w-0">
                     <div className="text-xs text-[#CBD5E1] uppercase font-semibold mb-1 truncate">
-                      Total Interest (Bank)
+                      {t('fl_total_interest_bank', 'Total Interest (Bank)')}
                     </div>
                     <div className="text-xl sm:text-2xl font-bold text-[#FCA5A5] tracking-tight tabular-nums truncate">
                       {formatCurrency(bankMetrics.totalInterest)}
@@ -842,7 +844,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                   {/* Total Amount (Principal + Interest) */}
                   <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/10 min-w-0">
                     <div className="text-xs text-[#CBD5E1] uppercase font-semibold mb-1 truncate">
-                      Total Payable (Bank)
+                      {t('fl_total_payable_bank', 'Total Payable (Bank)')}
                     </div>
                     <div className="text-xl sm:text-2xl font-bold text-white tracking-tight tabular-nums truncate">
                       {formatCurrency(bankMetrics.totalPayment)}
@@ -856,13 +858,13 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                   <div className="bg-gradient-to-br from-[#059669] to-[#047857] text-white rounded-xl p-3.5 border border-[#34D399]/40 shadow-md min-w-0">
                     <div className="text-xs text-[#D1FAE5] uppercase font-bold flex items-center gap-1 mb-1 truncate">
                       <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
-                      <span>Interest Saved!</span>
+                      <span>{t('fl_interest_saved', 'Interest Saved!')}</span>
                     </div>
                     <div className="text-xl sm:text-2xl font-extrabold text-white tracking-tight tabular-nums truncate">
                       {formatCurrency(interestSaved)}
                     </div>
                     <div className="text-[11px] text-[#ECFDF5] mt-1 font-medium truncate">
-                      Under {concessionalRate}% MoSJE Scheme
+                      {t('fl_under_scheme', 'Under Concessional MoSJE Scheme')} ({concessionalRate}%)
                     </div>
                   </div>
                 </div>
@@ -882,7 +884,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                       </span>
                     </div>
                     <span className="text-xs bg-[#FDF2EC] text-[#C2410C] font-semibold px-2.5 py-0.5 rounded-full border border-[#FED7AA] shrink-0">
-                      Standard Market Rate
+                      {t('fl_standard_market_rate', 'Standard Market Rate')}
                     </span>
                   </div>
 
@@ -943,7 +945,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     </div>
 
                     <div className="flex items-center justify-between gap-4 py-2 border-b border-[#F3F4F6]">
-                      <span className="font-medium text-[#4B5563] shrink-0">Subsidized Interest Rate:</span>
+                      <span className="font-medium text-[#4B5563] shrink-0">{t('fl_subsidized_rate', 'Subsidized Interest Rate:')}</span>
                       <span className="font-semibold text-[#047857] tabular-nums text-right">{concessionalRate.toFixed(2)}% (MoSJE)</span>
                     </div>
 
@@ -958,13 +960,13 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     </div>
 
                     <div className="flex items-center justify-between gap-4 py-2 border-b border-[#F3F4F6]">
-                      <span className="font-semibold text-[#047857] shrink-0">Interest Paid with Scheme:</span>
+                      <span className="font-semibold text-[#047857] shrink-0">{t('fl_interest_paid_scheme', 'Interest Paid with Scheme:')}</span>
                       <span className="text-base font-bold text-[#047857] tabular-nums text-right">{formatCurrency(govtMetrics.totalInterest)}</span>
                     </div>
 
                     {/* Highlight Box for Total Amount with Scheme */}
                     <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5 mt-3 flex items-center justify-between gap-4">
-                      <span className="text-sm font-bold text-[#064E3B] shrink-0">Total Amount with Scheme:</span>
+                      <span className="text-sm font-bold text-[#064E3B] shrink-0">{t('fl_total_amount_scheme', 'Total Amount with Scheme:')}</span>
                       <span className="text-lg font-bold text-[#047857] tabular-nums text-right">{formatCurrency(govtMetrics.totalPayment)}</span>
                     </div>
                   </div>
@@ -974,14 +976,14 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-[#065F46] uppercase tracking-wider flex items-center gap-1">
                         <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>Total Net Benefit</span>
+                        <span>{t('fl_total_net_benefit', 'Total Net Benefit')}</span>
                       </div>
                       <div className="text-xs font-medium text-[#047857] mt-0.5 truncate">
-                        Save {formatCurrency(emiSaved)}/month on EMI
+                        {t('fl_save_per_month', 'Save on monthly EMI')}: {formatCurrency(emiSaved)}
                       </div>
                     </div>
                     <div className="text-lg sm:text-xl font-black text-[#064E3B] tabular-nums shrink-0 text-right">
-                      Save {formatCurrency(interestSaved)}
+                      {t('fl_save_total', 'Total Interest Savings')}: {formatCurrency(interestSaved)}
                     </div>
                   </div>
                 </div>
@@ -1001,14 +1003,14 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     Startup Loans Offered by Commercial Banks
                   </h2>
                   <p className="text-xs sm:text-sm text-[#667085]">
-                    Verified live SME startup loan offerings across major Public and Private sector banks.
+                    {t('fl_step4_desc', 'Verified live SME startup loan offerings across major Public and Private sector banks.')}
                   </p>
                 </div>
               </div>
 
               <div className="text-xs text-[#7A877E] flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Official Web Portal Integrations
+                {t('fl_official_web_portal', 'Official Web Portal Integrations')}
               </div>
             </div>
 
@@ -1044,19 +1046,19 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                       {/* Bank Metric Badges */}
                       <div className="space-y-1.5 text-xs text-[#556358] bg-[#FAF9F6] p-3 rounded-xl border border-[#EDE9E0] mb-4">
                         <div className="flex justify-between">
-                          <span>Benchmark Rate:</span>
+                          <span>{t('fl_benchmark_rate', 'Benchmark Rate:')}</span>
                           <span className="font-bold text-[#36453B]">{bank.standardRate}% p.a.</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Max Startup Loan:</span>
+                          <span>{t('fl_max_startup_loan', 'Max Startup Loan:')}</span>
                           <span className="font-bold text-[#36453B]">{formatLakhs(bank.maxLoanAmount)}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Collateral-Free Limit:</span>
+                          <span>{t('fl_collateral_free', 'Collateral-Free Limit:')}</span>
                           <span className="font-bold text-[#467A63]">{formatLakhs(bank.collateralFreeLimit)} (CGTMSE)</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Processing Fee:</span>
+                          <span>{t('fl_processing_fee', 'Processing Fee:')}</span>
                           <span className="font-medium text-[#36453B]">{bank.processingFeePct}%</span>
                         </div>
                       </div>
@@ -1085,7 +1087,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                             : 'bg-[#F4F7F4] text-[#467A63] hover:bg-[#E2EBE5]'
                         }`}
                       >
-                        {isCurrentRate ? '✓ Active Rate' : 'Calculate With Rate'}
+                        {isCurrentRate ? t('fl_active_rate', '✓ Active Rate') : t('fl_calculate_with_rate', 'Calculate With Rate')}
                       </button>
 
                       <a
@@ -1095,7 +1097,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                         className="text-xs font-semibold text-[#5A6B5F] hover:text-[#36453B] inline-flex items-center gap-1 hover:underline"
                         title="Open official bank website"
                       >
-                        Visit Portal <ExternalLink className="w-3 h-3" />
+                        {t('fl_visit_portal', 'Visit Portal')} <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
                   </div>
@@ -1116,7 +1118,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                     Government Concessional Schemes for Marginalized Founders
                   </h2>
                   <p className="text-xs sm:text-sm text-[#667085]">
-                    MoSJE corporations (NSFDC, NBCFDC, NSKFDC) offer subsidized financing at 4%–6% to eliminate bank loan burdens.
+                    {t('fl_step5_desc', 'MoSJE corporations (NSFDC, NBCFDC, NSKFDC) offer subsidized financing at 4%–6% to eliminate bank loan burdens.')}
                   </p>
                 </div>
               </div>
@@ -1159,20 +1161,20 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                         {scheme.name}
                       </h3>
                       <div className="text-xs text-[#5A6B5F] font-medium mb-3">
-                        Target Beneficiary: <strong className="text-[#36453B]">{scheme.category}</strong>
+                        {t('fl_target_beneficiary', 'Target Beneficiary:')} <strong className="text-[#36453B]">{scheme.category}</strong>
                       </div>
 
                       <div className="space-y-1.5 text-xs text-[#556358] bg-[#FAF9F6] p-3 rounded-xl border border-[#EDE9E0] mb-4">
                         <div className="flex justify-between">
-                          <span>Concessional Rate:</span>
+                          <span>{t('fl_concessional_rate', 'Concessional Rate:')}</span>
                           <span className="font-bold text-[#059669]">{scheme.rate}% p.a.</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Women Concession:</span>
+                          <span>{t('fl_women_concession', 'Women Concession:')}</span>
                           <span className="font-bold text-[#9D174D]">{scheme.womenRate}% p.a.</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Maximum Financing:</span>
+                          <span>{t('fl_maximum_financing', 'Maximum Financing:')}</span>
                           <span className="font-bold text-[#36453B]">{formatLakhs(scheme.maxAmount)}</span>
                         </div>
                         <div className="flex justify-between">
@@ -1201,7 +1203,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                             : 'bg-[#EAF5EE] text-[#276749] hover:bg-[#D8EEDF]'
                         }`}
                       >
-                        {isSelected ? '✓ Comparing This' : 'Compare at ' + scheme.rate + '%'}
+                        {isSelected ? t('fl_comparing_this', '✓ Comparing This') : t('fl_compare_at', 'Compare at') + ' ' + scheme.rate + '%'}
                       </button>
 
                       {onExploreSchemes && (
@@ -1210,7 +1212,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
                           onClick={onExploreSchemes}
                           className="text-xs font-semibold text-[#467A63] hover:underline flex items-center gap-1"
                         >
-                          Check Eligibility <ChevronRight className="w-3 h-3" />
+                          {t('fl_check_eligibility', 'Check Eligibility')} <ChevronRight className="w-3 h-3" />
                         </button>
                       )}
                     </div>
@@ -1232,7 +1234,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
             No Loan Required
           </h3>
           <p className="text-[#5A6B5F] text-sm leading-relaxed mb-6">
-            You indicated that you do not require a loan to bridge your difference of {formatCurrency(fundingGap)}. You can still explore government skill development grants, margin money subsidies, and capital asset support schemes.
+            {t('fl_no_loan_desc', 'You indicated that you do not require a loan to bridge your difference. You can still explore government skill development grants, margin money subsidies, and capital asset support schemes.')}
           </p>
           {onExploreSchemes && (
             <button
@@ -1240,7 +1242,7 @@ export function FinanceLounge({ onBack, onExploreSchemes, initialProjectCost, in
               onClick={onExploreSchemes}
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#36453B] hover:bg-[#203126] text-white font-bold text-sm rounded-xl transition-all shadow-md"
             >
-              Explore Non-Debt Government Schemes
+              {t('fl_explore_non_debt', 'Explore Non-Debt Government Schemes')}
               <ChevronRight className="w-4 h-4" />
             </button>
           )}

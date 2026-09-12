@@ -337,7 +337,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
             {routingResults.length > 0 && (
               <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-emerald-600" />
-                <span>Deterministic Explainable Routing Active</span>
+                <span>{t('pm_routing_active', 'Deterministic Explainable Routing Active')}</span>
               </span>
             )}
           </div>
@@ -349,7 +349,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <p className="font-bold">General Channel Partner Directory Browsing</p>
+            <p className="font-bold">{t('pm_routing_notice', 'General Channel Partner Directory Browsing')}</p>
             <p className="text-amber-800">
               Personalized candidate routing requires an Applicant State and Social Category. Select your state in the filter below or complete the onboarding form to enable tailor-ranked routing.
             </p>
@@ -362,7 +362,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-[#0A2540] uppercase tracking-wider flex items-center gap-1.5">
-              <Crosshair className="w-4 h-4 text-orange-600" /> Reference Point for Straight-Line Distances
+              <Crosshair className="w-4 h-4 text-orange-600" /> {t('pm_reference_point', 'Reference Point for Straight-Line Distances')}
             </span>
           </div>
 
@@ -398,7 +398,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                 onClick={handleClearLocation}
                 className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition-colors cursor-pointer text-[11px]"
               >
-                Clear Point
+                {t('pm_clear_point', 'Clear Point')}
               </button>
             )}
           </div>
@@ -425,7 +425,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-red-500" />
             <h2 className="text-sm font-black text-[#0A2540] uppercase tracking-wider flex items-center gap-1.5">
-              <span>Google Maps Verified Government Partner &amp; Channelizing Place Locator</span>
+              <span>{t('pm_locator_title', 'Google Maps Verified Government Partner & Channelizing Place Locator')}</span>
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -436,11 +436,11 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               className="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
               title="Search all government channelizing places across India on Google Maps"
             >
-              <span>Explore on Google Maps</span>
+              <span>{t('pm_explore_gmaps', 'Explore on Google Maps')}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
             <span className="text-xs text-slate-500 font-semibold hidden md:inline">
-              Pins synchronize dynamically with filtered results
+              {t('pm_sync_pins', 'Pins synchronize dynamically with filtered results')}
             </span>
           </div>
         </div>
@@ -511,10 +511,10 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
               <option value="All">{t('label_all_partner_types', 'All Partner Types')}</option>
-              <option value="SCA">State Channelizing Agencies (SCAs)</option>
-              <option value="PSB">Public Sector Banks (PSBs)</option>
-              <option value="RRB">Regional Rural Banks (RRBs)</option>
-              <option value="NBFC-MFI">NBFC-MFIs (Microfinance)</option>
+              <option value="SCA">{t('pm_state_channelizing', 'State Channelizing Agencies (SCAs)')}</option>
+              <option value="PSB">{t('pm_public_banks', 'Public Sector Banks (PSBs)')}</option>
+              <option value="RRB">{t('pm_rural_banks', 'Regional Rural Banks (RRBs)')}</option>
+              <option value="NBFC-MFI">{t('pm_nbfc_mfi', 'NBFC-MFIs (Microfinance)')}</option>
             </select>
           </div>
 
@@ -539,9 +539,9 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               onChange={(e) => setSelectedDataset(e.target.value as any)}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-orange-300 bg-orange-50/50 font-bold text-orange-950 focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="all">All Datasets (Official + Demo)</option>
-              <option value="official">Government Verified Only (47)</option>
-              <option value="demo">Fictional Demo Only (20)</option>
+              <option value="all">{t('pm_all_records', 'All Datasets (Official + Demo)')}</option>
+              <option value="official">{t('pm_official_network', 'Government Verified Only (47)')}</option>
+              <option value="demo">{t('pm_demo_records', 'Fictional Demo Only (20)')}</option>
             </select>
           </div>
         </div>

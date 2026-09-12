@@ -8,6 +8,7 @@ import {
   getDistrictForCity,
   lookupLocationByPincode
 } from '../data/indianLocationsData';
+import { useLanguage } from '../context/LanguageContext';
 
 export type ApplicantFormData = {
   fullName: string;
@@ -38,6 +39,7 @@ interface ApplicantOnboardingProps {
 }
 
 export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComplete, initialData }) => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<ApplicantFormData>(initialData || {
     fullName: '',
     businessType: 'Manufacturing',
@@ -290,10 +292,10 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
     <div className="flex-1 w-full max-w-4xl mx-auto px-4 py-12">
       <div className="mb-10 text-center">
         <h2 className="text-4xl font-serif text-[#36453B] font-medium tracking-tight mb-3">
-          Applicant Onboarding
+          {t('app_form_title', 'Applicant Onboarding')}
         </h2>
         <p className="text-[#5A6B5F] text-lg">
-          Please provide your personal and business details to check eligibility.
+          {t('app_form_subtitle', 'Please provide your personal and business details to check eligibility.')}
         </p>
       </div>
 
@@ -753,7 +755,7 @@ export const ApplicantOnboarding: React.FC<ApplicantOnboardingProps> = ({ onComp
             type="submit"
             className="w-full sm:w-auto bg-[#E87A3E] hover:bg-[#d66b32] text-white rounded-xl px-8 py-3.5 font-bold tracking-wide transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shadow-md group"
           >
-            Submit Application <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
+            {t('app_btn_submit', 'Save & Discover Matched Schemes')} <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
           </button>
         </div>
       </form>

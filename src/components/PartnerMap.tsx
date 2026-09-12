@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ChannelPartner, LocationCoordinates } from '../types';
 import { ExternalLink, Compass, AlertCircle, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PartnerMapProps {
   partners: ChannelPartner[];
@@ -58,6 +59,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
   isFallbackAll = false,
   onResetFilter
 }) => {
+  const { t } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
@@ -333,7 +335,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
           <span className="text-slate-700 font-extrabold">Maps</span>
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span className="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
-            {partners.length} Government Places Plotted
+            {partners.length} {t('map_places_plotted', 'Government Places Plotted')}
           </span>
         </div>
 
@@ -350,9 +352,9 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              {layer === 'google_streets' ? '🗺️ Google Roads' :
-               layer === 'google_satellite' ? '🛰️ Satellite' :
-               layer === 'google_terrain' ? '⛰️ Terrain (Topo)' : '🌐 OSM'}
+              {layer === 'google_streets' ? t('map_roads', '🗺️ Google Roads') :
+               layer === 'google_satellite' ? t('map_satellite', '🛰️ Satellite') :
+               layer === 'google_terrain' ? t('map_terrain', '⛰️ Terrain (Topo)') : t('map_osm', '🌐 OSM')}
             </button>
           ))}
 
@@ -369,7 +371,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
             className="px-3 py-1.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors flex items-center gap-1 cursor-pointer"
             title="Open in Official Google Maps Application"
           >
-            <span>Google Maps App</span>
+            <span>{t('map_app_btn', 'Google Maps App')}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
@@ -381,7 +383,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
       {/* Floating Notice when Filter Yielded 0 and We Are Displaying All Centers */}
       {isFallbackAll && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 z-20 bg-amber-500/95 text-white px-4 py-2 rounded-2xl shadow-xl border border-amber-300 text-xs font-bold flex items-center gap-2.5 backdrop-blur-sm pointer-events-auto">
-          <span>📍 Showing all 47 verified government places across India</span>
+          <span>{t('map_showing_all', '📍 Showing all verified government places across India')}</span>
           {onResetFilter && (
             <button
               type="button"
@@ -389,7 +391,7 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
               className="bg-white text-amber-900 px-2.5 py-1 rounded-lg text-[11px] font-black hover:bg-amber-100 cursor-pointer shadow-xs flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" />
-              <span>Reset Filter</span>
+              <span>{t('map_reset_filter', 'Reset Filter')}</span>
             </button>
           )}
         </div>
@@ -399,20 +401,20 @@ export const PartnerMap: React.FC<PartnerMapProps> = ({
       <div className="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border border-slate-200/80 text-[11px] font-medium text-slate-700 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-          <span className="font-bold">Available / Sanctioned</span>
+          <span className="font-bold">{t('map_status_available', 'Available / Sanctioned')}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-orange-600"></span>
-          <span className="font-bold">Needs Confirmation</span>
+          <span className="font-bold">{t('map_status_confirmation', 'Needs Confirmation')}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-red-600"></span>
-          <span className="font-bold">Paused / Allocation Full</span>
+          <span className="font-bold">{t('map_status_paused', 'Paused / Allocation Full')}</span>
         </div>
         {applicantLocation && (
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-            <span className="font-bold">Your Location</span>
+            <span className="font-bold">{t('map_your_location', 'Your Location')}</span>
           </div>
         )}
       </div>

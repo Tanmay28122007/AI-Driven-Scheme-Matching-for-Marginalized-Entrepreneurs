@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, UserCircle, KeyRound, ArrowLeft, AlertCircle, ShieldAlert } from 'lucide-react';
 import { isUserTerminated, startUserSession, restoreUser } from '../utils/sessionManager';
 import { verifyUserInDatabase } from '../lib/supabaseClient';
+import { useLanguage } from '../context/LanguageContext';
 
 interface LoginViewProps {
   onLoginSuccess: (email: string, sessionId?: string) => void;
@@ -11,6 +12,7 @@ interface LoginViewProps {
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, onNavigateRegister, role }) => {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -164,7 +166,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
         <button 
           onClick={onBack}
           className="absolute top-8 left-8 text-[#A3A8A4] hover:text-[#36453B] hover:-translate-x-1.5 p-2 rounded-full hover:bg-[#F5F2EC] transition-all duration-200 cursor-pointer"
-          title="Go back"
+          title={t('login_btn_back', 'Go back')}
         >
           <ArrowLeft className="w-6 h-6" />
         </button>
@@ -177,9 +179,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
               <KeyRound className="w-8 h-8 text-[#36453B] group-hover/icon:text-white transition-colors duration-300" />
             )}
           </div>
-          <h2 className="text-3xl font-serif text-[#36453B] text-center">{role} Login</h2>
+          <h2 className="text-3xl font-serif text-[#36453B] text-center">
+            {role === 'Applicant' ? t('login_applicant_title', 'Applicant Login') : t('login_admin_title', 'Admin Login')}
+          </h2>
           <p className="text-[#5A6B5F] mt-2 text-center text-sm">
-            Please enter your credentials to access the {role.toLowerCase()} portal.
+            {role === 'Applicant' 
+              ? t('login_applicant_subtitle', 'Please enter your credentials to access the applicant portal.') 
+              : t('login_admin_subtitle', 'Please enter your credentials to access the admin portal.')}
           </p>
         </div>
 
@@ -187,7 +193,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
         {role === 'Admin' && !showForgotPanel && (
           <div className="mb-6 relative z-10 bg-[#FAF9F6] border border-[#EBE8E0] hover:border-[#36453B]/40 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-colors shadow-xs">
             <div className="text-[#5A6B5F] leading-tight">
-              <span className="font-bold text-[#36453B] block">Permanent Master Admin:</span>
+              <span className="font-bold text-[#36453B] block">{t('login_master_admin', 'Permanent Master Admin:')}</span>
               <span className="text-[#467A63] font-mono font-semibold">Tanmay123@gmail.com</span>
             </div>
             <button
@@ -198,7 +204,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
               }}
               className="px-2.5 py-1.5 bg-[#36453B] hover:bg-[#2A362E] text-white rounded-lg font-bold text-[11px] transition-all hover:scale-105 active:scale-95 cursor-pointer shrink-0 shadow-xs"
             >
-              Auto-fill
+              {t('login_autofill', 'Auto-fill')}
             </button>
           </div>
         )}
@@ -209,11 +215,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
             {/* Panel header */}
             <div className="flex items-start justify-between mb-5 gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#36453B]">Forgot Password?</h3>
+                <h3 className="text-base font-bold text-[#36453B]">{t('login_forgot_title', 'Forgot Password?')}</h3>
                 <p className="text-xs text-[#5A6B5F] mt-0.5 leading-relaxed">
                   {role === 'Admin'
-                    ? 'Enter your admin email to retrieve credentials, or leave blank for the Master Admin hint.'
-                    : 'Enter your registered email address to look up your password.'}
+                    ? t('login_forgot_admin_desc', 'Enter your admin email to retrieve credentials, or leave blank for the Master Admin hint.')
+                    : t('login_forgot_applicant_desc', 'Enter your registered email address to look up your password.')}
                 </p>
               </div>
               <button
@@ -221,14 +227,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                 onClick={() => { setShowForgotPanel(false); setForgotResult(null); setForgotEmail(''); }}
                 className="text-[11px] text-[#5A6B5F] hover:text-[#36453B] font-bold underline underline-offset-2 cursor-pointer transition-colors shrink-0 mt-0.5"
               >
-                ← Back
+                ← {t('login_btn_back', 'Back')}
               </button>
             </div>
 
             <form onSubmit={handleForgotPassword} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
-                  {role === 'Admin' ? 'Admin Email Address' : 'Registered Email Address'}
+                  {role === 'Admin' ? t('login_admin_email_label', 'Admin Email Address') : t('login_registered_email_label', 'Registered Email Address')}
                 </label>
                 <input
                   type="email"
@@ -250,10 +256,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
-                    Looking up…
+                    {t('login_btn_looking_up', 'Looking up…')}
                   </>
                 ) : (
-                  'Recover Password'
+                  t('login_btn_recover', 'Recover Password')
                 )}
               </button>
             </form>
@@ -269,11 +275,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
               }`}>
                 <p className="font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   {forgotResult.type === 'error' ? (
-                    <><AlertCircle className="w-4 h-4 shrink-0" /> Account Not Found</>
+                    <><AlertCircle className="w-4 h-4 shrink-0" /> {t('login_account_not_found', 'Account Not Found')}</>
                   ) : forgotResult.type === 'admin' ? (
-                    <><ShieldAlert className="w-4 h-4 shrink-0" /> Master Admin Credentials</>
+                    <><ShieldAlert className="w-4 h-4 shrink-0" /> {t('login_master_admin_creds', 'Master Admin Credentials')}</>
                   ) : (
-                    <><KeyRound className="w-4 h-4 shrink-0" /> Password Retrieved</>
+                    <><KeyRound className="w-4 h-4 shrink-0" /> {t('login_password_retrieved', 'Password Retrieved')}</>
                   )}
                 </p>
 
@@ -296,7 +302,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                       onClick={handleUseForgotPassword}
                       className="mt-3 w-full py-2.5 rounded-xl bg-[#36453B] text-white text-xs font-bold hover:bg-[#2A362E] transition-all cursor-pointer hover:scale-[1.02] active:scale-95 shadow-xs flex items-center justify-center gap-1.5"
                     >
-                      Use this password to sign in <ArrowRight className="w-3.5 h-3.5" />
+                      {t('login_btn_use_password', 'Use this password to sign in')} <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </>
                 )}
@@ -316,7 +322,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
 
               <div>
                 <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
-                  Email Address
+                  {t('login_email_label', 'Email Address')}
                 </label>
                 <input
                   type="email"
@@ -331,7 +337,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider">
-                    Password
+                    {t('login_password_label', 'Password')}
                   </label>
                   {/* ── FORGOT PASSWORD LINK ── */}
                   <button
@@ -343,7 +349,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                     }}
                     className="text-[11px] text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-2 transition-all duration-200"
                   >
-                    Forgot password?
+                    {t('login_forgot_password', 'Forgot password?')}
                   </button>
                 </div>
                 <input
@@ -367,17 +373,17 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
-                    Signing in...
+                    {t('login_btn_signing_in', 'Signing in...')}
                   </>
                 ) : (
-                  <>Sign In <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" /></>
+                  <>{t('login_btn_signin', 'Sign In')} <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" /></>
                 )}
               </button>
             </form>
 
             <div className="mt-8 text-center relative z-10">
               <p className="text-xs text-[#5A6B5F]">
-                Don't have an account? <span onClick={onNavigateRegister} className="text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-4 inline-block hover:scale-105 transition-all duration-200">Register here</span>
+                {t('login_no_account', "Don't have an account?")} <span onClick={onNavigateRegister} className="text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-4 inline-block hover:scale-105 transition-all duration-200">{t('login_register_here', 'Register here')}</span>
               </p>
             </div>
           </>

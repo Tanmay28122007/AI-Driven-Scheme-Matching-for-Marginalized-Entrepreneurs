@@ -168,12 +168,12 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
       {/* Quick Filter Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { id: 'all', label: `All Schemes (${VERIFIED_SCHEMES.length})` },
-          { id: 'open', label: '🌐 Open to All Citizens' },
-          { id: 'state', label: '🏛️ State-Level Initiatives' },
-          { id: 'subtown', label: '🏘️ Sub-Town & Street Vendors' },
-          { id: 'subsidies', label: '💰 15%–50% Subsidies & Grants' },
-          { id: 'women', label: '👩 Women Priority Schemes' }
+          { id: 'all', label: `${t('sd_quick_all', 'All Schemes')} (${VERIFIED_SCHEMES.length})` },
+          { id: 'open', label: t('sd_quick_open', '🌐 Open to All Citizens') },
+          { id: 'state', label: t('sd_quick_state', '🏛️ State-Level Initiatives') },
+          { id: 'subtown', label: t('sd_quick_subtown', '🏘️ Sub-Town & Street Vendors') },
+          { id: 'subsidies', label: t('sd_quick_subsidies', '💰 15%–50% Subsidies & Grants') },
+          { id: 'women', label: t('sd_quick_women', '👩 Women Priority Schemes') }
         ].map(tab => (
           <button
             key={tab.id}
@@ -211,11 +211,11 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               onChange={(e) => setSelectedJurisdiction(e.target.value)}
               className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="All">All Jurisdictions</option>
-              <option value="open">Open Schemes (All Categories)</option>
-              <option value="national">National / Central Portals</option>
-              <option value="state">State Government Schemes</option>
-              <option value="town_municipal">District, Town & Municipality</option>
+              <option value="All">{t('sd_jur_all', 'All Jurisdictions')}</option>
+              <option value="open">{t('sd_jur_open', 'Open Schemes (All Categories)')}</option>
+              <option value="national">{t('sd_jur_national', 'National / Central Portals')}</option>
+              <option value="state">{t('sd_jur_state', 'State Government Schemes')}</option>
+              <option value="town_municipal">{t('sd_jur_town', 'District, Town & Municipality')}</option>
             </select>
           </div>
 
@@ -226,7 +226,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               onChange={(e) => setSelectedState(e.target.value)}
               className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="All">All 28 States &amp; UTs (Pan-India)</option>
+              <option value="All">{t('sd_all_states_option', 'All 28 States & UTs (Pan-India)')}</option>
               <optgroup label="All 28 States of India">
                 {ALL_28_INDIAN_STATES.map(s => (
                   <option key={s} value={s}>{s}</option>
@@ -247,22 +247,22 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               onChange={(e) => setSelectedBeneficiary(e.target.value)}
               className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="All">All Social Target Groups</option>
-              <option value="open">Open Category (General / All)</option>
-              <option value="women">Women Entrepreneurs</option>
-              <option value="sc">Scheduled Caste (SC)</option>
-              <option value="st">Scheduled Tribe (ST)</option>
-              <option value="obc">Backward Classes (OBC/EBC/DNT)</option>
-              <option value="minority">Notified Minorities</option>
-              <option value="divyang">Persons with Disabilities (PWD)</option>
-              <option value="safai">Safai Karamcharis / Sanitation</option>
+              <option value="All">{t('sd_target_all', 'All Social Target Groups')}</option>
+              <option value="open">{t('sd_target_open', 'Open Category (General / All)')}</option>
+              <option value="women">{t('sd_target_women', 'Women Entrepreneurs')}</option>
+              <option value="sc">{t('sd_target_sc', 'Scheduled Caste (SC)')}</option>
+              <option value="st">{t('sd_target_st', 'Scheduled Tribe (ST)')}</option>
+              <option value="obc">{t('sd_target_obc', 'Backward Classes (OBC/EBC/DNT)')}</option>
+              <option value="minority">{t('sd_target_minority', 'Notified Minorities')}</option>
+              <option value="divyang">{t('sd_target_divyang', 'Persons with Disabilities (PWD)')}</option>
+              <option value="safai">{t('sd_target_safai', 'Safai Karamcharis / Sanitation')}</option>
             </select>
           </div>
         </div>
 
         {/* Filter Stats */}
         <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
-          <span>Showing <strong>{filteredSchemes.length}</strong> verified government schemes</span>
+          <span>Showing <strong>{filteredSchemes.length}</strong> {t('sd_showing_count', 'verified government schemes')}</span>
           {(searchQuery || selectedJurisdiction !== 'All' || selectedState !== 'All' || selectedBeneficiary !== 'All' || activeQuickFilter !== 'all') && (
             <button
               onClick={() => {
@@ -274,7 +274,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               }}
               className="text-orange-600 font-bold hover:underline cursor-pointer"
             >
-              Reset all filters
+              {t('sd_reset_filters', 'Reset all filters')}
             </button>
           )}
         </div>
@@ -334,7 +334,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               {/* Specs Box */}
               <div className="pt-2 grid grid-cols-2 gap-2 text-xs">
                 <div className="bg-[#FFFDF9] p-2.5 rounded-xl border border-orange-200">
-                  <span className="text-[10px] text-slate-500 block uppercase font-medium">Max Limit</span>
+                  <span className="text-[10px] text-slate-500 block uppercase font-medium">{t('sd_max_limit', 'Max Limit')}</span>
                   <strong className="text-[#0A2540] font-black text-xs sm:text-sm">
                     {scheme.financialTerms.maxLoanAmount >= 10000000 
                       ? `₹${(scheme.financialTerms.maxLoanAmount / 10000000).toFixed(1)} Cr`
@@ -342,7 +342,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
                   </strong>
                 </div>
                 <div className="bg-[#FFFDF9] p-2.5 rounded-xl border border-orange-200">
-                  <span className="text-[10px] text-slate-500 block uppercase font-medium">Interest Rate</span>
+                  <span className="text-[10px] text-slate-500 block uppercase font-medium">{t('sd_interest_rate_label', 'Interest Rate')}</span>
                   <strong className="text-orange-600 font-black text-xs sm:text-sm">
                     {scheme.financialTerms.interestRateStandard}% p.a.
                   </strong>
