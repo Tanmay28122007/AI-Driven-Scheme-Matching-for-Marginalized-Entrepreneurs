@@ -1,5 +1,5 @@
 -- ==============================================================================
--- SahayAI Financial Navigator - MoSJE Concessional Financial Schemes Platform
+-- ArthSetu Financial Navigator - MoSJE Concessional Financial Schemes Platform
 -- Supabase Primary Database Schema
 -- Compatible with PostgreSQL 14+ / Supabase
 -- ==============================================================================

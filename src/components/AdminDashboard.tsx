@@ -322,10 +322,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
 
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('arthsetu_sessions_updated', handleStorageChange);
     window.addEventListener('sahay_sessions_updated', handleStorageChange);
+    window.addEventListener('arthsetu_user_terminated', handleStorageChange);
     window.addEventListener('sahay_user_terminated', handleStorageChange);
+    window.addEventListener('arthsetu_user_restored', handleStorageChange);
     window.addEventListener('sahay_user_restored', handleStorageChange);
+    window.addEventListener('arthsetu_lockdown_changed', handleStorageChange);
     window.addEventListener('sahay_lockdown_changed', handleStorageChange);
+    window.addEventListener('arthsetu_session_terminated', handleStorageChange);
     window.addEventListener('sahay_session_terminated', handleStorageChange);
     window.addEventListener('arthsetu_notification_updated', handleStorageChange);
     window.addEventListener('arthsetu_notification_pushed', handleStorageChange);
@@ -333,10 +338,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return () => {
       clearInterval(timer);
       window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('arthsetu_sessions_updated', handleStorageChange);
       window.removeEventListener('sahay_sessions_updated', handleStorageChange);
+      window.removeEventListener('arthsetu_user_terminated', handleStorageChange);
       window.removeEventListener('sahay_user_terminated', handleStorageChange);
+      window.removeEventListener('arthsetu_user_restored', handleStorageChange);
       window.removeEventListener('sahay_user_restored', handleStorageChange);
+      window.removeEventListener('arthsetu_lockdown_changed', handleStorageChange);
       window.removeEventListener('sahay_lockdown_changed', handleStorageChange);
+      window.removeEventListener('arthsetu_session_terminated', handleStorageChange);
       window.removeEventListener('sahay_session_terminated', handleStorageChange);
       window.removeEventListener('arthsetu_notification_updated', handleStorageChange);
       window.removeEventListener('arthsetu_notification_pushed', handleStorageChange);

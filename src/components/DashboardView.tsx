@@ -44,7 +44,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const handleDownloadDossier = () => {
     if (!scheme) return;
     const content = `===================================================================
-SAHAYAI - APPLICANT APPLICATION DOSSIER & SANCTION ROADMAP
+ARTHSETU - APPLICANT APPLICATION DOSSIER & SANCTION ROADMAP
 Ministry of Social Justice & Empowerment (MoSJE)
 Smart India Hackathon 2026 • Problem SIH26092
 ===================================================================

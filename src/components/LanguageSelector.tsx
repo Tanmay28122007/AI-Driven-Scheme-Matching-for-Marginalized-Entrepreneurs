@@ -12,13 +12,13 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
 
   return (
     <label 
-      htmlFor="sahay-language-selector"
+      htmlFor="arthsetu-language-selector"
       className={`relative inline-flex items-center bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#36453B] rounded-xl text-xs font-semibold px-2.5 py-1.5 sm:py-2 transition-all shadow-xs focus-within:ring-2 focus-within:ring-[#467A63]/30 cursor-pointer shrink-0 ${className}`}
       title={t('select_language', 'Select Language')}
     >
       <Globe className="w-3.5 h-3.5 text-[#556358] shrink-0 pointer-events-none mr-1.5" aria-hidden="true" />
       <select
-        id="sahay-language-selector"
+        id="arthsetu-language-selector"
         aria-label="Select Language"
         value={currentLanguage}
         onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}

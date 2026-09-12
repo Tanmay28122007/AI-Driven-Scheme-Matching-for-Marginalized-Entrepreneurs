@@ -1,5 +1,5 @@
 -- ==============================================================================
--- SahayAI MoSJE Concessional Scheme Matching Platform
+-- ArthSetu MoSJE Concessional Scheme Matching Platform
 -- Supabase Security-Hardened Database Schema & Strict Row-Level Security (RLS)
 -- ==============================================================================
 -- This script secures all database tables against unauthorized access,

@@ -228,7 +228,7 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
   const handleDownloadRoutingSlip = (partner: ChannelPartner) => {
     const isDemo = partner.isDemo || partner.dataset === 'demo';
     const content = `=====================================================
-SAHAYAI - CHANNEL PARTNER ROUTING SLIP
+ARTHSETU - CHANNEL PARTNER ROUTING SLIP
 Ministry of Social Justice & Empowerment (MoSJE)
 Smart India Hackathon 2026 • Problem SIH26092
 =====================================================

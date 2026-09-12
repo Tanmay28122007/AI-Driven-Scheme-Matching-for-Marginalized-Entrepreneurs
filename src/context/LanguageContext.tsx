@@ -13,12 +13,12 @@ interface LanguageContextType {
   languages: LanguageOption[];
 }
 
-const STORAGE_KEY = 'sahay_preferred_language';
+const STORAGE_KEY = 'arthsetu_preferred_language';
 const VALID_LANGUAGES: SupportedLanguage[] = ['en', 'hi', 'mr', 'ta', 'te', 'bn', 'gu', 'kn'];
 
 function getInitialLanguage(): SupportedLanguage {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null;
+    const saved = (localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sahay_preferred_language')) as SupportedLanguage | null;
     if (saved && VALID_LANGUAGES.includes(saved)) {
       return saved;
     }

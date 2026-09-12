@@ -44,9 +44,9 @@ export function App() {
   const [loggedInEmail, setLoggedInEmail] = useState<string>('');
   const [userRole, setUserRole] = useState<'Applicant' | 'Admin' | null>(() => {
     try {
-      const curId = localStorage.getItem('sahay_current_session_id');
+      const curId = localStorage.getItem('arthsetu_current_session_id') || localStorage.getItem('sahay_current_session_id');
       if (curId) {
-        const all = JSON.parse(localStorage.getItem('sahay_sessions') || '[]');
+        const all = JSON.parse(localStorage.getItem('arthsetu_sessions') || localStorage.getItem('sahay_sessions') || '[]');
         const found = all.find((s: any) => s.id === curId && s.status === 'active');
         if (found) return found.role;
       }
@@ -182,16 +182,22 @@ export function App() {
     };
 
     window.addEventListener('storage', handleLockdownEvent);
+    window.addEventListener('arthsetu_lockdown_changed', handleLockdownEvent);
     window.addEventListener('sahay_lockdown_changed', handleLockdownEvent);
+    window.addEventListener('arthsetu_user_terminated', handleUserTerminatedEvent as EventListener);
     window.addEventListener('sahay_user_terminated', handleUserTerminatedEvent as EventListener);
+    window.addEventListener('arthsetu_session_terminated', handleSessionTerminatedEvent as EventListener);
     window.addEventListener('sahay_session_terminated', handleSessionTerminatedEvent as EventListener);
     window.addEventListener('beforeunload', handleBeforeUnload);
 
     return () => {
       clearInterval(interval);
       window.removeEventListener('storage', handleLockdownEvent);
+      window.removeEventListener('arthsetu_lockdown_changed', handleLockdownEvent);
       window.removeEventListener('sahay_lockdown_changed', handleLockdownEvent);
+      window.removeEventListener('arthsetu_user_terminated', handleUserTerminatedEvent as EventListener);
       window.removeEventListener('sahay_user_terminated', handleUserTerminatedEvent as EventListener);
+      window.removeEventListener('arthsetu_session_terminated', handleSessionTerminatedEvent as EventListener);
       window.removeEventListener('sahay_session_terminated', handleSessionTerminatedEvent as EventListener);
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };

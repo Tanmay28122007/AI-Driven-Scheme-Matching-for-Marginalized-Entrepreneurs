@@ -23,10 +23,10 @@ export interface WebsiteLockdownState {
   reason?: string;
 }
 
-const STORAGE_SESSIONS = 'sahay_sessions';
-const STORAGE_CURRENT_SESSION_ID = 'sahay_current_session_id';
-const STORAGE_TERMINATED_IDS = 'sahay_terminated_ids';
-const STORAGE_LOCKDOWN = 'sahay_website_lockdown';
+const STORAGE_SESSIONS = 'arthsetu_sessions';
+const STORAGE_CURRENT_SESSION_ID = 'arthsetu_current_session_id';
+const STORAGE_TERMINATED_IDS = 'arthsetu_terminated_ids';
+const STORAGE_LOCKDOWN = 'arthsetu_website_lockdown';
 
 // Detect simple device / browser info
 export function getClientDeviceInfo(): string {
@@ -53,7 +53,7 @@ export function getAllSessions(): UserSession[] {
     return [];
   }
   try {
-    const raw = localStorage.getItem(STORAGE_SESSIONS);
+    const raw = localStorage.getItem(STORAGE_SESSIONS) || localStorage.getItem('sahay_sessions');
     let sessions: UserSession[] = [];
     if (raw) {
       sessions = JSON.parse(raw);
@@ -99,6 +99,7 @@ export function saveSessions(sessions: UserSession[]): void {
   try {
     localStorage.setItem(STORAGE_SESSIONS, JSON.stringify(sessions));
     // Trigger event for same-window reactivity
+    window.dispatchEvent(new Event('arthsetu_sessions_updated'));
     window.dispatchEvent(new Event('sahay_sessions_updated'));
   } catch (e) {
     console.error('Failed to save sessions to localStorage', e);
@@ -198,6 +199,9 @@ export function terminateSessionById(sessionId: string, reason: string = 'Termin
   terminateSessionInSupabase(sessionId).catch(() => {});
 
   // Dispatch custom event for UI reactivity
+  window.dispatchEvent(new CustomEvent('arthsetu_session_terminated', { 
+    detail: { sessionId, email: targetEmail, reason } 
+  }));
   window.dispatchEvent(new CustomEvent('sahay_session_terminated', { 
     detail: { sessionId, email: targetEmail, reason } 
   }));
@@ -233,7 +237,7 @@ const MASTER_ADMIN_EMAIL = 'tanmay123@gmail.com';
 // Terminated IDs management
 export function getTerminatedIds(): string[] {
   try {
-    const raw = localStorage.getItem(STORAGE_TERMINATED_IDS);
+    const raw = localStorage.getItem(STORAGE_TERMINATED_IDS) || localStorage.getItem('sahay_terminated_ids');
     if (!raw) return [];
     const list: string[] = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
@@ -286,6 +290,7 @@ export function terminateUser(email: string, reason: string = 'Administrative Te
     saveSessions(sessions);
   }
 
+  window.dispatchEvent(new CustomEvent('arthsetu_user_terminated', { detail: { email: cleanEmail, reason } }));
   window.dispatchEvent(new CustomEvent('sahay_user_terminated', { detail: { email: cleanEmail, reason } }));
 }
 
@@ -307,6 +312,7 @@ export function restoreUser(email: string): void {
     saveSessions(sessions);
   }
 
+  window.dispatchEvent(new CustomEvent('arthsetu_user_restored', { detail: { email: cleanEmail } }));
   window.dispatchEvent(new CustomEvent('sahay_user_restored', { detail: { email: cleanEmail } }));
 }
 
@@ -322,7 +328,7 @@ if (typeof window !== 'undefined') {
 // Website lockdown / kill switch management
 export function getWebsiteLockdown(): WebsiteLockdownState {
   try {
-    const raw = localStorage.getItem(STORAGE_LOCKDOWN);
+    const raw = localStorage.getItem(STORAGE_LOCKDOWN) || localStorage.getItem('sahay_website_lockdown');
     if (!raw) return { isLocked: false };
     return JSON.parse(raw);
   } catch (e) {
@@ -339,6 +345,7 @@ export function setWebsiteLockdown(locked: boolean, reason?: string, by?: string
   };
   localStorage.setItem(STORAGE_LOCKDOWN, JSON.stringify(state));
   syncLockdownToSupabase(state).catch(() => {});
+  window.dispatchEvent(new CustomEvent('arthsetu_lockdown_changed', { detail: state }));
   window.dispatchEvent(new CustomEvent('sahay_lockdown_changed', { detail: state }));
 }
 
