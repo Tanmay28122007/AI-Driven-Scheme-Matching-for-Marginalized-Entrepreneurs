@@ -302,8 +302,11 @@ export async function registerUserInDatabase(user: {
     return { success: false, error: 'Super Administrator account cannot be re-registered.' };
   }
 
-  // Attempt secure server-side registration first
+  // Attempt secure server-side registration first (with short timeout for Vercel/offline)
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+
     const apiRes = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -312,25 +315,35 @@ export async function registerUserInDatabase(user: {
         name: user.name,
         password: user.password,
         role: user.role
-      })
+      }),
+      signal: controller.signal
     });
-    const data = await apiRes.json().catch(() => null);
-    if (!apiRes.ok) {
-      return { success: false, error: data?.error || `Registration failed (${apiRes.status})` };
+    clearTimeout(timeoutId);
+
+    // 404 / 503 = backend not deployed (e.g. Vercel static) — skip to client-side fallback
+    if (apiRes.status === 404 || apiRes.status === 503) {
+      // fall through to Supabase client / localStorage below
+    } else {
+      const data = await apiRes.json().catch(() => null);
+      if (!apiRes.ok) {
+        // 409 = duplicate, 400 = bad input — surface directly, no fallback
+        return { success: false, error: data?.error || `Registration failed (${apiRes.status})` };
+      }
+      // Server registered successfully — mirror to localStorage
+      const storageKey = `users_${user.role}`;
+      try {
+        const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        const filtered = existing.filter((u: any) => u.email?.toLowerCase() !== normalizedEmail);
+        filtered.push({ name: user.name, email: normalizedEmail, password: user.password, role: user.role });
+        localStorage.setItem(storageKey, JSON.stringify(filtered));
+      } catch (e) { /* ignore */ }
+      return { success: true };
     }
-    // Update local mirror only upon successful registration
-    const storageKey = `users_${user.role}`;
-    try {
-      const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      const filtered = existing.filter((u: any) => u.email?.toLowerCase() !== normalizedEmail);
-      filtered.push(user);
-      localStorage.setItem(storageKey, JSON.stringify(filtered));
-    } catch (e) {
-      // ignore
+  } catch (err: any) {
+    // Network error, timeout, or AbortError — fall through to client-side registration
+    if (err?.name !== 'AbortError') {
+      console.warn('Registration API unreachable, using client-side fallback:', err?.message || err);
     }
-    return { success: true };
-  } catch (err) {
-    // Fallback if backend server unreachable
   }
 
   const supabase = getSupabaseClient();
@@ -408,28 +421,58 @@ export async function verifyUserInDatabase(
     });
     clearTimeout(timeoutId);
 
-    const apiJson = await apiRes.json();
+    // 404 / 503 = no backend deployed (Vercel static) — skip to Supabase client fallback
+    if (apiRes.status !== 404 && apiRes.status !== 503) {
+      const apiJson = await apiRes.json();
 
-    // Server responded — trust its result (success or terminated)
-    if (apiRes.ok && apiJson.success) {
-      return { success: true };
+      // Server responded — trust its result
+      if (apiRes.ok && apiJson.success) {
+        return { success: true };
+      }
+      if (apiJson.isTerminated) {
+        return { success: false, isTerminated: true, terminatedReason: apiJson.terminatedReason };
+      }
+      if (apiRes.status === 429) {
+        return { success: false, error: apiJson.error || 'Too many attempts. Please wait.' };
+      }
+      // Server said wrong credentials — fall to local fallback only (skip Supabase double-check)
+      // Note: do NOT return here, fall through to localStorage
     }
-    if (apiJson.isTerminated) {
-      return { success: false, isTerminated: true, terminatedReason: apiJson.terminatedReason };
-    }
-    if (apiRes.status === 429) {
-      return { success: false, error: apiJson.error || 'Too many attempts. Please wait.' };
-    }
-
-    // Server said invalid credentials — fall through to local-only fallback
   } catch (err: any) {
-    // Network error or timeout — fall through to offline localStorage fallback
+    // Network error, timeout, or parse error — fall through to Supabase/localStorage fallback
     if (err?.name !== 'AbortError') {
-      console.warn('Login API unreachable, using local fallback:', err?.message || err);
+      console.warn('Login API unreachable, using client-side fallback:', err?.message || err);
     }
   }
 
-  // --- Offline / Local Fallback (only reached if server is unreachable) ---
+  // --- Client-side Fallback (Vercel / offline) ---
+  // Try Supabase direct query using browser client (works on Vercel with VITE_SUPABASE_* keys)
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('app_users')
+        .select('email, password, role, is_terminated, terminated_reason')
+        .eq('email', normalizedEmail)
+        .eq('role', role)
+        .maybeSingle();
+
+      if (!error && data) {
+        if (data.is_terminated) {
+          return { success: false, isTerminated: true, terminatedReason: data.terminated_reason || 'Terminated by Administration' };
+        }
+        if (data.password === password) {
+          return { success: true };
+        }
+        // Wrong password confirmed by DB
+        return { success: false, error: 'Invalid email or password' };
+      }
+    } catch (err) {
+      console.warn('Supabase client auth fallback failed:', err);
+    }
+  }
+
+  // --- Final Offline Fallback: localStorage ---
   const storageKey = `users_${role}`;
   try {
     const users = JSON.parse(localStorage.getItem(storageKey) || '[]');
