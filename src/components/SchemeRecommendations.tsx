@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Factory, TrendingUp, Al
 import type { ApplicantFormData } from './ApplicantOnboarding';
 import { getRecommendedSchemes, governmentSchemes } from '../data/schemes';
 import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
+import { useLanguage } from '../context/LanguageContext';
+import { SupportedLanguage } from '../data/translations';
 
 interface SchemeRecommendationsProps {
   applicantData: ApplicantFormData;
@@ -13,6 +15,7 @@ interface SchemeRecommendationsProps {
   onOpenPartners?: (scheme?: any) => void;
   onOpenNotifications?: () => void;
   unreadNotificationsCount?: number;
+  currentLanguage?: SupportedLanguage;
 }
 
 const IconMap: Record<string, React.ReactNode> = {
@@ -37,6 +40,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
   onOpenNotifications,
   unreadNotificationsCount = 0
 }) => {
+  const { t } = useLanguage();
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
   const [recommendationFilter, setRecommendationFilter] = useState<'all' | 'open' | 'state' | 'subtown' | 'subsidy'>('all');
@@ -70,13 +74,13 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
           onClick={onBack}
           className="inline-flex items-center gap-2 text-[#5A6B5F] hover:text-[#36453B] px-3 py-1.5 rounded-lg hover:bg-white border border-transparent hover:border-[#EBE8E0] hover:shadow-sm font-bold text-xs uppercase tracking-wider mb-6 transition-all duration-200 cursor-pointer group active:scale-95"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Dashboard
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> {t('btn_back', 'Back to Dashboard')}
         </button>
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-3">
           <div>
             <h2 className="text-2xl sm:text-3xl font-serif text-[#36453B] font-bold tracking-tight">
-              Government Schemes
+              {t('nav_schemes', 'Government Schemes')}
             </h2>
             <p className="text-xs font-semibold text-[#467A63] mt-1 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#467A63] animate-pulse"></span>
@@ -90,7 +94,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                 className="flex items-center gap-2 px-3.5 py-2 bg-white border border-[#36453B] text-[#36453B] hover:bg-[#36453B] hover:text-white rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 shadow-xs cursor-pointer active:scale-95"
                 title="Browse all 36+ schemes across India"
               >
-                <Search className="w-4 h-4" /> All-India Directory
+                <Search className="w-4 h-4" /> {t('all_india_btn', 'All-India Directory')}
               </button>
             )}
             {onOpenPartners && (
@@ -100,7 +104,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#E87A3E] text-[#36453B] hover:text-[#E87A3E] rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
                 title="Locate Channel Partners and bank branches on the interactive geographic map"
               >
-                <MapPin className="w-4 h-4 text-[#E87A3E]" /> Partner Map
+                <MapPin className="w-4 h-4 text-[#E87A3E]" /> {t('nav_partner_map', 'Partner Map')}
               </button>
             )}
             {onOpenFinanceLounge && (
@@ -109,14 +113,14 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                 className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#276749] to-[#1E4D37] hover:from-[#317D59] hover:to-[#276749] text-white rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-sm hover:shadow-lg hover:shadow-[#276749]/25 cursor-pointer active:scale-95"
                 title="Calculate project funding gap, startup bank loans, and interest savings"
               >
-                <Landmark className="w-4 h-4" /> Finance Lounge
+                <Landmark className="w-4 h-4" /> {t('nav_finance_lounge', 'Finance Lounge')}
               </button>
             )}
             <button
               onClick={onEditProfile}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-[#EBE8E0] hover:border-[#36453B] rounded-xl text-sm font-bold text-[#36453B] hover:bg-[#36453B] hover:text-white transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
             >
-              <Edit className="w-4 h-4" /> Edit Profile
+              <Edit className="w-4 h-4" /> {t('btn_edit_profile', 'Edit Profile')}
             </button>
           </div>
         </div>
@@ -355,7 +359,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               {!scheme.isClosed && scheme.matchScore !== undefined && (
                 <div className="bg-[#FAF9F6] border border-[#EBE8E0] group-hover:border-[#467A63] group-hover:bg-[#E8F2EC] group-hover:shadow-md px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs group-hover:scale-110 transition-all duration-300 cursor-default">
                   <span className="w-2 h-2 rounded-full bg-[#467A63] animate-pulse"></span>
-                  <span className="text-[10px] font-bold text-[#36453B] tracking-wider">{scheme.matchScore}% Match</span>
+                  <span className="text-[10px] font-bold text-[#36453B] tracking-wider">{scheme.matchScore}% {t('label_match_score', 'Match')}</span>
                 </div>
               )}
             </div>
@@ -366,7 +370,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                 : 'bg-amber-100 text-amber-900 border border-amber-300'
                 }`}>
-                {scheme.isOpenToAllCategories ? 'Open to All' : 'Targeted Concession'}
+                {scheme.isOpenToAllCategories ? t('label_open_to_all', 'Open to All') : t('label_targeted', 'Targeted Concession')}
               </span>
               {scheme.coverageBadge && (
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
@@ -375,7 +379,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               )}
               {scheme.maxLoanAmount && (
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                  Limit: ₹{scheme.maxLoanAmount >= 10000000 ? `${scheme.maxLoanAmount / 10000000} Cr` : scheme.maxLoanAmount >= 100000 ? `${scheme.maxLoanAmount / 100000} Lakh` : scheme.maxLoanAmount.toLocaleString('en-IN')}
+                  {t('label_limit', 'Limit')}: ₹{scheme.maxLoanAmount >= 10000000 ? `${scheme.maxLoanAmount / 10000000} Cr` : scheme.maxLoanAmount >= 100000 ? `${scheme.maxLoanAmount / 100000} Lakh` : scheme.maxLoanAmount.toLocaleString('en-IN')}
                 </span>
               )}
             </div>
@@ -403,7 +407,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                 onClick={() => setSelectedScheme(scheme)}
                 className="flex-1 bg-white hover:bg-[#36453B] text-[#36453B] hover:text-white border border-[#EBE8E0] hover:border-[#36453B] rounded-xl py-3 font-bold tracking-wide transition-all duration-200 hover:scale-105 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#36453B]/20 flex items-center justify-center gap-2 cursor-pointer active:scale-95 group/info"
               >
-                <Info className="w-4 h-4 transition-transform duration-200 group-hover/info:scale-115" /> Read More
+                <Info className="w-4 h-4 transition-transform duration-200 group-hover/info:scale-115" /> {t('btn_read_more', 'Read More')}
               </button>
               {onOpenPartners && (
                 <button
@@ -412,7 +416,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                   className="bg-[#FAF9F6] hover:bg-[#467A63] text-[#467A63] hover:text-white border border-[#D5E2D9] hover:border-[#467A63] rounded-xl px-3.5 py-3 font-bold text-xs transition-all duration-200 hover:scale-105 flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
                   title="Find channel partners for this scheme on interactive map"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" /> Partners
+                  <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" /> {t('nav_partners_short', 'Partners')}
                 </button>
               )}
               {scheme.isClosed ? (
@@ -420,7 +424,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                   disabled
                   className="flex-1 bg-gray-100 text-gray-400 border border-gray-200 rounded-xl py-3 font-bold tracking-wide flex items-center justify-center gap-2 cursor-not-allowed"
                 >
-                  Applications Closed
+                  {t('btn_applications_closed', 'Applications Closed')}
                 </button>
               ) : (
                 <a

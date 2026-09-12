@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, UserCircle, KeyRound, Sunrise, ArrowLeft, AlertCircle, ShieldAlert } from 'lucide-react';
+import { ArrowRight, UserCircle, KeyRound, ArrowLeft, AlertCircle, ShieldAlert } from 'lucide-react';
 import { isUserTerminated, startUserSession, restoreUser } from '../utils/sessionManager';
 import { verifyUserInDatabase } from '../lib/supabaseClient';
 
@@ -15,6 +15,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  // Forgot password states
+  const [showForgotPanel, setShowForgotPanel] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotResult, setForgotResult] = useState<{ type: 'success' | 'error' | 'admin'; message: string; password?: string } | null>(null);
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   // Permanently seed Master Admin in localStorage if not present & ensure enabled
   React.useEffect(() => {
@@ -84,6 +90,71 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
     }
   };
 
+  const handleForgotPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setForgotLoading(true);
+    setForgotResult(null);
+
+    const trimmed = forgotEmail.trim().toLowerCase();
+
+    // Short artificial delay for UX
+    setTimeout(() => {
+      if (role === 'Admin') {
+        // For admin: if no email entered or master admin email, show master credentials hint
+        if (trimmed === 'tanmay123@gmail.com' || trimmed === '') {
+          setForgotResult({
+            type: 'admin',
+            message: 'Master Admin credentials on file:',
+            password: '123@123'
+          });
+        } else {
+          // Check local Admin storage for other admins
+          try {
+            const users = JSON.parse(localStorage.getItem('users_Admin') || '[]');
+            const match = users.find((u: any) => u.email?.trim().toLowerCase() === trimmed);
+            if (match) {
+              setForgotResult({ type: 'success', message: 'Password found for your account:', password: match.password });
+            } else {
+              setForgotResult({ type: 'error', message: 'No admin account found with that email address. Please check and try again, or contact the Super Administrator.' });
+            }
+          } catch {
+            setForgotResult({ type: 'error', message: 'Could not look up account. Please try again.' });
+          }
+        }
+      } else {
+        // Applicant: look up in localStorage
+        if (!trimmed) {
+          setForgotResult({ type: 'error', message: 'Please enter your registered email address.' });
+          setForgotLoading(false);
+          return;
+        }
+        try {
+          const users = JSON.parse(localStorage.getItem('users_Applicant') || '[]');
+          const match = users.find((u: any) => u.email?.trim().toLowerCase() === trimmed);
+          if (match) {
+            setForgotResult({ type: 'success', message: 'Password found for your account:', password: match.password });
+          } else {
+            setForgotResult({ type: 'error', message: 'No applicant account found with that email address. Please register a new account or check your email.' });
+          }
+        } catch {
+          setForgotResult({ type: 'error', message: 'Could not look up account. Please try again.' });
+        }
+      }
+      setForgotLoading(false);
+    }, 600);
+  };
+
+  const handleUseForgotPassword = () => {
+    if (forgotResult?.password) {
+      const resolvedEmail = forgotEmail.trim() || 'Tanmay123@gmail.com';
+      setEmail(resolvedEmail);
+      setPassword(forgotResult.password);
+      setShowForgotPanel(false);
+      setForgotResult(null);
+      setForgotEmail('');
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 min-h-[80vh]">
       <div className="w-full max-w-md bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#36453B]/30 p-8 sm:p-12 shadow-sm hover:shadow-2xl transition-all duration-300 relative overflow-hidden group/card">
@@ -113,7 +184,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
         </div>
 
         {/* Master Admin Quick-Fill Banner */}
-        {role === 'Admin' && (
+        {role === 'Admin' && !showForgotPanel && (
           <div className="mb-6 relative z-10 bg-[#FAF9F6] border border-[#EBE8E0] hover:border-[#36453B]/40 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-colors shadow-xs">
             <div className="text-[#5A6B5F] leading-tight">
               <span className="font-bold text-[#36453B] block">Permanent Master Admin:</span>
@@ -132,66 +203,185 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
-          {error && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-xl border border-red-100 flex items-start gap-2 text-sm shadow-xs">
-              <AlertCircle className="w-5 h-5 shrink-0" />
-              <span>{error}</span>
+        {/* ── FORGOT PASSWORD PANEL ── */}
+        {showForgotPanel ? (
+          <div className="relative z-10">
+            {/* Panel header */}
+            <div className="flex items-start justify-between mb-5 gap-3">
+              <div>
+                <h3 className="text-base font-bold text-[#36453B]">Forgot Password?</h3>
+                <p className="text-xs text-[#5A6B5F] mt-0.5 leading-relaxed">
+                  {role === 'Admin'
+                    ? 'Enter your admin email to retrieve credentials, or leave blank for the Master Admin hint.'
+                    : 'Enter your registered email address to look up your password.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setShowForgotPanel(false); setForgotResult(null); setForgotEmail(''); }}
+                className="text-[11px] text-[#5A6B5F] hover:text-[#36453B] font-bold underline underline-offset-2 cursor-pointer transition-colors shrink-0 mt-0.5"
+              >
+                ← Back
+              </button>
             </div>
-          )}
 
-          <div>
-            <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
-              placeholder="you@example.com"
-            />
-          </div>
+            <form onSubmit={handleForgotPassword} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
+                  {role === 'Admin' ? 'Admin Email Address' : 'Registered Email Address'}
+                </label>
+                <input
+                  type="email"
+                  value={forgotEmail}
+                  onChange={(e) => { setForgotEmail(e.target.value); setForgotResult(null); }}
+                  className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
+                  placeholder={role === 'Admin' ? 'Tanmay123@gmail.com (or leave blank)' : 'you@example.com'}
+                />
+              </div>
 
-          <div>
-            <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
-              placeholder="••••••••"
-            />
-          </div>
+              <button
+                type="submit"
+                disabled={forgotLoading}
+                className="w-full bg-[#36453B] hover:bg-[#2A362E] disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-xl py-3 font-bold tracking-wide transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-xl"
+              >
+                {forgotLoading ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                    </svg>
+                    Looking up…
+                  </>
+                ) : (
+                  'Recover Password'
+                )}
+              </button>
+            </form>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-[#36453B] hover:bg-[#2A362E] disabled:opacity-80 disabled:cursor-not-allowed text-white rounded-xl py-3.5 font-bold tracking-wide transition-all duration-300 mt-4 flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98] shadow-md hover:shadow-xl group"
-          >
-            {isLoading ? (
-              <>
-                <svg className="animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                </svg>
-                Signing in...
-              </>
-            ) : (
-              <>Sign In <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" /></>
+            {/* Result card */}
+            {forgotResult && (
+              <div className={`mt-4 rounded-xl p-4 border text-sm ${
+                forgotResult.type === 'error'
+                  ? 'bg-red-50 border-red-200 text-red-700'
+                  : forgotResult.type === 'admin'
+                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              }`}>
+                <p className="font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  {forgotResult.type === 'error' ? (
+                    <><AlertCircle className="w-4 h-4 shrink-0" /> Account Not Found</>
+                  ) : forgotResult.type === 'admin' ? (
+                    <><ShieldAlert className="w-4 h-4 shrink-0" /> Master Admin Credentials</>
+                  ) : (
+                    <><KeyRound className="w-4 h-4 shrink-0" /> Password Retrieved</>
+                  )}
+                </p>
+
+                {forgotResult.type === 'error' ? (
+                  <p className="text-xs leading-relaxed">{forgotResult.message}</p>
+                ) : (
+                  <>
+                    <p className="text-xs mb-3 font-medium">{forgotResult.message}</p>
+                    {/* Password display box */}
+                    <div className="bg-white/80 rounded-lg px-4 py-2.5 font-mono font-bold text-lg tracking-[0.2em] text-center border border-current/20 select-all cursor-text">
+                      {forgotResult.password}
+                    </div>
+                    {forgotResult.type === 'admin' && (
+                      <p className="text-[11px] mt-2 opacity-80 text-center">
+                        Email: <span className="font-mono font-semibold">Tanmay123@gmail.com</span>
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleUseForgotPassword}
+                      className="mt-3 w-full py-2.5 rounded-xl bg-[#36453B] text-white text-xs font-bold hover:bg-[#2A362E] transition-all cursor-pointer hover:scale-[1.02] active:scale-95 shadow-xs flex items-center justify-center gap-1.5"
+                    >
+                      Use this password to sign in <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+              </div>
             )}
-          </button>
-        </form>
+          </div>
+        ) : (
+          /* ── NORMAL LOGIN FORM ── */
+          <>
+            <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
+              {error && (
+                <div className="bg-red-50 text-red-600 p-3 rounded-xl border border-red-100 flex items-start gap-2 text-sm shadow-xs">
+                  <AlertCircle className="w-5 h-5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
 
-        <div className="mt-8 text-center relative z-10">
-          <p className="text-xs text-[#5A6B5F]">
-            Don't have an account? <span onClick={onNavigateRegister} className="text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-4 inline-block hover:scale-105 transition-all duration-200">Register here</span>
-          </p>
-        </div>
+              <div>
+                <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider mb-2">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-bold text-[#36453B] uppercase tracking-wider">
+                    Password
+                  </label>
+                  {/* ── FORGOT PASSWORD LINK ── */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgotPanel(true);
+                      setForgotEmail(email); // pre-fill with whatever they've typed
+                      setError('');
+                    }}
+                    className="text-[11px] text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-2 transition-all duration-200"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-[#EBE8E0] bg-[#FAF9F6] hover:bg-white hover:border-[#36453B] hover:shadow-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36453B] focus:border-transparent transition-all text-[#36453B]"
+                  placeholder="••••••••"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-[#36453B] hover:bg-[#2A362E] disabled:opacity-80 disabled:cursor-not-allowed text-white rounded-xl py-3.5 font-bold tracking-wide transition-all duration-300 mt-4 flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98] shadow-md hover:shadow-xl group"
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                    </svg>
+                    Signing in...
+                  </>
+                ) : (
+                  <>Sign In <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" /></>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-8 text-center relative z-10">
+              <p className="text-xs text-[#5A6B5F]">
+                Don't have an account? <span onClick={onNavigateRegister} className="text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-4 inline-block hover:scale-105 transition-all duration-200">Register here</span>
+              </p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -26,7 +26,8 @@ import {
 import { SchemeDefinition } from '../types';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import { ALL_28_INDIAN_STATES, UNION_TERRITORIES, ALL_STATES_AND_UTS } from '../data/statesData';
-import { SupportedLanguage, TRANSLATIONS } from '../data/translations';
+import { SupportedLanguage } from '../data/translations';
+import { useLanguage } from '../context/LanguageContext';
 
 interface SchemesDirectoryViewProps {
   onSelectSchemeForCalculator: (scheme: SchemeDefinition) => void;
@@ -40,17 +41,16 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
   onSelectSchemeForCalculator,
   onSelectSchemeForPartners,
   onStartAssessment,
-  currentLanguage = 'en',
+  // currentLanguage prop kept for API compatibility but ignored — component reads from shared LanguageContext
   onBack
 }) => {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedJurisdiction, setSelectedJurisdiction] = useState<string>('All');
   const [selectedState, setSelectedState] = useState<string>('All');
   const [selectedBeneficiary, setSelectedBeneficiary] = useState<string>('All');
   const [activeQuickFilter, setActiveQuickFilter] = useState<'all' | 'open' | 'state' | 'subtown' | 'subsidies' | 'women'>('all');
   const [selectedSchemeDetail, setSelectedSchemeDetail] = useState<SchemeDefinition | null>(null);
-
-  const t = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
 
   // All 28 States and Union Territories of India
   const states = [
@@ -133,11 +133,11 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               )}
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-950 border border-orange-300 text-xs font-bold shadow-2xs">
                 <Compass className="w-3.5 h-3.5 text-orange-600" />
-                <span>All-India Verified Government Scheme Database</span>
+                <span>{t('label_schemes_dir_badge', 'All-India Verified Government Scheme Database')}</span>
               </div>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A2540] font-serif">
-              Central, State & Sub-Town Open Government Schemes
+              {t('label_schemes_dir_title', 'Central, State & Sub-Town Open Government Schemes')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
               Explore authentic credit, subsidy, and equipment schemes from official government portals (MSME, MoSJE, MoHUA, KVIC, SIDBI, and State Directorates of Industries). Discover open schemes available to all citizens alongside targeted affirmative-action credit.
@@ -159,7 +159,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               className="px-6 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-xl hover:scale-105 active:scale-95 uppercase tracking-wider"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Check My Personalized Match</span>
+              <span>{t('label_check_my_match', 'Check My Personalized Match')}</span>
             </button>
           </div>
         </div>
@@ -199,7 +199,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search scheme, trade, state..."
+              placeholder={t('label_search_schemes', 'Search scheme, trade, state...')}
               className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-orange-500 focus:outline-none font-medium text-[#0A2540]"
             />
           </div>
@@ -299,11 +299,11 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
 
                 {scheme.isOpenToAllCategories ? (
                   <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-full">
-                    Open to All
+                    {t('label_open_to_all', 'Open to All')}
                   </span>
                 ) : (
                   <span className="text-[10px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
-                    Targeted Concession
+                    {t('label_targeted', 'Targeted Concession')}
                   </span>
                 )}
               </div>
@@ -358,7 +358,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
                   className="text-xs font-bold text-slate-700 hover:text-[#0A2540] flex items-center gap-1 cursor-pointer py-1"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Full Guidelines</span>
+                  <span>{t('label_full_guidelines', 'Full Guidelines')}</span>
                 </button>
 
                 <button
@@ -366,7 +366,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
                   className="text-xs font-bold text-slate-700 hover:text-orange-600 flex items-center gap-1 cursor-pointer py-1"
                 >
                   <Calculator className="w-3.5 h-3.5 text-orange-500" />
-                  <span>Simulate EMI</span>
+                  <span>{t('label_simulate_emi', 'Simulate EMI')}</span>
                 </button>
               </div>
 
@@ -377,7 +377,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
                   rel="noopener noreferrer"
                   className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
                 >
-                  <span>Official Portal</span>
+                  <span>{t('label_official_portal', 'Official Portal')}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
 
@@ -385,7 +385,7 @@ export const SchemesDirectoryView: React.FC<SchemesDirectoryViewProps> = ({
                   onClick={() => onSelectSchemeForPartners(scheme)}
                   className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-0.5 cursor-pointer"
                 >
-                  <span>Find Partners</span>
+                  <span>{t('label_find_partners_btn', 'Find Partners')}</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>

@@ -24,6 +24,8 @@ import {
 } from './lib/supabaseClient';
 import { getApplicantFirstName } from './utils/greetingHelper';
 import { SupportedLanguage } from './data/translations';
+import { LanguageSelector } from './components/LanguageSelector';
+import { useLanguage } from './context/LanguageContext';
 import { 
   getApplicantUnreadCount, 
   AppNotification, 
@@ -33,13 +35,13 @@ import {
 type ViewState = 'home' | 'login-applicant' | 'login-admin' | 'register-applicant' | 'register-admin' | 'onboarding-applicant' | 'admin-dashboard' | 'scheme-recommendations' | 'finance-lounge' | 'schemes-directory' | 'channel-partners' | 'emergency-contacts';
 
 export function App() {
+  const { currentLanguage, setLanguage: setCurrentLanguage, t } = useLanguage();
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [chatInitialQuery, setChatInitialQuery] = useState<string>('');
   const [currentView, setCurrentView] = useState<ViewState>('home');
   const [selectedSchemeForPartner, setSelectedSchemeForPartner] = useState<any | null>(null);
   const [applicantData, setApplicantData] = useState<ApplicantFormData | null>(null);
   const [loggedInEmail, setLoggedInEmail] = useState<string>('');
-  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('en');
   const [userRole, setUserRole] = useState<'Applicant' | 'Admin' | null>(() => {
     try {
       const curId = localStorage.getItem('sahay_current_session_id');
@@ -344,6 +346,7 @@ export function App() {
               onOpenNotifications={() => setIsNotificationCenterOpen(true)}
               unreadNotificationsCount={unreadNotifCount}
               onOpenEmergencyContacts={() => setCurrentView('emergency-contacts')}
+              currentLanguage={currentLanguage}
             />
           ) : (
             <div className="flex-1 flex items-center justify-center">
@@ -531,10 +534,10 @@ export function App() {
             
             {/* Headings */}
             <h1 className="text-5xl md:text-6xl font-serif text-[#36453B] font-medium tracking-tight text-center mb-6">
-              ArthSetu Financial OS
+              {t('home_title', 'ArthSetu Financial OS')}
             </h1>
             <p className="text-[#5A6B5F] text-lg md:text-xl text-center max-w-2xl mx-auto mb-20 font-medium">
-              Welcome to the Digital Assistant. Please select your role to continue.
+              {t('home_subtitle', 'Welcome to the Digital Assistant. Please select your role to continue.')}
             </p>
 
             {/* Role Selection Cards */}
@@ -557,13 +560,13 @@ export function App() {
                   <Users className="w-8 h-8 text-[#36453B] group-hover:text-white transition-colors duration-300" />
                 </div>
 
-                <h2 className="text-3xl font-serif text-[#36453B] group-hover:text-[#28352D] mb-4 relative z-10 transition-colors">Applicant</h2>
+                <h2 className="text-3xl font-serif text-[#36453B] group-hover:text-[#28352D] mb-4 relative z-10 transition-colors">{t('role_applicant_title', 'Applicant')}</h2>
                 <p className="text-[#5A6B5F] group-hover:text-[#36453B] text-lg leading-relaxed relative z-10 flex-grow transition-colors">
-                  Access live eligibility assessment, discover concessional loan schemes, and check your matching profile.
+                  {t('role_applicant_desc', 'Access live eligibility assessment, discover concessional loan schemes, and check your matching profile.')}
                 </p>
 
                 <div className="mt-8 flex items-center gap-2 text-[#467A63] font-bold text-[11px] tracking-[0.2em] group-hover:tracking-[0.25em] uppercase relative z-10 transition-all">
-                  ENTER PORTAL <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300" />
+                  {t('role_applicant_btn', 'ENTER PORTAL')} <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300" />
                 </div>
               </button>
 
@@ -585,13 +588,13 @@ export function App() {
                   <ShieldCheck className="w-8 h-8 text-[#36453B] group-hover:text-white transition-colors duration-300" />
                 </div>
 
-                <h2 className="text-3xl font-serif text-[#36453B] group-hover:text-[#28352D] mb-4 relative z-10 transition-colors">Admin</h2>
+                <h2 className="text-3xl font-serif text-[#36453B] group-hover:text-[#28352D] mb-4 relative z-10 transition-colors">{t('role_admin_title', 'Admin')}</h2>
                 <p className="text-[#5A6B5F] group-hover:text-[#36453B] text-lg leading-relaxed relative z-10 flex-grow transition-colors">
-                  Admin login to manage scheme data, channel partners, and application records.
+                  {t('role_admin_desc', 'Admin login to manage scheme data, channel partners, and application records.')}
                 </p>
 
                 <div className="mt-8 flex items-center gap-2 text-[#A85832] font-bold text-[11px] tracking-[0.2em] group-hover:tracking-[0.25em] uppercase relative z-10 transition-all">
-                  SECURE LOGIN <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300" />
+                  {t('role_admin_btn', 'SECURE LOGIN')} <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300" />
                 </div>
               </button>
             </div>
@@ -606,15 +609,15 @@ export function App() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        Open to All States & Municipalities
+                        {t('all_india_badge', 'Open to All States & Municipalities')}
                       </span>
-                      <span className="text-xs font-bold text-[#A85832]">36+ Verified Schemes</span>
+                      <span className="text-xs font-bold text-[#A85832]">{t('all_india_count', '36+ Verified Schemes')}</span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#36453B]">
-                      All-India Schemes Directory
+                      {t('all_india_title', 'All-India Schemes Directory')}
                     </h3>
                     <p className="text-sm text-[#5A6B5F] mt-1 max-w-xl">
-                      Browse Central Open Schemes (PMEGP, MUDRA, PM Vishwakarma, PM SVANidhi), state-level capital subsidies, and town vendor credit.
+                      {t('all_india_desc', 'Browse Central Open Schemes (PMEGP, MUDRA, PM Vishwakarma, PM SVANidhi), state-level capital subsidies, and town vendor credit.')}
                     </p>
                   </div>
                 </div>
@@ -622,7 +625,7 @@ export function App() {
                   onClick={() => setCurrentView('schemes-directory')}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#36453B] hover:bg-[#28352D] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-xl hover:shadow-[#36453B]/20 transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
                 >
-                  <span>Explore Directory</span>
+                  <span>{t('all_india_btn', 'Explore Directory')}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -631,7 +634,7 @@ export function App() {
             {/* Bottom Logo Mark */}
             <div className="mt-20 flex flex-col items-center justify-center text-[#A3A8A4] hover:text-[#36453B] transition-all duration-300 group cursor-default">
               <Sunrise className="w-8 h-8 mb-3 group-hover:rotate-12 group-hover:scale-110 group-hover:text-[#E87A3E] transition-all duration-300" strokeWidth={1.5} />
-              <span className="text-[10px] font-bold tracking-[0.25em] uppercase group-hover:tracking-[0.3em] transition-all">Digital Financial Assistant</span>
+              <span className="text-[10px] font-bold tracking-[0.25em] uppercase group-hover:tracking-[0.3em] transition-all">{t('footer_tag', 'Digital Financial Assistant')}</span>
             </div>
           </main>
         );
@@ -650,9 +653,9 @@ export function App() {
       {/* Disclaimer Banner */}
       <div className="bg-[#FFF8E7] hover:bg-[#FFF3D1] border-b border-[#F0E6D2] overflow-hidden whitespace-nowrap py-2 sm:py-2.5 w-full relative z-50 transition-colors group cursor-default" title="Hover to pause notice">
         <div className="flex animate-marquee group-hover:[animation-play-state:paused] text-[#A67C00] font-bold text-sm sm:text-base tracking-wider uppercase">
-          <span className="mx-6 flex items-center gap-2">⚠️ DISCLAIMER: THIS APPLICATION IS AN EDUCATIONAL PROTOTYPE DEVELOPED FOR ACADEMIC PURPOSES. IT IS NOT AN OFFICIAL GOVERNMENT PORTAL.</span>
-          <span className="mx-6 flex items-center gap-2">⚠️ DISCLAIMER: THIS APPLICATION IS AN EDUCATIONAL PROTOTYPE DEVELOPED FOR ACADEMIC PURPOSES. IT IS NOT AN OFFICIAL GOVERNMENT PORTAL.</span>
-          <span className="mx-6 flex items-center gap-2">⚠️ DISCLAIMER: THIS APPLICATION IS AN EDUCATIONAL PROTOTYPE DEVELOPED FOR ACADEMIC PURPOSES. IT IS NOT AN OFFICIAL GOVERNMENT PORTAL.</span>
+          <span className="mx-6 flex items-center gap-2">{t('disclaimer_prototype', '⚠️ DISCLAIMER: THIS APPLICATION IS AN EDUCATIONAL PROTOTYPE DEVELOPED FOR ACADEMIC PURPOSES. IT IS NOT AN OFFICIAL GOVERNMENT PORTAL.')}</span>
+          <span className="mx-6 flex items-center gap-2">{t('disclaimer_prototype', '⚠️ DISCLAIMER: THIS APPLICATION IS AN EDUCATIONAL PROTOTYPE DEVELOPED FOR ACADEMIC PURPOSES. IT IS NOT AN OFFICIAL GOVERNMENT PORTAL.')}</span>
+          <span className="mx-6 flex items-center gap-2">{t('disclaimer_prototype', '⚠️ DISCLAIMER: THIS APPLICATION IS AN EDUCATIONAL PROTOTYPE DEVELOPED FOR ACADEMIC PURPOSES. IT IS NOT AN OFFICIAL GOVERNMENT PORTAL.')}</span>
         </div>
       </div>
 
@@ -676,7 +679,7 @@ export function App() {
                 </span>
               </div>
               <div className="text-[11px] sm:text-xs text-[#5A6B5F] font-medium hidden md:block mt-0.5 whitespace-nowrap">
-                Digital Scheme Matching & Loan Navigator
+                {t('nav_subtitle', 'Digital Scheme Matching & Loan Navigator')}
               </div>
             </div>
           </button>
@@ -694,9 +697,9 @@ export function App() {
                 }`}
               >
                 <Landmark className="w-4 h-4 text-[#15803D]" />
-                <span>Finance Lounge</span>
+                <span>{t('nav_finance_lounge', 'Finance Lounge')}</span>
                 <span className="hidden lg:inline-block text-[10px] uppercase tracking-wider bg-[#BBF7D0] text-[#14532D] px-1.5 py-0.5 rounded-full font-black border border-[#86EFAC]">
-                  Loans & Rates
+                  {t('nav_loans_and_rates', 'Loans & Rates')}
                 </span>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping absolute -top-0.5 -right-0.5"></span>
               </button>
@@ -713,7 +716,7 @@ export function App() {
               title={loggedInEmail ? "Go to Government Schemes" : "Home"}
             >
               <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
+              <span>{t('nav_home', 'Home')}</span>
             </button>
 
             {/* Partner Map & Schemes Directory: Only visible when logged in as Applicant or Admin */}
@@ -729,8 +732,8 @@ export function App() {
                   title="Google Maps Verified Partner Locator & Routing"
                 >
                   <MapPin className="w-3.5 h-3.5 text-[#E87A3E]" />
-                  <span className="hidden sm:inline">Partner Map</span>
-                  <span className="sm:hidden">Partners</span>
+                  <span className="hidden sm:inline">{t('nav_partner_map', 'Partner Map')}</span>
+                  <span className="sm:hidden">{t('nav_partners_short', 'Partners')}</span>
                 </button>
 
                 <button
@@ -743,8 +746,8 @@ export function App() {
                   title="Explore 36+ National, State, and District Schemes"
                 >
                   <Compass className="w-3.5 h-3.5 text-[#E87A3E]" />
-                  <span className="hidden sm:inline">Schemes Directory</span>
-                  <span className="sm:hidden">Directory</span>
+                  <span className="hidden sm:inline">{t('nav_schemes_directory', 'Schemes Directory')}</span>
+                  <span className="sm:hidden">{t('nav_directory', 'Directory')}</span>
                   <span className="text-[10px] bg-[#E87A3E]/15 text-[#A85832] font-bold px-1.5 py-0.5 rounded-full border border-[#E87A3E]/30">36+</span>
                 </button>
 
@@ -758,14 +761,14 @@ export function App() {
                   title="Official Government Emergency Contacts & Grievance Directory"
                 >
                   <PhoneCall className={`w-3.5 h-3.5 ${currentView === 'emergency-contacts' ? 'text-white' : 'text-[#467A63]'}`} />
-                  <span className="hidden sm:inline">Emergency Contacts</span>
-                  <span className="sm:hidden">Contacts</span>
+                  <span className="hidden sm:inline">{t('nav_emergency_contacts', 'Emergency Contacts')}</span>
+                  <span className="sm:hidden">{t('nav_contacts', 'Contacts')}</span>
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${
                     currentView === 'emergency-contacts'
                       ? 'bg-white/20 text-white border-white/30'
                       : 'bg-[#F4F7F4] text-[#467A63] border-[#D5E2D9]'
                   }`}>
-                    24x7
+                    {t('nav_24x7', '24x7')}
                   </span>
                 </button>
               </>
@@ -786,7 +789,7 @@ export function App() {
               }`}
             >
               <Users className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-115 group-hover:rotate-3" />
-              <span>{loggedInEmail && userRole === 'Applicant' ? 'My Portal' : 'Applicant'}</span>
+              <span>{loggedInEmail && userRole === 'Applicant' ? t('nav_applicant_portal', 'My Portal') : t('nav_applicant', 'Applicant')}</span>
             </button>
 
             {/* Admin Button - Hidden once user clicks Applicant or is in the Applicant tab/portal */}
@@ -811,9 +814,12 @@ export function App() {
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Admin
+                {t('nav_admin', 'Admin')}
               </button>
             )}
+
+            {/* Language Selector */}
+            <LanguageSelector />
 
             {/* APPLICANT NOTIFICATION BELL BUTTON */}
             {userRole === 'Applicant' && loggedInEmail && (
@@ -846,7 +852,7 @@ export function App() {
                   onClick={handleLogout}
                   className="px-3 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-[#EBE8E0] hover:border-red-300 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-xs"
                 >
-                  Logout
+                  {t('nav_logout', 'Logout')}
                 </button>
               </div>
             )}
@@ -939,7 +945,7 @@ export function App() {
       {/* Footer */}
       <footer className="bg-[#1E293B] text-[#94A3B8] py-6 px-4 text-center text-sm font-medium w-full mt-auto border-t border-slate-700/50 flex items-center justify-center">
         <span className="text-xs sm:text-sm text-slate-300">
-          2026 ArthSetu Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs
+          {t('footer_copyright', '2026 ArthSetu Initiative • AI-Driven Government Scheme Matching for Marginalized Entrepreneurs')}
         </span>
       </footer>
     </div>

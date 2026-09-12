@@ -26,7 +26,8 @@ import { ChannelPartner, SchemeDefinition, LocationCoordinates, RoutedPartnerRes
 import { ALL_PARTNERS, CHANNEL_PARTNERS, DEMO_PARTNERS } from '../data/partnersData';
 import { VERIFIED_SCHEMES } from '../data/schemesData';
 import saarthiDemoData from '../data/saarthi-demo-data.json';
-import { SupportedLanguage, TRANSLATIONS } from '../data/translations';
+import { SupportedLanguage } from '../data/translations';
+import { useLanguage } from '../context/LanguageContext';
 import { PartnerMap } from './PartnerMap';
 import { routePartners, normalizePartnerType } from '../services/partnerRouting';
 
@@ -44,9 +45,10 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
   applicantData,
   applicantState,
   applicantDistrict,
-  currentLanguage = 'en',
+  // currentLanguage prop kept for API compatibility but ignored — component reads from shared LanguageContext
   onBack
 }) => {
+  const { t } = useLanguage();
   // Resolve profile state and category without hardcoding Pune
   const resolvedProfileState = applicantData?.locationState || applicantState || '';
   const resolvedProfileCategory = applicantData?.applicantCategory || applicantData?.socialCategory || applicantData?.category || '';
@@ -88,8 +90,6 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
   const [userLocation, setUserLocation] = useState<LocationCoordinates | null>(null);
   const [userLocationLabel, setUserLocationLabel] = useState<string>('');
   const [locationError, setLocationError] = useState<string>('');
-
-  const t = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
 
   // Combined scheme catalog for filters (Official 10 + Fictional Demo 10)
   const allSchemesCatalog = useMemo(() => {
@@ -286,7 +286,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
           className="inline-flex items-center gap-2 text-xs font-bold text-[#467A63] hover:text-[#36453B] bg-white px-4 py-2 rounded-xl border border-[#EBE8E0] shadow-2xs hover:shadow-xs transition-all cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Previous Screen</span>
+          <span>{t('btn_back_to_prev', 'Back to Previous Screen')}</span>
         </button>
       )}
 
@@ -296,10 +296,10 @@ Generated on: ${new Date().toLocaleString('en-IN')}
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-900 border border-orange-300 text-xs font-bold">
               <MapPin className="w-3.5 h-3.5 text-orange-600" />
-              <span>MoSJE Authorized Channel Partner Network &amp; SAARTHI Map</span>
+              <span>{t('label_partner_network', 'MoSJE Authorized Channel Partner Network & SAARTHI Map')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-serif font-extrabold tracking-tight text-[#0A2540]">
-              State Channelizing Agency &amp; Bank Routing
+              {t('label_partner_routing_title', 'State Channelizing Agency & Bank Routing')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-700 max-w-2xl leading-relaxed">
               Interactive OpenStreetMap discovery and explainable matching to authorized State Channelizing Agencies (SCAs), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
@@ -332,7 +332,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
 
           <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2 shrink-0">
             <div className="bg-[#0A2540] text-white px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider shadow-md">
-              {displayPartners.length} Centers Found
+              {displayPartners.length} {t('label_centers_found', 'Centers Found')}
             </div>
             {routingResults.length > 0 && (
               <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
@@ -373,7 +373,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               className="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold border border-blue-200 transition-colors cursor-pointer flex items-center gap-1.5"
               title="Obtain straight-line distances using device GPS"
             >
-              <span>📍 Use My Location</span>
+              <span>{t('label_use_my_location', '📍 Use My Location')}</span>
             </button>
 
             <button
@@ -485,7 +485,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search center, city, officer..."
+              placeholder={t('label_search_partners', 'Search center, city, officer...')}
               className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-orange-500 focus:outline-none font-medium text-[#0A2540]"
             />
           </div>
@@ -498,7 +498,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
               {statesList.map(st => (
-                <option key={st} value={st}>{st === 'All' ? 'All States & UTs' : st}</option>
+                <option key={st} value={st}>{st === 'All' ? t('label_all_states', 'All States & UTs') : st}</option>
               ))}
             </select>
           </div>
@@ -510,7 +510,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               onChange={(e) => setSelectedType(e.target.value)}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="All">All Partner Types</option>
+              <option value="All">{t('label_all_partner_types', 'All Partner Types')}</option>
               <option value="SCA">State Channelizing Agencies (SCAs)</option>
               <option value="PSB">Public Sector Banks (PSBs)</option>
               <option value="RRB">Regional Rural Banks (RRBs)</option>
@@ -525,7 +525,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               onChange={(e) => setSelectedSchemeId(e.target.value)}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="All">All Supported Schemes</option>
+              <option value="All">{t('label_all_schemes', 'All Supported Schemes')}</option>
               {allSchemesCatalog.map(s => (
                 <option key={s.id} value={s.id}>{s.issuingAgency} - {s.name}</option>
               ))}
@@ -587,11 +587,11 @@ Generated on: ${new Date().toLocaleString('en-IN')}
 
                         {partner.isDemo ? (
                           <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 uppercase">
-                            Demo Record
+                            {t('label_demo_record', 'Demo Record')}
                           </span>
                         ) : (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                            Verified MoSJE
+                            {t('label_verified_mosje', 'Verified MoSJE')}
                           </span>
                         )}
 
@@ -613,15 +613,15 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                     <div className="shrink-0 flex flex-col items-end gap-1">
                       {isBlocked ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">
-                          Paused / Cap Reached
+                          {t('label_paused', 'Paused / Cap Reached')}
                         </span>
                       ) : isAvailable ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                          Available
+                          {t('label_available', 'Available')}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                          Status Pending
+                          {t('label_status_pending', 'Status Pending')}
                         </span>
                       )}
 
@@ -654,7 +654,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                   {routingResult && routingResult.reasons.length > 0 && (
                     <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Matching Justification:
+                        {t('label_match_justification', 'Matching Justification:')}
                       </span>
                       <ul className="text-[11px] text-slate-600 space-y-0.5 list-disc list-inside">
                         {routingResult.reasons.slice(0, 3).map((reason, idx) => (
@@ -863,7 +863,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               {/* Supported Schemes Tag Cloud */}
               <div className="space-y-2">
                 <span className="text-xs font-bold text-[#0A2540] uppercase tracking-wider">
-                  Facilitated Schemes
+                  {t('label_facilitated_schemes', 'Facilitated Schemes')}
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {(activePartner.supportedSchemes || activePartner.schemeIds || []).map((scId) => {
@@ -885,7 +885,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                   className="w-full sm:w-auto flex-1 px-5 py-3 rounded-full bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download Beneficiary Routing Slip</span>
+                  <span>{t('label_download_routing_slip', 'Download Beneficiary Routing Slip')}</span>
                 </button>
 
                 <a
@@ -895,7 +895,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                   className="w-full sm:w-auto px-5 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                 >
                   <Navigation className="w-3.5 h-3.5 text-white" />
-                  <span>Google Maps Directions &amp; Navigation</span>
+                  <span>{t('label_directions', 'Google Maps Directions & Navigation')}</span>
                 </a>
               </div>
             </div>
