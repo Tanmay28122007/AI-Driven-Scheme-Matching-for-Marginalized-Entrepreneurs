@@ -617,7 +617,7 @@ export function App() {
                       <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
                         {t('all_india_badge', 'Open to All States & Municipalities')}
                       </span>
-                      <span className="text-xs font-bold text-[#A85832]">{t('all_india_count', '36+ Verified Schemes')}</span>
+                      <span className="text-xs font-bold text-[#A85832]">{t('all_india_count', '1,000+ Verified Schemes')}</span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#36453B]">
                       {t('all_india_title', 'All-India Schemes Directory')}
@@ -749,12 +749,12 @@ export function App() {
                       ? 'bg-[#36453B] text-white shadow-xs'
                       : 'bg-white border border-[#EBE8E0] hover:border-[#CAD6CF] text-[#556358] hover:text-[#36453B]'
                   }`}
-                  title="Explore 36+ National, State, and District Schemes"
+                  title="Explore 1,000+ National, State, and District Schemes"
                 >
                   <Compass className="w-3.5 h-3.5 text-[#E87A3E]" />
                   <span className="hidden sm:inline">{t('nav_schemes_directory', 'Schemes Directory')}</span>
                   <span className="sm:hidden">{t('nav_directory', 'Directory')}</span>
-                  <span className="text-[10px] bg-[#E87A3E]/15 text-[#A85832] font-bold px-1.5 py-0.5 rounded-full border border-[#E87A3E]/30">36+</span>
+                  <span className="text-[10px] bg-[#E87A3E]/15 text-[#A85832] font-bold px-1.5 py-0.5 rounded-full border border-[#E87A3E]/30">1,000+</span>
                 </button>
 
                 <button

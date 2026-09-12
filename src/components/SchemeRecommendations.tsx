@@ -45,7 +45,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
   const { t } = useLanguage();
   const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<'recommendations' | 'search'>('recommendations');
-  const [recommendationFilter, setRecommendationFilter] = useState<'all' | 'open' | 'state' | 'subtown' | 'subsidy'>('all');
+  const [recommendationFilter, setRecommendationFilter] = useState<'all' | 'active' | 'open' | 'state' | 'subtown' | 'subsidy' | 'closed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const timeGreeting = getTimeGreeting();
@@ -54,6 +54,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
   const recommendations = getRecommendedSchemes(applicantData);
 
   const filteredRecommendations = recommendations.filter(scheme => {
+    const isClosed = scheme.isClosed || scheme.operationalStatus === 'CLOSED';
+    if (recommendationFilter === 'active') return !isClosed && scheme.operationalStatus !== 'TEMPORARILY_PAUSED';
+    if (recommendationFilter === 'closed') return isClosed;
     if (recommendationFilter === 'open') return scheme.isOpenToAllCategories;
     if (recommendationFilter === 'state') return scheme.jurisdictionLevel === 'state' || scheme.jurisdictionLevel === 'district';
     if (recommendationFilter === 'subtown') return scheme.jurisdictionLevel === 'town_municipal' || scheme.id.includes('svanidhi') || scheme.id.includes('nulm');
@@ -66,7 +69,9 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
     scheme.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
     scheme.ministry.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (scheme.applicableState && scheme.applicableState.toLowerCase().includes(searchQuery.toLowerCase())) ||
-    (scheme.coverageBadge && scheme.coverageBadge.toLowerCase().includes(searchQuery.toLowerCase()))
+    (scheme.coverageBadge && scheme.coverageBadge.toLowerCase().includes(searchQuery.toLowerCase())) ||
+    (scheme.applicableDistricts && scheme.applicableDistricts.some((d: string) => d.toLowerCase().includes(searchQuery.toLowerCase()))) ||
+    (scheme.statusNote && scheme.statusNote.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -86,7 +91,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
             </h2>
             <p className="text-xs font-semibold text-[#467A63] mt-1 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#467A63] animate-pulse"></span>
-              {t('app_verified_db', 'Verified Database: 36+ Central Open, Apex Concessional & State/District Programs')}
+              Verified Database: 1,000+ Central Open, Apex Concessional & State/District Programs
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -94,7 +99,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               <button
                 onClick={onExploreDirectory}
                 className="flex items-center gap-2 px-3.5 py-2 bg-white border border-[#36453B] text-[#36453B] hover:bg-[#36453B] hover:text-white rounded-xl text-sm font-bold transition-all duration-200 hover:scale-105 shadow-xs cursor-pointer active:scale-95"
-                title="Browse all 36+ schemes across India"
+                title="Browse all 1,000+ schemes across India"
               >
                 <Search className="w-4 h-4" /> {t('all_india_btn', 'All-India Directory')}
               </button>
@@ -237,10 +242,12 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
           <span className="text-xs font-bold text-[#5A6B5F] mr-1">Filter Matches:</span>
           {[
             { id: 'all', label: `All Matches (${recommendations.length})` },
+            { id: 'active', label: `🟢 Active Only (${recommendations.filter(s => !s.isClosed && s.operationalStatus !== 'CLOSED').length})` },
             { id: 'open', label: `Open to All (${recommendations.filter(s => s.isOpenToAllCategories).length})` },
             { id: 'state', label: `State & District (${recommendations.filter(s => s.jurisdictionLevel === 'state' || s.jurisdictionLevel === 'district').length})` },
             { id: 'subtown', label: `Town & Vendors (${recommendations.filter(s => s.jurisdictionLevel === 'town_municipal' || s.id.includes('svanidhi') || s.id.includes('nulm')).length})` },
-            { id: 'subsidy', label: `Subsidies & Grants (${recommendations.filter(s => Boolean(s.subsidyDetails && s.subsidyDetails.length > 0)).length})` }
+            { id: 'subsidy', label: `Subsidies & Grants (${recommendations.filter(s => Boolean(s.subsidyDetails && s.subsidyDetails.length > 0)).length})` },
+            { id: 'closed', label: `🔴 Closed (${recommendations.filter(s => s.isClosed || s.operationalStatus === 'CLOSED').length})` }
           ].map(chip => (
             <button
               key={chip.id}
@@ -272,7 +279,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
                     <span className="text-xl">👋</span>
                   </h3>
                   <p className="text-sm sm:text-base text-[#5A6B5F] font-medium mt-1">
-                    Search over 36 verified national, state, district, and town schemes. Filter by subsidy, open eligibility, or ministry.
+                    Search over 1,000 verified national, state, district, and town schemes across all 36 States &amp; UTs. Filter by subsidy, open eligibility, or ministry.
                   </p>
                 </div>
               </div>
@@ -348,17 +355,22 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
             key={scheme.id}
             className="bg-white rounded-[2rem] border border-[#EBE8E0] hover:border-[#E87A3E] hover:ring-4 hover:ring-[#E87A3E]/15 p-8 shadow-sm hover:shadow-[0_24px_50px_-12px_rgba(232,122,62,0.22)] hover:-translate-y-3 hover:scale-[1.015] transition-all duration-300 group flex flex-col h-full relative overflow-hidden"
           >
-            {/* Top Match Badge */}
-            {index === 0 && activeTab === 'recommendations' && (
+            {/* Operational Status Tag on Top Right */}
+            {(scheme.isClosed || scheme.operationalStatus === 'CLOSED') ? (
+              <div className="absolute top-0 right-0 bg-red-100 text-red-700 px-4 py-1.5 rounded-bl-xl font-bold text-xs tracking-wider z-20 flex items-center gap-1 border-b border-l border-red-200 shadow-xs">
+                <AlertCircle className="w-3.5 h-3.5" /> CLOSED BY GOVT
+              </div>
+            ) : scheme.operationalStatus === 'TEMPORARILY_PAUSED' ? (
+              <div className="absolute top-0 right-0 bg-amber-100 text-amber-800 px-4 py-1.5 rounded-bl-xl font-bold text-xs tracking-wider z-20 flex items-center gap-1 border-b border-l border-amber-200 shadow-xs">
+                <AlertCircle className="w-3.5 h-3.5" /> TEMPORARILY PAUSED
+              </div>
+            ) : index === 0 && activeTab === 'recommendations' ? (
               <div className="absolute top-0 right-0 bg-[#E87A3E] text-white text-[10px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-bl-xl z-20 shadow-xs group-hover:scale-110 group-hover:shadow-md transition-all duration-300 origin-top-right">
                 Top Match
               </div>
-            )}
-
-            {/* Closed Scheme Badge */}
-            {scheme.isClosed && (
-              <div className="absolute top-0 right-0 bg-red-100 text-red-700 px-4 py-2 rounded-bl-xl font-bold text-xs tracking-wider z-20 flex items-center gap-1 border-b border-l border-red-200 shadow-xs">
-                <AlertCircle className="w-4 h-4" /> CLOSED BY GOVERNMENT
+            ) : (
+              <div className="absolute top-0 right-0 bg-emerald-50 text-emerald-800 px-3 py-1 rounded-bl-xl font-bold text-[10px] tracking-wider z-20 flex items-center gap-1 border-b border-l border-emerald-200 shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> ACTIVE
               </div>
             )}
 
@@ -376,7 +388,7 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               )}
             </div>
 
-            {/* Jurisdiction, Open/Targeted & Financial Badges */}
+            {/* Jurisdiction, Open/Targeted, District & Financial Badges */}
             <div className="flex flex-wrap items-center gap-1.5 mb-3 relative z-10">
               <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${scheme.isOpenToAllCategories
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
@@ -387,6 +399,11 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               {scheme.coverageBadge && (
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                   {scheme.coverageBadge}
+                </span>
+              )}
+              {scheme.applicableDistricts && scheme.applicableDistricts.length > 0 && (
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 truncate max-w-[210px]" title={scheme.applicableDistricts.join(', ')}>
+                  Districts: {scheme.applicableDistricts.slice(0, 2).join(', ')}{scheme.applicableDistricts.length > 2 ? ` +${scheme.applicableDistricts.length - 2}` : ''}
                 </span>
               )}
               {scheme.maxLoanAmount && (
@@ -411,6 +428,17 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               <div className="mb-4 text-xs font-medium text-emerald-900 bg-emerald-50/90 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-1.5 relative z-10">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span className="line-clamp-2">{scheme.subsidyDetails}</span>
+              </div>
+            )}
+
+            {scheme.statusNote && (
+              <div className={`mb-4 text-xs font-medium rounded-xl px-3 py-2 flex items-center gap-1.5 relative z-10 border ${
+                scheme.isClosed || scheme.operationalStatus === 'CLOSED'
+                  ? 'text-red-800 bg-red-50 border-red-200'
+                  : 'text-amber-900 bg-amber-50 border-amber-200'
+              }`}>
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span className="line-clamp-1">{scheme.statusNote}</span>
               </div>
             )}
 
@@ -483,6 +511,58 @@ export const SchemeRecommendations: React.FC<SchemeRecommendationsProps> = ({
               </button>
             </div>
             <div className="p-8 overflow-y-auto space-y-6">
+              {/* Live Operational Status & Geographic Reach Panel */}
+              <div className={`p-4 rounded-2xl border ${
+                selectedScheme.isClosed || selectedScheme.operationalStatus === 'CLOSED'
+                  ? 'bg-red-50 border-red-200 text-red-900'
+                  : selectedScheme.operationalStatus === 'TEMPORARILY_PAUSED'
+                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              }`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <div className="font-bold text-xs flex items-center gap-1.5">
+                    <span className="uppercase tracking-wider">Operational Status:</span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                      selectedScheme.isClosed || selectedScheme.operationalStatus === 'CLOSED'
+                        ? 'bg-red-200 text-red-900'
+                        : selectedScheme.operationalStatus === 'TEMPORARILY_PAUSED'
+                        ? 'bg-amber-200 text-amber-900'
+                        : 'bg-emerald-200 text-emerald-900'
+                    }`}>
+                      {selectedScheme.isClosed || selectedScheme.operationalStatus === 'CLOSED'
+                        ? '🔴 CLOSED FOR APPLICATIONS'
+                        : selectedScheme.operationalStatus === 'TEMPORARILY_PAUSED'
+                        ? '🟡 TEMPORARILY PAUSED'
+                        : '🟢 ACTIVE & ACCEPTING APPLICATIONS'}
+                    </span>
+                  </div>
+                  {selectedScheme.applicationDeadline && (
+                    <div className="text-xs font-semibold text-slate-600">
+                      Deadline: <strong>{selectedScheme.applicationDeadline}</strong>
+                    </div>
+                  )}
+                </div>
+
+                {selectedScheme.statusNote && (
+                  <div className="text-xs mt-1">
+                    <strong>Official Status Note:</strong> {selectedScheme.statusNote}
+                  </div>
+                )}
+
+                {selectedScheme.applicableDistricts && selectedScheme.applicableDistricts.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-slate-200 text-xs">
+                    <strong className="block mb-1">Target Districts ({selectedScheme.applicableDistricts.length}):</strong>
+                    <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
+                      {selectedScheme.applicableDistricts.map((d: string) => (
+                        <span key={d} className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[11px]">
+                          {d}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Modal Badges */}
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${selectedScheme.isOpenToAllCategories

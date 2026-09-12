@@ -190,7 +190,11 @@ function mapDbRowToScheme(row: any) {
     officialSourceUrl: row.official_source_url || row.officialSourceUrl || '',
     gazetteNotificationRef: row.gazette_notification_ref || row.gazetteNotificationRef || '',
     lastVerifiedDate: row.last_verified_date || row.lastVerifiedDate || '',
-    isDemoData: Boolean(row.is_demo_data ?? row.isDemoData)
+    isDemoData: Boolean(row.is_demo_data ?? row.isDemoData),
+    operationalStatus: row.operational_status || row.eligibility?.operationalStatus || 'OPEN',
+    isClosed: Boolean(row.is_closed ?? row.eligibility?.isClosed ?? false),
+    statusNote: row.status_note || row.eligibility?.statusNote || '',
+    applicationDeadline: row.application_deadline || row.eligibility?.applicationDeadline || ''
   };
 }
 
@@ -262,6 +266,7 @@ app.get('/api/schemes', async (req, res) => {
       const { data, error } = await supabase
         .from('schemes')
         .select('*')
+        .range(0, 1999)
         .order('id', { ascending: true });
 
       if (!error && data && data.length > 0) {

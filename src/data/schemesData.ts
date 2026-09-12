@@ -1,6 +1,8 @@
 import { SchemeDefinition } from '../types';
+import { ADDITIONAL_SCHEMES } from './additionalSchemesData';
+import { MASSIVE_SCHEMES } from './massiveSchemesData';
 
-export const VERIFIED_SCHEMES: SchemeDefinition[] = [
+const BASE_VERIFIED_SCHEMES: SchemeDefinition[] = [
   // ==============================================================================
   // SECTION 1: ALL-INDIA OPEN SCHEMES (CENTRAL / ALL CATEGORIES & SUB-TOWNS)
   // ==============================================================================
@@ -2540,4 +2542,10 @@ export const VERIFIED_SCHEMES: SchemeDefinition[] = [
     lastVerifiedDate: '2026-02-14',
     isDemoData: false
   }
+];
+
+export const VERIFIED_SCHEMES: SchemeDefinition[] = [
+  ...BASE_VERIFIED_SCHEMES,
+  ...ADDITIONAL_SCHEMES,
+  ...MASSIVE_SCHEMES
 ];

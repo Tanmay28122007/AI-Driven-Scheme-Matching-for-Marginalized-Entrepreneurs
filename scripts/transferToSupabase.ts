@@ -28,7 +28,7 @@ export async function transferDatasetToSupabase() {
 
   try {
     // 1. Transfer Verified Government Schemes
-    console.log(`\n⏳ [1/7] Transferring ${VERIFIED_SCHEMES.length} Verified Government Schemes...`);
+    console.log(`\n⏳ [1/7] Transferring ${VERIFIED_SCHEMES.length} Verified Government Schemes in batches...`);
     const formattedSchemes = VERIFIED_SCHEMES.map(s => ({
       id: s.id,
       code: s.code,
@@ -42,7 +42,15 @@ export async function transferDatasetToSupabase() {
       key_benefits: s.keyBenefits,
       hindi_key_benefits: s.hindiKeyBenefits,
       target_beneficiaries: s.targetBeneficiaries,
-      eligibility: s.eligibility,
+      eligibility: {
+        ...s.eligibility,
+        operationalStatus: s.operationalStatus || 'OPEN',
+        isClosed: s.isClosed || false,
+        statusNote: s.statusNote,
+        applicationDeadline: s.applicationDeadline,
+        applicableState: s.applicableState,
+        applicableDistricts: s.applicableDistricts
+      },
       financial_terms: s.financialTerms,
       required_documents: s.requiredDocuments,
       channel_partner_types: s.channelPartnerTypes,
@@ -54,17 +62,23 @@ export async function transferDatasetToSupabase() {
       updated_at: new Date().toISOString()
     }));
 
-    const { data: schemesData, error: schemesError } = await supabase
-      .from('schemes')
-      .upsert(formattedSchemes, { onConflict: 'id' })
-      .select('id');
+    const BATCH_SIZE = 100;
+    let totalSyncedSchemes = 0;
+    for (let i = 0; i < formattedSchemes.length; i += BATCH_SIZE) {
+      const batch = formattedSchemes.slice(i, i + BATCH_SIZE);
+      const { data: schemesData, error: schemesError } = await supabase
+        .from('schemes')
+        .upsert(batch, { onConflict: 'id' })
+        .select('id');
 
-    if (schemesError) {
-      throw new Error(`Failed to upsert schemes: ${schemesError.message}`);
+      if (schemesError) {
+        throw new Error(`Failed to upsert schemes batch [${i}..${i + batch.length}]: ${schemesError.message}`);
+      }
+      totalSyncedSchemes += schemesData?.length || batch.length;
+      process.stdout.write(`   ↳ Synced ${totalSyncedSchemes}/${formattedSchemes.length} schemes...\r`);
     }
-    const schemesCount = schemesData?.length || formattedSchemes.length;
-    results.schemes = schemesCount;
-    console.log(`✅ Successfully synced ${schemesCount} government schemes to Supabase 'schemes'.`);
+    results.schemes = totalSyncedSchemes;
+    console.log(`\n✅ Successfully synced all ${totalSyncedSchemes} government schemes to Supabase 'schemes'.`);
 
     // 2. Transfer Channel Partners
     console.log(`\n⏳ [2/7] Transferring ${ALL_PARTNERS.length} Channel Partners (SCAs, PSBs, RRBs, MFIs)...`);

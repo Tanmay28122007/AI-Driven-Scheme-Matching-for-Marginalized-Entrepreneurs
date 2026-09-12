@@ -317,19 +317,51 @@ export function evaluateSchemeEligibility(
     score += 5;
   }
 
-  // 7. Geographic & Jurisdiction Scope Check
+  // 7. Geographic & District / State Scope Check
+  const pDistrict = (profile.district || profile.cityTownVillage || (profile as any).locationDistrict || '').trim().toLowerCase();
+  
   if (scheme.applicableState && scheme.applicableState !== 'All') {
     const pState = (profile.state || '').trim().toLowerCase();
     const sState = scheme.applicableState.toLowerCase();
     if (pState && (pState.includes(sState) || sState.includes(pState))) {
       score += 15;
-      breakdown.push({
-        criterion: 'State Jurisdiction Priority',
-        criterionHindi: 'राज्य क्षेत्राधिकार प्राथमिकता',
-        status: 'passed',
-        detail: `Your declared state (${profile.state}) directly matches the target jurisdiction for this ${scheme.applicableState} state program.`,
-        officialRule: `Applicable State: ${scheme.applicableState}`
-      });
+      
+      // District specificity check
+      const hasSpecificDistricts = scheme.applicableDistricts && scheme.applicableDistricts.length > 0 && !scheme.applicableDistricts.includes('All');
+      if (hasSpecificDistricts) {
+        const districtMatches = scheme.applicableDistricts!.some(d => {
+          const dLower = d.toLowerCase();
+          return pDistrict && (pDistrict.includes(dLower) || dLower.includes(pDistrict));
+        });
+
+        if (districtMatches) {
+          score += 15; // High priority for district-level match!
+          breakdown.push({
+            criterion: 'District Priority Match',
+            criterionHindi: 'जिला प्राथमिकता मिलान',
+            status: 'passed',
+            detail: `Your declared district (${profile.district || profile.cityTownVillage}) is a designated target area for this program in ${scheme.applicableState}.`,
+            officialRule: `Target Districts: ${scheme.applicableDistricts!.join(', ')}`
+          });
+        } else {
+          score += 5;
+          breakdown.push({
+            criterion: 'State Jurisdiction Match',
+            criterionHindi: 'राज्य क्षेत्राधिकार मिलान',
+            status: 'passed',
+            detail: `Valid in ${scheme.applicableState}; special focus areas include ${scheme.applicableDistricts!.join(', ')}.`,
+            officialRule: `Applicable in ${scheme.applicableState}`
+          });
+        }
+      } else {
+        breakdown.push({
+          criterion: 'State Jurisdiction Priority',
+          criterionHindi: 'राज्य क्षेत्राधिकार प्राथमिकता',
+          status: 'passed',
+          detail: `Your declared state (${profile.state}) matches the target jurisdiction for this ${scheme.applicableState} state program.`,
+          officialRule: `Applicable State: ${scheme.applicableState} (All Districts)`
+        });
+      }
     } else if (pState) {
       isEligible = false;
       breakdown.push({
@@ -342,12 +374,58 @@ export function evaluateSchemeEligibility(
     }
   } else {
     score += 10;
+    const hasSpecificDistricts = scheme.applicableDistricts && scheme.applicableDistricts.length > 0 && !scheme.applicableDistricts.includes('All');
+    if (hasSpecificDistricts && pDistrict) {
+      const districtMatches = scheme.applicableDistricts!.some(d => {
+        const dLower = d.toLowerCase();
+        return pDistrict.includes(dLower) || dLower.includes(pDistrict);
+      });
+      if (districtMatches) {
+        score += 10;
+        breakdown.push({
+          criterion: 'District Cluster Focus',
+          criterionHindi: 'जिला क्लस्टर प्राथमिकता',
+          status: 'passed',
+          detail: `Your district (${profile.district}) matches an identified national cluster for this scheme.`,
+          officialRule: `Focus Districts: ${scheme.applicableDistricts!.join(', ')}`
+        });
+      } else {
+        breakdown.push({
+          criterion: 'Geographic Coverage',
+          criterionHindi: 'भौगोलिक कवरेज',
+          status: 'passed',
+          detail: `Central / All-India scheme available across all States and Union Territories.`,
+          officialRule: `Applicable Pan-India.`
+        });
+      }
+    } else {
+      breakdown.push({
+        criterion: 'Geographic Coverage',
+        criterionHindi: 'भौगोलिक कवरेज',
+        status: 'passed',
+        detail: `Central / All-India scheme available across all 28 States, 8 Union Territories, and municipal towns.`,
+        officialRule: `Applicable Pan-India across all districts and towns.`
+      });
+    }
+  }
+
+  // 8. Operational Status & Portal Accessibility Check
+  const isClosedScheme = Boolean(scheme.isClosed || scheme.operationalStatus === 'CLOSED');
+  if (isClosedScheme) {
     breakdown.push({
-      criterion: 'Geographic Coverage',
-      criterionHindi: 'भौगोलिक कवरेज',
+      criterion: 'Application Portal Status',
+      criterionHindi: 'आवेदन पोर्टल स्थिति',
+      status: 'conditional',
+      detail: scheme.statusNote || 'Applications for the current fiscal cycle are closed. Renewal expected in next fiscal cycle.',
+      officialRule: `Operational Status: CLOSED (${scheme.applicationDeadline || 'Cycle Ended'})`
+    });
+  } else {
+    breakdown.push({
+      criterion: 'Application Portal Status',
+      criterionHindi: 'आवेदन पोर्टल स्थिति',
       status: 'passed',
-      detail: `Central / All-India scheme available across all 28 States, 8 Union Territories, and municipal towns.`,
-      officialRule: `Applicable Pan-India across all districts and towns.`
+      detail: scheme.statusNote || 'Active & accepting online applications on official portal.',
+      officialRule: `Operational Status: OPEN (${scheme.applicationDeadline || 'FY 2025-26'})`
     });
   }
 

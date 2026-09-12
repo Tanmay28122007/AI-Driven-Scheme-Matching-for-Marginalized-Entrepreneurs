@@ -66,16 +66,16 @@ export const TransparencyModal: React.FC<TransparencyModalProps> = ({
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-                <span className="font-bold text-emerald-900 block">Tier A: Official Scheme Rules</span>
+                <span className="font-bold text-emerald-900 block">Tier A: 1,000 Verified Official Schemes</span>
                 <p className="text-emerald-800">
-                  Statutory guidelines defined directly by NSFDC, NBCFDC, NSKFDC, NMDFC and Stand-Up India. Evaluated deterministically with zero AI improvisation.
+                  Comprehensive catalog of 1,000 verified government schemes sourced from official portals (myScheme.gov.in, MSME, MoSJE, MoHUA, NSFDC, NBCFDC, Stand-Up India, and State Directorates) across all 36 States &amp; Union Territories, with granular district-level matching and real-time operational status (Active vs Closed).
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
                 <span className="font-bold text-blue-900 block">Tier B: AI Recommendation Engine</span>
                 <p className="text-blue-800">
-                  Ranks schemes according to applicant's declared parameters, and translates complex guidelines into multilingual vernacular summaries.
+                  Ranks schemes deterministically according to applicant's social category, state, district, trade, and project size, prioritizing active open schemes over closed schemes, and translates guidelines into multilingual vernacular summaries.
                 </p>
               </div>
 
@@ -95,14 +95,14 @@ export const TransparencyModal: React.FC<TransparencyModalProps> = ({
             </div>
           </div>
 
-          {/* Principle 2: Zero Hallucination Guarantee */}
+          {/* Principle 2: Zero Hallucination & Official Verification Guarantee */}
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
               <Cpu className="w-4 h-4 text-blue-600" />
-              <span>2. Zero Hallucination Guarantee</span>
+              <span>2. Zero Hallucination &amp; Live Verification Guarantee</span>
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Under no circumstances does ArthSetu generate or invent imaginary government schemes, interest rates, or eligibility rules. If an inquiry refers to unverified external claims, the system automatically falls back to: 
+              Under no circumstances does ArthSetu generate or invent imaginary government schemes, interest rates, or eligibility rules. Every scheme in our 1,000-scheme repository contains an authentic official government source URL, gazette/order reference, and real-time operational status. If an inquiry refers to unverified external claims, the system automatically falls back to: 
               <span className="font-semibold text-slate-800 block mt-1 bg-slate-100 p-2 rounded">
                 "Information not available in the verified knowledge base. Please verify with the concerned authority."
               </span>

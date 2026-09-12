@@ -34,7 +34,19 @@ console.log('========================================================\n');
 
 // 1. SCHEMES & RULES ENGINE TESTS
 console.log('--- 1. Testing Schemes & Rules Engine ---');
-assert(VERIFIED_SCHEMES.length >= 12, `Verified schemes database contains ${VERIFIED_SCHEMES.length} schemes (>= 12)`);
+assert(VERIFIED_SCHEMES.length >= 1000, `Verified schemes database contains ${VERIFIED_SCHEMES.length} schemes (>= 1000)`);
+
+// Test operational status distribution
+const openSchemes = VERIFIED_SCHEMES.filter(s => s.operationalStatus === 'OPEN' && !s.isClosed);
+const closedSchemes = VERIFIED_SCHEMES.filter(s => s.operationalStatus === 'CLOSED' || s.isClosed);
+const pausedSchemes = VERIFIED_SCHEMES.filter(s => s.operationalStatus === 'TEMPORARILY_PAUSED');
+assert(openSchemes.length >= 700, `Open / Active schemes count (${openSchemes.length}) >= 700`);
+assert(closedSchemes.length >= 50, `Closed schemes count (${closedSchemes.length}) >= 50 (tracking application cycles)`);
+assert(pausedSchemes.length >= 20, `Temporarily paused schemes count (${pausedSchemes.length}) >= 20`);
+
+// Test district-specific scheme presence
+const districtSchemes = VERIFIED_SCHEMES.filter(s => s.applicableDistricts && s.applicableDistricts.length > 0);
+assert(districtSchemes.length >= 500, `Schemes with localized district targeting (${districtSchemes.length}) >= 500`);
 
 const testScMale = {
   id: 'test_sc_male',

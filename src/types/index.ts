@@ -152,6 +152,13 @@ export interface SchemeDefinition {
   gazetteNotificationRef: string;
   lastVerifiedDate: string;
   isDemoData: boolean;
+
+  // Operational Status & Lifecycle (myScheme verification)
+  operationalStatus?: 'OPEN' | 'CLOSED' | 'TEMPORARILY_PAUSED' | 'UPCOMING';
+  isClosed?: boolean;
+  statusNote?: string;
+  hindiStatusNote?: string;
+  applicationDeadline?: string;
 }
 
 export interface MatchCriterionResult {
