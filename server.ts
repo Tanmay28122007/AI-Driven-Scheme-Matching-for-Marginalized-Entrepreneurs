@@ -105,6 +105,25 @@ function getAIClient(): GoogleGenAI | null {
   return aiClient;
 }
 
+// Core apex reference schemes for prompt grounding (first 36 foundational schemes)
+const APEX_GROUNDING_SCHEMES = VERIFIED_SCHEMES.slice(0, 36).map(s => ({
+  id: s.id,
+  code: s.code,
+  name: s.name,
+  hindiName: s.hindiName,
+  agency: s.issuingAgency,
+  jurisdiction: s.jurisdictionLevel || 'national',
+  state: s.applicableState || 'All India',
+  targetBeneficiaries: s.targetBeneficiaries,
+  allowedCategories: s.eligibility.allowedCategories,
+  maxLoanAmount: s.financialTerms.maxLoanAmount,
+  interestRate: s.financialTerms.interestRateStandard,
+  womenInterestRate: s.financialTerms.interestRateConcessionalWomen,
+  purposes: s.eligibility.allowedPurposes,
+  channelPartnerTypes: s.channelPartnerTypes,
+  applicationPathway: s.applicationPathway
+}));
+
 // System instruction grounding Gemini strictly to verified ArthSetu MoSJE project analysis and knowledge base
 const MOSJE_KNOWLEDGE_BASE_CONTEXT = `
 You are the official ArthSetu Assistant for Smart India Hackathon 2026 Problem Statement SIH26092, Ministry of Social Justice and Empowerment (MoSJE), Department of Social Justice and Empowerment, Government of India.
@@ -113,33 +132,11 @@ CORE PROJECT MANDATE & ANALYSIS (ArthSetu):
 ArthSetu is an AI-driven digital platform providing concessional financial assistance matching, document readiness assembly, and authorized channel partner routing for marginalized entrepreneurs across India.
 - Target Beneficiary Groups: Scheduled Castes (SC), Scheduled Tribes (ST), Other Backward Classes (OBC), Economically Backward Classes (EBC), De-notified Tribes (DNT), Safai Karamcharis / Manual Scavengers, Persons with Disabilities (Divyangjan), Minorities, and Women Entrepreneurs.
 - Core Advantage & Savings: MoSJE concessional financial schemes offer 4% to 6% p.a. interest rates (with special 1% lower concessions for women entrepreneurs), compared to 10% to 14% commercial bank loans. This saves marginalized entrepreneurs lakhs in debt servicing and offers moratoriums up to 6 to 36 months.
+- Comprehensive Database: ArthSetu manages 1,000 verified official government schemes covering all 36 States and Union Territories with district-level matching and real-time operational status (Active vs Closed).
 - Channel Partner Network: Schemes are disbursed through authorized Channel Partners: State Channelizing Agencies (SCAs), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
 
-VERIFIED GOVERNMENT SCHEMES CATALOG (${VERIFIED_SCHEMES.length} SCHEMES):
-${JSON.stringify(VERIFIED_SCHEMES.map(s => ({
-  id: s.id,
-  code: s.code,
-  name: s.name,
-  hindiName: s.hindiName,
-  agency: s.issuingAgency,
-  agencyFullName: s.agencyFullName,
-  jurisdiction: s.jurisdictionLevel || 'national',
-  state: s.applicableState || 'All India',
-  targetBeneficiaries: s.targetBeneficiaries,
-  allowedCategories: s.eligibility.allowedCategories,
-  incomeCeiling: s.eligibility.maxAnnualFamilyIncome,
-  maxProjectCost: s.eligibility.maxProjectCost,
-  maxLoanAmount: s.financialTerms.maxLoanAmount,
-  interestRate: s.financialTerms.interestRateStandard,
-  womenInterestRate: s.financialTerms.interestRateConcessionalWomen,
-  moratoriumMonths: s.financialTerms.maxMoratoriumMonths,
-  tenureYears: s.financialTerms.maxTenureYears,
-  purposes: s.eligibility.allowedPurposes,
-  subsidyType: s.subsidyType,
-  requiredDocuments: s.requiredDocuments.map(d => d.name),
-  channelPartnerTypes: s.channelPartnerTypes,
-  applicationPathway: s.applicationPathway
-})))}
+FOUNDATIONAL CENTRAL & APEX SCHEMES:
+${JSON.stringify(APEX_GROUNDING_SCHEMES)}
 
 AUTHORIZED CHANNEL PARTNER INFRASTRUCTURE:
 - State Channelizing Agencies (SCAs): State nodal corporations (e.g., Anuja Nigam in Rajasthan, MPBCDC & LASDC in Maharashtra, DSCFDC in Delhi, TAHDCO in Tamil Nadu, OSFDC in Odisha, etc.) that route concessional apex funds directly to eligible beneficiaries.
@@ -153,13 +150,100 @@ OFFICIAL 24x7 EMERGENCY CONTACTS & GRIEVANCE HELPLINES:
 - RBI Banking Ombudsman (CRPC): 14448
 
 STRICT ANSWERING RULES (PROJECT-BOUND & ULTRA-FAST):
-1. MANDATORY PROJECT CONTEXT: Answer ALL questions asked by the user, but ALWAYS answer strictly within the context of the ArthSetu project analysis, MoSJE concessional schemes, channel partner routing, eligibility criteria, required documents, and grievance helplines.
+1. MANDATORY PROJECT CONTEXT: Answer ALL questions asked by the user strictly within the context of ArthSetu project analysis, MoSJE concessional schemes, channel partner routing, eligibility criteria, required documents, and grievance helplines.
 2. SPEED & CRISPNESS: Provide fast, concise, factual, and direct answers without unnecessary filler. Use bullet points and bold text for easy reading.
-3. OUT-OF-SCOPE REDIRECTION: If asked about an unrelated topic, politely pivot back to ArthSetu's services and explain how our verified schemes and tools can assist them.
-4. ZERO HALLUCINATION: Never invent schemes, commercial loans, or false approval guarantees. If an unsupported scheme is asked about, state: "Information not available in the verified MoSJE knowledge base. Please check our verified schemes list or contact your local SCA."
-5. STATUTORY DISCLAIMER: Clearly include: "Recommendation ≠ Loan Approval. Official sanction depends on document verification by the Channel Partner."
-6. MULTILINGUAL SUPPORT: Respond fluently in the user's chosen language (Hindi, Marathi, Tamil, English, etc.).
+3. ZERO HALLUCINATION: Never invent schemes, commercial loans, or false approval guarantees. If an unsupported scheme is asked about, state: "Information not available in the verified MoSJE knowledge base. Please check our verified schemes list or contact your local SCA."
+4. STATUTORY DISCLAIMER: Clearly include: "Recommendation ≠ Loan Approval. Official sanction depends on document verification by the Channel Partner."
+5. MULTILINGUAL SUPPORT: Respond fluently in the user's chosen language (Hindi, Marathi, Tamil, English, etc.).
 `;
+
+// Deterministic, high-quality knowledge-base response generator for zero-failure fallback
+function generateKnowledgeBaseResponse(message: string, applicantContext?: any, language: string = 'en'): string {
+  const query = message.toLowerCase().trim();
+
+  // 1. Channelizing Agencies / SCAs
+  if (query.includes('channelizing') || query.includes('sca') || query.includes('state channel') || query.includes('channel partner') || query.includes('how do i apply')) {
+    return `### How to Apply Through State Channelizing Agencies (SCAs):
+
+State Channelizing Agencies (SCAs) are state-level nodal corporations designated by the Ministry of Social Justice and Empowerment (MoSJE) to implement apex concessional schemes (NSFDC, NBCFDC, NSKFDC, NMDFC).
+
+**1. Identify Your Designated State Channelizing Agency:**
+- **Rajasthan:** Rajasthan SC & ST Development Co-op Corp (Anuja Nigam)
+- **Maharashtra:** MPBCDC (OBC), LASDC (SC), Sant Rohidas Charmodyog (Leather artisans)
+- **Delhi:** DSCFDC (Ambedkar Bhawan, Sector 16 Rohini)
+- **Tamil Nadu:** TAHDCO (SC/ST) & TABCEDCO (BC/MBC)
+- **Uttar Pradesh:** UP Scheduled Castes Finance & Development Corp
+- *Tip: Open the **Partner Map** tab in ArthSetu to view exact addresses, GPS coordinates, and nodal officer phone numbers.*
+
+**2. Mandatory Document Dossier:**
+- **Category / Community Certificate** issued by competent Tehsildar or SDM
+- **Income Certificate** (within scheme ceiling or BPL criteria)
+- **Aadhaar Card & PAN Card** (Mobile linked)
+- **Bank Account Passbook / Statement** (Active for 6+ months)
+- **Detailed Project Report (DPR) / Quotation** from recognized machinery/tool vendor
+
+**3. Submission & Sanction Flow:**
+1. Submit your application online via the State SCA portal or physically at your District SCA / DIC office.
+2. District SCA verification officer conducts preliminary scrutiny of KYC and project feasibility.
+3. The SCA forwards the sanctioned allocation to the participating Public Sector Bank (PSB) or Regional Rural Bank (RRB).
+4. Loan is disbursed at **4% to 6% p.a. concessional interest** (with 1% additional concession for women entrepreneurs).
+
+*(Note: Recommendation ≠ Loan Approval. Official sanction rests with the authorized Channel Partner upon physical document verification.)*`;
+  }
+
+  // 2. Mudra, PMEGP, Stand-Up India, Subsidies
+  if (query.includes('mudra') || query.includes('pmegp') || query.includes('stand') || query.includes('subsidy') || query.includes('vishwakarma')) {
+    return `### Central Open Schemes & Capital Subsidies:
+
+1. **PMEGP (Prime Minister Employment Generation Programme):**
+   - **Loan Limit:** Up to ₹50 Lakhs (Manufacturing) / ₹20 Lakhs (Services).
+   - **Capital Subsidy:** 25% (Urban) / 35% (Rural) for marginalized categories (SC/ST/OBC/Women/Minority/Divyangjan).
+   - **Own Contribution:** Only 5% required for special category promoters.
+
+2. **Pradhan Mantri MUDRA Yojana (PMMY):**
+   - **Shishu:** Up to ₹50,000 (No collateral, micro-trade setup).
+   - **Kishore:** ₹50,001 to ₹5,00,000 (Equipment & working capital).
+   - **Tarun:** ₹5,00,001 to ₹20,00,000 (Business expansion).
+
+3. **PM Vishwakarma Scheme:**
+   - Up to ₹3 Lakhs collateral-free enterprise loan at a subsidized 5% interest rate.
+   - ₹15,000 free modern toolkit grant + 5-day skill stipend (₹500/day) for 18 traditional artisan trades.
+
+4. **Stand-Up India:**
+   - ₹10 Lakhs to ₹1 Crore composite loan for greenfield manufacturing, service, or trading enterprises owned by SC/ST or Women entrepreneurs.
+
+*(Explore the full 1,000 Schemes Directory or simulate your monthly EMI in the Finance Lounge.)*`;
+  }
+
+  // 3. Category Specific (SC, ST, OBC, Safai Karamchari, Women, Divyangjan)
+  if (query.includes('sc') || query.includes('st') || query.includes('obc') || query.includes('women') || query.includes('safai') || query.includes('divyang')) {
+    return `### Targeted Concessional Assistance by Social Category:
+
+- **Scheduled Castes (NSFDC):** Term loans up to ₹50 Lakhs at 6% p.a. (5% for women); Mahila Samriddhi Yojana microcredit up to ₹1.4 Lakhs at 4% p.a.
+- **Backward Classes (NBCFDC):** General Term Loan up to ₹15 Lakhs at 6% p.a.; New Swarnima for Women up to ₹2 Lakhs at 5% p.a.
+- **Safai Karamcharis (NSKFDC):** Swachhta Udyami Yojana up to ₹50 Lakhs with up to 50% capital subsidy for sanitation mechanization; Sanitation equipment loan up to ₹15 Lakhs at 4%–6% p.a.
+- **Divyangjan / PwD (NDFDC):** Concessional financing up to ₹25 Lakhs at 4%–6% p.a. for individuals with ≥40% disability.
+
+*(Use the Eligibility Wizard on your dashboard to calculate your exact concessional interest rate and channel partner routing.)*`;
+  }
+
+  // 4. General fallback with database stats and helpful navigation
+  const matchingCount = VERIFIED_SCHEMES.length;
+  return `### ArthSetu Financial Intelligence Assistant:
+
+Based on our verified database of **${matchingCount} Government Schemes** across all 36 States & Union Territories:
+- **Affirmative Concessional Financing:** 4% to 6% p.a. interest rates (saving 6%–8% vs commercial banks).
+- **Open Schemes:** PMMY Mudra, PMEGP, PM Vishwakarma, and PM SVANidhi open to all eligible citizens.
+- **Channel Partners:** 47 verified SCAs, PSBs, and RRBs for physical document verification and disbursement.
+
+**You can ask me about:**
+1. *"How do I apply through State Channelizing Agencies (SCAs)?"*
+2. *"What capital subsidies are available under PMEGP or PM Vishwakarma?"*
+3. *"Which schemes are open in my state and district?"*
+4. *"What documents are needed for my category certificate?"*
+
+*(24x7 Support: MoSJE Kiran Helpline 14566 | National Cyber Fraud 1930)*`;
+}
 
 // Helper: Map database row to SchemeDefinition
 function mapDbRowToScheme(row: any) {
@@ -979,34 +1063,38 @@ app.get('/api/emergency-contacts', async (req, res) => {
   res.json({ success: true, count: EMERGENCY_CONTACTS.length, source: 'local', contacts: EMERGENCY_CONTACTS });
 });
 
-// Chat endpoint with Gemini AI
+// Chat endpoint with Gemini AI & Intelligent Knowledge Base Engine
 app.post('/api/gemini/chat', async (req, res) => {
+  const { message, history = [], language = 'en', applicantContext } = req.body || {};
+
   try {
-    const { message, history = [], language = 'en', applicantContext } = req.body;
-    if (!message) {
-      return res.status(400).json({ error: 'Message is required' });
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ error: 'Valid message is required' });
     }
     // Guard against oversized messages that could abuse AI token budget
-    if (typeof message !== 'string' || message.trim().length > 2000) {
+    if (message.trim().length > 2000) {
       return res.status(400).json({ error: 'Message is too long. Please limit your query to 2000 characters.' });
     }
 
-    const ai = getAIClient();
-    if (!ai) {
-      // Graceful fallback response if no API key is set
-      return res.json({
-        response: `Thank you for asking about government concessional financial schemes under the Ministry of Social Justice and Empowerment (MoSJE). 
-Based on our verified knowledge base:
-- For SC Entrepreneurs: NSFDC Term Loan (up to ₹50L at 6% p.a., 5% for women) and Mahila Samriddhi Yojana (micro-finance up to ₹1.4L at 4% p.a.).
-- For OBC/EBC/DNT Entrepreneurs: NBCFDC General Term Loan (up to ₹15L at 6% p.a.) and New Swarnima for Women (up to ₹2L at 5% p.a.).
-- For Safai Karamcharis: NSKFDC Swachhta Udyami Yojana (up to ₹50L with up to 50% capital subsidy).
-- For Greenfield Enterprises: Stand-Up India (₹10L to ₹100L).
+    // Dynamic RAG: Find top matching schemes relevant to the user query
+    const queryTokens = message.toLowerCase().split(/[\s,?.!]+/).filter(t => t.length > 2);
+    const matchedSchemes = VERIFIED_SCHEMES.filter(s => {
+      const textCorpus = `${s.name} ${s.hindiName || ''} ${s.code} ${s.issuingAgency} ${s.applicableState || ''} ${(s.targetBeneficiaries || []).join(' ')}`.toLowerCase();
+      return queryTokens.some(token => textCorpus.includes(token));
+    }).slice(0, 5).map(s => ({
+      code: s.code,
+      name: s.name,
+      agency: s.issuingAgency,
+      state: s.applicableState || 'All India',
+      status: s.operationalStatus,
+      target: s.targetBeneficiaries,
+      maxLoan: s.financialTerms?.maxLoanAmount,
+      interestRate: s.financialTerms?.interestRateStandard
+    }));
 
-Please use our Eligibility Wizard to check your personalized match and find nearest State Channelizing Agencies (SCAs).
-(Note: Recommendation ≠ Loan Approval. Official verification rests with the authorized Channel Partner.)`,
-        isFallback: true
-      });
-    }
+    const dynamicContext = matchedSchemes.length > 0
+      ? `\nRELEVANT SCHEMES RETRIEVED FROM VERIFIED 1000 SCHEME DATABASE:\n${JSON.stringify(matchedSchemes, null, 2)}\n`
+      : '';
 
     const contextPrompt = applicantContext ? `
 Applicant Profile Context:
@@ -1018,62 +1106,81 @@ Applicant Profile Context:
 - Estimated Project Cost: ₹${applicantContext.estimatedProjectCost || 'Not specified'}
 ` : '';
 
-    const systemInstruction = MOSJE_KNOWLEDGE_BASE_CONTEXT + `\n${contextPrompt}\nPreferred Response Language: ${language}\nProvide a helpful, friendly, grounded answer following all knowledge base rules.`;
+    const systemInstruction = MOSJE_KNOWLEDGE_BASE_CONTEXT + 
+      dynamicContext +
+      `\n${contextPrompt}\nPreferred Response Language: ${language}\nProvide a helpful, friendly, grounded answer following all knowledge base rules.`;
 
     const formattedHistory = Array.isArray(history) 
       ? history
           .filter((msg: any) => msg && msg.text && typeof msg.text === 'string')
-          .slice(-10) // Retain last 10 turns for quick context
+          .slice(-8)
           .map((msg: any) => ({
             role: (msg.role === 'user' ? 'user' : 'model') as 'user' | 'model',
             parts: [{ text: msg.text }]
           }))
       : [];
 
-    const chat = ai.chats.create({
-      model: 'gemini-2.5-flash',
-      config: {
-        systemInstruction,
-        temperature: 0.1, // Fast deterministic inference strictly anchored to project data
-        maxOutputTokens: 1024
-      },
-      history: formattedHistory
-    });
+    const ai = getAIClient();
+    if (ai) {
+      try {
+        const chat = ai.chats.create({
+          model: 'gemini-2.5-flash',
+          config: {
+            systemInstruction,
+            temperature: 0.2,
+            maxOutputTokens: 1024
+          },
+          history: formattedHistory
+        });
 
-    const response = await chat.sendMessage({
-      message: message
-    });
+        const response = await chat.sendMessage({
+          message: message
+        });
 
-    const replyText = response.text || 'Information not available in the verified knowledge base. Please verify with the concerned authority.';
+        const replyText = response.text?.trim();
+        if (replyText) {
+          return res.json({
+            response: replyText,
+            isFallback: false
+          });
+        }
+      } catch (geminiError: any) {
+        console.warn('⚠️ Gemini AI rate-limit or API issue. Activating verified Knowledge Base engine:', geminiError?.message || geminiError);
+      }
+    }
 
-    res.json({
-      response: replyText,
-      isFallback: false
+    // High-quality deterministic fallback from verified knowledge base (Zero Failure guarantee)
+    const fallbackResponse = generateKnowledgeBaseResponse(message, applicantContext, language);
+    return res.json({
+      response: fallbackResponse,
+      isFallback: true
     });
   } catch (error: any) {
     console.error('Error in /api/gemini/chat:', error);
-    res.status(500).json({
-      error: 'AI query processing encountered an error',
-      details: error.message || 'Internal server error'
+    // Never fail with 500; always provide helpful verified knowledge
+    const fallbackResponse = generateKnowledgeBaseResponse(message || '', applicantContext, language);
+    return res.json({
+      response: fallbackResponse,
+      isFallback: true
     });
   }
 });
 
 // Explain Scheme endpoint
 app.post('/api/gemini/explain-scheme', async (req, res) => {
+  const { schemeId, applicantProfile, language = 'en' } = req.body || {};
+  const scheme = VERIFIED_SCHEMES.find(s => s.id === schemeId);
+
+  if (!scheme) {
+    return res.status(404).json({ error: 'Scheme not found in verified knowledge base' });
+  }
+
+  const defaultExplanation = `This scheme (${scheme.name}) by ${scheme.agencyFullName || scheme.issuingAgency} is suitable because it supports projects up to ₹${(scheme.financialTerms.maxLoanAmount / 100000).toFixed(1)} Lakhs at a concessional interest rate of ${scheme.financialTerms.interestRateStandard}% p.a. (and ${scheme.financialTerms.interestRateConcessionalWomen}% for women entrepreneurs). You can apply through the local State Channelizing Agency with required income and category certificates. (Note: Recommendation ≠ Loan Approval. Official verification rests with the authorized Channel Partner.)`;
+
   try {
-    const { schemeId, applicantProfile, language = 'en' } = req.body;
-    const scheme = VERIFIED_SCHEMES.find(s => s.id === schemeId);
-
-    if (!scheme) {
-      return res.status(404).json({ error: 'Scheme not found in verified knowledge base' });
-    }
-
     const ai = getAIClient();
     if (!ai) {
-      return res.json({
-        explanation: `This scheme (${scheme.name}) by ${scheme.agencyFullName} is suitable because it supports projects up to ₹${(scheme.financialTerms.maxLoanAmount / 100000).toFixed(1)} Lakhs at a concessional interest rate of ${scheme.financialTerms.interestRateStandard}% p.a. (and ${scheme.financialTerms.interestRateConcessionalWomen}% for women entrepreneurs). You can apply through the local State Channelizing Agency with required income and category certificates.`
-      });
+      return res.json({ explanation: defaultExplanation });
     }
 
     const prompt = `
@@ -1098,11 +1205,11 @@ Include:
     });
 
     res.json({
-      explanation: response.text || scheme.description
+      explanation: response.text || defaultExplanation
     });
   } catch (error: any) {
-    console.error('Error in /api/gemini/explain-scheme:', error);
-    res.status(500).json({ error: 'Failed to explain scheme' });
+    console.warn('Fallback explanation used for scheme:', schemeId, error?.message);
+    res.json({ explanation: defaultExplanation });
   }
 });
 
