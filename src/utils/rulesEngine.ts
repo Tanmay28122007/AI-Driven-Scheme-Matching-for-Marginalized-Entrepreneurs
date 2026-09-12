@@ -20,53 +20,59 @@ export function calculateConcessionalFinancing(
   scheme: SchemeDefinition,
   gender: string
 ): EstimatedFinancialSnapshot {
-  const maxFinancingPct = scheme.eligibility.maxFinancingPercentage;
-  const maxLoanLimit = scheme.financialTerms.maxLoanAmount;
+  const safeProjectCost = projectCost || 0;
+  const maxFinancingPct = scheme.eligibility.maxFinancingPercentage || 90;
+  const maxLoanLimit = scheme.financialTerms.maxLoanAmount || Infinity;
   
   // Max loan allowed by scheme rules based on project cost
-  const maxLoanByProjectPct = (projectCost * maxFinancingPct) / 100;
+  const maxLoanByProjectPct = (safeProjectCost * maxFinancingPct) / 100;
   const effectiveMaxLoan = Math.min(maxLoanByProjectPct, maxLoanLimit);
   
   // Actual loan assistance calculated
-  const loanAssistance = Math.min(loanRequested || effectiveMaxLoan, effectiveMaxLoan);
-  const promoterContribution = Math.max(0, projectCost - loanAssistance);
-  const promoterContributionPct = projectCost > 0 ? (promoterContribution / projectCost) * 100 : 0;
-  const loanPercentage = projectCost > 0 ? (loanAssistance / projectCost) * 100 : 0;
+  const safeLoanRequested = loanRequested !== undefined && loanRequested !== null ? loanRequested : effectiveMaxLoan;
+  const loanAssistance = Math.min(safeLoanRequested || effectiveMaxLoan, effectiveMaxLoan);
+  const promoterContribution = Math.max(0, safeProjectCost - loanAssistance);
+  const promoterContributionPct = safeProjectCost > 0 ? (promoterContribution / safeProjectCost) * 100 : 0;
+  const loanPercentage = safeProjectCost > 0 ? (loanAssistance / safeProjectCost) * 100 : 0;
   
   // Applicable Interest Rate (Gender concessions e.g. 4-5% for women)
-  const isFemale = gender.toLowerCase() === 'female';
+  const isFemale = (gender || '').toLowerCase() === 'female';
   const applicableInterestRate = isFemale
     ? scheme.financialTerms.interestRateConcessionalWomen
     : scheme.financialTerms.interestRateStandard;
     
-  const moratoriumPeriodMonths = Math.min(scheme.financialTerms.maxMoratoriumMonths, 12);
-  const tenureYears = scheme.financialTerms.maxTenureYears;
+  const moratoriumPeriodMonths = Math.min(scheme.financialTerms.maxMoratoriumMonths || 0, 12);
+  const tenureYears = scheme.financialTerms.maxTenureYears || 5;
   const totalMonths = tenureYears * 12;
   const repaymentMonths = Math.max(12, totalMonths - moratoriumPeriodMonths);
   
   // Monthly Reducing Balance EMI: P * r * (1+r)^n / ((1+r)^n - 1)
   const monthlyRate = applicableInterestRate / 12 / 100;
   let estimatedMonthlyEMI = 0;
-  if (monthlyRate > 0 && repaymentMonths > 0) {
-    const factor = Math.pow(1 + monthlyRate, repaymentMonths);
-    estimatedMonthlyEMI = (loanAssistance * monthlyRate * factor) / (factor - 1);
-  } else {
-    estimatedMonthlyEMI = loanAssistance / repaymentMonths;
+  let marketEstimatedEMI = 0;
+  const commercialMarketInterestRate = 13.5;
+  
+  if (loanAssistance > 0 && repaymentMonths > 0) {
+    if (monthlyRate > 0) {
+      const factor = Math.pow(1 + monthlyRate, repaymentMonths);
+      estimatedMonthlyEMI = (loanAssistance * monthlyRate * factor) / (factor - 1);
+    } else {
+      estimatedMonthlyEMI = loanAssistance / repaymentMonths;
+    }
+    
+    // Commercial market comparison (approx 13.5% p.a. standard commercial bank rate without collateral)
+    const commercialMonthlyRate = commercialMarketInterestRate / 12 / 100;
+    const commercialFactor = Math.pow(1 + commercialMonthlyRate, repaymentMonths);
+    marketEstimatedEMI = (loanAssistance * commercialMonthlyRate * commercialFactor) / (commercialFactor - 1);
   }
   
   const totalRepaymentAmount = estimatedMonthlyEMI * repaymentMonths;
   const totalInterestPayable = Math.max(0, totalRepaymentAmount - loanAssistance);
-  
-  // Commercial market comparison (approx 13.5% p.a. standard commercial bank rate without collateral)
-  const commercialMarketInterestRate = 13.5;
-  const commercialMonthlyRate = commercialMarketInterestRate / 12 / 100;
-  const commercialFactor = Math.pow(1 + commercialMonthlyRate, repaymentMonths);
-  const marketEstimatedEMI = (loanAssistance * commercialMonthlyRate * commercialFactor) / (commercialFactor - 1);
   const commercialTotalRepayment = marketEstimatedEMI * repaymentMonths;
   const estimatedInterestSavedVsMarket = Math.max(0, commercialTotalRepayment - totalRepaymentAmount);
 
   return {
-    projectCost,
+    projectCost: safeProjectCost,
     promoterContribution: Math.round(promoterContribution),
     promoterContributionPct: Math.round(promoterContributionPct * 10) / 10,
     loanAssistance: Math.round(loanAssistance),
@@ -94,7 +100,6 @@ export function evaluateSchemeEligibility(
 ): SchemeMatchResult {
   const breakdown: MatchCriterionResult[] = [];
   let score = 0;
-  let maxPossibleScore = 100;
   let isEligible = true;
   
   // 1. Social Category & Open Scheme Check
@@ -102,7 +107,13 @@ export function evaluateSchemeEligibility(
     scheme.eligibility.allowedCategories.includes('ALL') || 
     scheme.eligibility.allowedCategories.includes('General');
 
-  const categoryAllowed = isOpenScheme || scheme.eligibility.allowedCategories.includes(profile.socialCategory);
+  const isDivyangjan = ((profile as any).disabilityPercentage !== undefined && (profile as any).disabilityPercentage >= 40) || profile.socialCategory === 'Divyangjan';
+  const isSafaiKaramchari = (profile as any).isSafaiKaramchariOrDependent === true || profile.socialCategory === 'SafaiKaramchari';
+
+  const categoryAllowed = isOpenScheme || 
+    scheme.eligibility.allowedCategories.includes(profile.socialCategory) ||
+    (isDivyangjan && scheme.eligibility.allowedCategories.includes('Divyangjan')) ||
+    (isSafaiKaramchari && scheme.eligibility.allowedCategories.includes('SafaiKaramchari'));
   
   if (isOpenScheme) {
     score += 25;
@@ -119,7 +130,7 @@ export function evaluateSchemeEligibility(
       criterion: 'Social Category',
       criterionHindi: 'सामाजिक श्रेणी',
       status: 'passed',
-      detail: `Your declared category (${profile.socialCategory}) is officially eligible under ${scheme.issuingAgency} guidelines.`,
+      detail: `Your declared category (${profile.socialCategory}${isDivyangjan ? ' / Divyangjan' : ''}) is officially eligible under ${scheme.issuingAgency} guidelines.`,
       officialRule: `Eligible Categories: ${scheme.eligibility.allowedCategories.join(', ')}`
     });
   } else {
@@ -147,22 +158,23 @@ export function evaluateSchemeEligibility(
 
   // 2. Annual Family Income Ceiling Check
   const incomeCeiling = scheme.eligibility.maxAnnualFamilyIncome;
+  const userIncome = profile.annualFamilyIncome ?? 0;
   if (incomeCeiling === null || incomeCeiling === undefined) {
-    score += 20;
-    breakdown.push({
-      criterion: 'Family Income Criteria',
-      criterionHindi: 'पारिवारিক आय सीमा',
-      status: 'passed',
-      detail: `No restrictive income ceiling applies for this scheme. Viable project plan is the primary metric.`,
-      officialRule: `No income cap (Open to viable enterprise proposals).`
-    });
-  } else if (profile.annualFamilyIncome <= incomeCeiling) {
     score += 20;
     breakdown.push({
       criterion: 'Family Income Criteria',
       criterionHindi: 'पारिवारिक आय सीमा',
       status: 'passed',
-      detail: `Declared annual income of ₹${profile.annualFamilyIncome.toLocaleString('en-IN')} is within the verified ceiling of ₹${incomeCeiling.toLocaleString('en-IN')}.`,
+      detail: `No restrictive income ceiling applies for this scheme. Viable project plan is the primary metric.`,
+      officialRule: `No income cap (Open to viable enterprise proposals).`
+    });
+  } else if (userIncome <= incomeCeiling) {
+    score += 20;
+    breakdown.push({
+      criterion: 'Family Income Criteria',
+      criterionHindi: 'पारिवारिक आय सीमा',
+      status: 'passed',
+      detail: `Declared annual income of ₹${userIncome.toLocaleString('en-IN')} is within the verified ceiling of ₹${incomeCeiling.toLocaleString('en-IN')}.`,
       officialRule: `Maximum family income: ₹${incomeCeiling.toLocaleString('en-IN')} per annum.`
     });
   } else {
@@ -171,26 +183,32 @@ export function evaluateSchemeEligibility(
       criterion: 'Family Income Criteria',
       criterionHindi: 'पारिवारिक आय सीमा',
       status: 'failed',
-      detail: `Declared income ₹${profile.annualFamilyIncome.toLocaleString('en-IN')} exceeds the official ceiling of ₹${incomeCeiling.toLocaleString('en-IN')}.`,
+      detail: `Declared income ₹${userIncome.toLocaleString('en-IN')} exceeds the official ceiling of ₹${incomeCeiling.toLocaleString('en-IN')}.`,
       officialRule: `Maximum family income: ₹${incomeCeiling.toLocaleString('en-IN')} per annum.`
     });
   }
 
   // 3. Purpose & Project Type Match
-  const purposeAllowed = scheme.eligibility.allowedPurposes.includes(profile.requirementType);
+  const rawReqType = profile.requirementType || (profile as any).businessActivityType || 'start_business';
+  const reqType = typeof rawReqType === 'string' ? rawReqType : 'start_business';
+  const purposeAllowed = scheme.eligibility.allowedPurposes.some(
+    p => p.toLowerCase() === reqType.toLowerCase()
+  ) || (profile.businessType && scheme.eligibility.allowedPurposes.some(p => p.toLowerCase().includes(profile.businessType.toLowerCase())));
+
   if (purposeAllowed) {
     score += 20;
     breakdown.push({
       criterion: 'Assistance Purpose',
       criterionHindi: 'सहायता का उद्देश्य',
       status: 'passed',
-      detail: `Your requirement for "${profile.requirementType.replace('_', ' ')}" matches the approved scheme activities.`,
-      officialRule: `Permitted purposes: ${scheme.eligibility.allowedPurposes.map(p => p.replace('_', ' ')).join(', ')}`
+      detail: `Your requirement for "${reqType.replace(/_/g, ' ')}" matches the approved scheme activities.`,
+      officialRule: `Permitted purposes: ${scheme.eligibility.allowedPurposes.map(p => p.replace(/_/g, ' ')).join(', ')}`
     });
   } else {
     // Partial condition if purpose is general business
-    if (['start_business', 'expand_business', 'micro_project'].includes(profile.requirementType) &&
-        scheme.eligibility.allowedPurposes.some(p => ['start_business', 'expand_business', 'micro_project'].includes(p))) {
+    const generalCategories = ['start_business', 'expand_business', 'micro_project', 'manufacturing', 'trading', 'services'];
+    if (generalCategories.includes(reqType.toLowerCase()) &&
+        scheme.eligibility.allowedPurposes.some(p => generalCategories.includes(p.toLowerCase()))) {
       score += 12;
       breakdown.push({
         criterion: 'Assistance Purpose',
@@ -205,16 +223,17 @@ export function evaluateSchemeEligibility(
         criterion: 'Assistance Purpose',
         criterionHindi: 'सहायता का उद्देश्य',
         status: 'failed',
-        detail: `The purpose "${profile.requirementType}" is not financed under this specific scheme code.`,
+        detail: `The purpose "${reqType.replace(/_/g, ' ')}" is not financed under this specific scheme code.`,
         officialRule: `Permitted purposes: ${scheme.eligibility.allowedPurposes.join(', ')}`
       });
     }
   }
 
   // 4. Project Cost & Loan Amount Range
-  const projectCost = profile.estimatedProjectCost;
-  const minCost = scheme.eligibility.minProjectCost;
-  const maxCost = scheme.eligibility.maxProjectCost;
+  const projectCost = profile.estimatedProjectCost ?? (profile as any).projectCost ?? (profile as any).requiredLoanAmount ?? (profile as any).loanAmountRequested ?? 0;
+  const minCost = scheme.eligibility.minProjectCost ?? 0;
+  const maxCost = scheme.eligibility.maxProjectCost ?? Infinity;
+  const formatCost = (val: number) => isFinite(val) ? `₹${val.toLocaleString('en-IN')}` : 'No Limit';
   
   if (projectCost >= minCost && projectCost <= maxCost) {
     score += 20;
@@ -222,8 +241,8 @@ export function evaluateSchemeEligibility(
       criterion: 'Project Cost Band',
       criterionHindi: 'परियोजना लागत सीमा',
       status: 'passed',
-      detail: `Project cost ₹${projectCost.toLocaleString('en-IN')} falls perfectly within the official funding range of ₹${minCost.toLocaleString('en-IN')} to ₹${maxCost.toLocaleString('en-IN')}.`,
-      officialRule: `Project cost range: ₹${minCost.toLocaleString('en-IN')} - ₹${maxCost.toLocaleString('en-IN')}`
+      detail: `Project cost ${formatCost(projectCost)} falls perfectly within the official funding range of ${formatCost(minCost)} to ${formatCost(maxCost)}.`,
+      officialRule: `Project cost range: ${formatCost(minCost)} - ${formatCost(maxCost)}`
     });
   } else if (projectCost < minCost) {
     score += 8;
@@ -231,19 +250,19 @@ export function evaluateSchemeEligibility(
       criterion: 'Project Cost Band',
       criterionHindi: 'परियोजना लागत सीमा',
       status: 'conditional',
-      detail: `Project cost is lower than scheme threshold (₹${minCost.toLocaleString('en-IN')}). You can consider bundling equipment or smaller micro-schemes.`,
-      officialRule: `Minimum project cost: ₹${minCost.toLocaleString('en-IN')}`
+      detail: `Project cost is lower than scheme threshold (${formatCost(minCost)}). You can consider bundling equipment or smaller micro-schemes.`,
+      officialRule: `Minimum project cost: ${formatCost(minCost)}`
     });
   } else {
     // Project cost exceeds
-    if (projectCost <= maxCost * 1.5) {
+    if (isFinite(maxCost) && projectCost <= maxCost * 1.5) {
       score += 5;
       breakdown.push({
         criterion: 'Project Cost Band',
         criterionHindi: 'परियोजना लागत सीमा',
         status: 'conditional',
-        detail: `Project cost ₹${projectCost.toLocaleString('en-IN')} is slightly above ₹${maxCost.toLocaleString('en-IN')}. Bank loan will be capped at ₹${scheme.financialTerms.maxLoanAmount.toLocaleString('en-IN')}.`,
-        officialRule: `Max project cost: ₹${maxCost.toLocaleString('en-IN')}`
+        detail: `Project cost ${formatCost(projectCost)} is slightly above ${formatCost(maxCost)}. Bank loan will be capped at ₹${scheme.financialTerms.maxLoanAmount.toLocaleString('en-IN')}.`,
+        officialRule: `Max project cost: ${formatCost(maxCost)}`
       });
     } else {
       isEligible = false;
@@ -251,8 +270,8 @@ export function evaluateSchemeEligibility(
         criterion: 'Project Cost Band',
         criterionHindi: 'परियोजना लागत सीमा',
         status: 'failed',
-        detail: `Project cost ₹${projectCost.toLocaleString('en-IN')} significantly exceeds the ceiling of ₹${maxCost.toLocaleString('en-IN')}.`,
-        officialRule: `Max project cost: ₹${maxCost.toLocaleString('en-IN')}`
+        detail: `Project cost ${formatCost(projectCost)} significantly exceeds the ceiling of ${formatCost(maxCost)}.`,
+        officialRule: `Max project cost: ${formatCost(maxCost)}`
       });
     }
   }
@@ -333,7 +352,8 @@ export function evaluateSchemeEligibility(
   }
 
   // Existing debt overdue check
-  if (profile.hasOverdueDefault) {
+  const hasDefaults = profile.hasOverdueDefault || (profile as any).hasExistingDefaults === true;
+  if (hasDefaults) {
     score = Math.max(10, score - 20);
     breakdown.push({
       criterion: 'Credit Standing',
@@ -348,16 +368,19 @@ export function evaluateSchemeEligibility(
   const normalizedScore = isEligible ? Math.min(99, Math.max(65, Math.round(score))) : Math.min(45, Math.max(15, Math.round(score * 0.4)));
 
   // Estimated Financing Calculation
+  const loanReq = profile.requiredLoanAmount ?? (profile as any).loanAmountRequested ?? projectCost;
   const estimatedFinancing = calculateConcessionalFinancing(
-    profile.estimatedProjectCost,
-    profile.requiredLoanAmount,
+    projectCost,
+    loanReq,
     scheme,
-    profile.gender
+    profile.gender || 'male'
   );
 
   // Finding suitable Channel Partners for user's state / district
+  const userState = (profile.state || '').trim().toLowerCase();
   const suitableChannelPartners = CHANNEL_PARTNERS.filter(partner => {
-    const stateMatches = partner.state.toLowerCase() === profile.state.toLowerCase();
+    const partnerState = (partner.state || '').trim().toLowerCase();
+    const stateMatches = userState && partnerState === userState;
     const schemeSupported = partner.supportedSchemes.includes(scheme.id) || partner.supportedAgencies.includes(scheme.issuingAgency);
     return (stateMatches && schemeSupported) || (stateMatches && partner.type === 'SCA');
   });
@@ -370,9 +393,13 @@ export function evaluateSchemeEligibility(
   // Why was this recommended? (Explainability text)
   const isAllIndia = !scheme.applicableState || scheme.applicableState === 'All';
   const scopeTag = isAllIndia ? 'National Open/Central Scheme' : `${scheme.applicableState} State Initiative`;
-  const whyRecommended = `This scheme was ranked with a ${normalizedScore}% match score (${scopeTag}) because your declared category (${profile.socialCategory}), location (${profile.cityTownVillage || profile.district ? `${profile.cityTownVillage || profile.district}, ` : ''}${profile.state || 'India'}), and project requirement for "${profile.businessType || profile.requirementType.replace('_', ' ')}" align directly with the verified statutory guidelines of ${scheme.agencyFullName}.`;
+  const purposeDisplay = profile.businessType || reqType.replace(/_/g, ' ');
+  const locationDisplay = (profile.cityTownVillage || profile.district) 
+    ? `${profile.cityTownVillage || profile.district}, ${profile.state || 'India'}` 
+    : (profile.state || 'India');
+  const whyRecommended = `This scheme was ranked with a ${normalizedScore}% match score (${scopeTag}) because your declared category (${profile.socialCategory || 'General'}), location (${locationDisplay}), and project requirement for "${purposeDisplay}" align directly with the verified statutory guidelines of ${scheme.agencyFullName}.`;
   
-  const whyRecommendedHindi = `यह योजना ${normalizedScore}% मिलान स्कोर (${scopeTag}) के साथ अनुशंसित की गई है क्योंकि आपकी घोषित श्रेणी (${profile.socialCategory}), आपका स्थान (${profile.state || 'भारत'}) और परियोजना लागत (${scheme.agencyFullName}) के आधिकारिक नियमों के पूर्णतः अनुकूल है।`;
+  const whyRecommendedHindi = `यह योजना ${normalizedScore}% मिलान स्कोर (${scopeTag}) के साथ अनुशंसित की गई है क्योंकि आपकी घोषित श्रेणी (${profile.socialCategory || 'सामान्य'}), आपका स्थान (${locationDisplay}) और परियोजना लागत (${scheme.agencyFullName}) के आधिकारिक नियमों के पूर्णतः अनुकूल है।`;
 
   return {
     scheme,

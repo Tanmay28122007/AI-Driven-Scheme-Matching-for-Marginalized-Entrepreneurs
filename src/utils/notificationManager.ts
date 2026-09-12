@@ -210,3 +210,6 @@ export function getApplicantUnreadCount(
   const normalizedEmail = email.trim().toLowerCase();
   return matching.filter(n => !n.readBy.includes(normalizedEmail)).length;
 }
+
+export const getUnreadNotificationsCount = getApplicantUnreadCount;
+
