@@ -7,7 +7,7 @@ import { useLanguage } from '../context/LanguageContext';
 interface LoginViewProps {
   onLoginSuccess: (email: string, sessionId?: string) => void;
   onBack: () => void;
-  onNavigateRegister: () => void;
+  onNavigateRegister?: () => void;
   role: 'Applicant' | 'Admin';
 }
 
@@ -83,7 +83,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
         const session = startUserSession(email, role);
         onLoginSuccess(email, session.id);
       } else {
-        setError(verifyResult.error || 'Invalid email or password. Please try again or register.');
+        setError(
+          verifyResult.error || 
+          (role === 'Admin' 
+            ? 'Invalid admin email or password. Please check your credentials.' 
+            : 'Invalid email or password. Please try again or register.')
+        );
       }
     } catch (err: any) {
       setError(err.message || 'Login failed');
@@ -381,11 +386,26 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
               </button>
             </form>
 
-            <div className="mt-8 text-center relative z-10">
-              <p className="text-xs text-[#5A6B5F]">
-                {t('login_no_account', "Don't have an account?")} <span onClick={onNavigateRegister} className="text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-4 inline-block hover:scale-105 transition-all duration-200">{t('login_register_here', 'Register here')}</span>
-              </p>
-            </div>
+            {role !== 'Admin' && onNavigateRegister ? (
+              <div className="mt-8 text-center relative z-10">
+                <p className="text-xs text-[#5A6B5F]">
+                  {t('login_no_account', "Don't have an account?")}{' '}
+                  <span
+                    onClick={onNavigateRegister}
+                    className="text-[#E87A3E] hover:text-[#d66b32] font-bold cursor-pointer hover:underline underline-offset-4 inline-block hover:scale-105 transition-all duration-200"
+                  >
+                    {t('login_register_here', 'Register here')}
+                  </span>
+                </p>
+              </div>
+            ) : role === 'Admin' ? (
+              <div className="mt-8 text-center relative z-10">
+                <p className="text-xs text-[#7A8B7F] flex items-center justify-center gap-1.5 font-medium">
+                  <ShieldAlert className="w-3.5 h-3.5 text-[#467A63]" />
+                  {t('login_admin_restricted', 'Restricted Portal • Authorized Personnel Only')}
+                </p>
+              </div>
+            ) : null}
           </>
         )}
       </div>

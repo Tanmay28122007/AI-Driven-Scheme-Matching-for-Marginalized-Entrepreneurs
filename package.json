@@ -11,7 +11,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx scripts/testPartnerRouting.ts",
-    "db:transfer": "tsx scripts/transferToSupabase.ts"
+    "db:transfer": "tsx scripts/transferToSupabase.ts",
+    "supabase:check": "tsx scripts/checkSupabase.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

@@ -123,14 +123,36 @@ export async function transferDatasetToSupabase() {
 
     // Attempt direct table upsert if emergency_contacts table exists
     try {
+      const formattedContacts = EMERGENCY_CONTACTS.map(c => ({
+        id: c.id,
+        name: c.name,
+        designation: c.designation,
+        department: c.department,
+        tier: c.tier,
+        state: c.state,
+        district: c.district || null,
+        phone: c.phone,
+        alternate_phone: c.alternatePhone || null,
+        email: c.email,
+        office_address: c.officeAddress || '',
+        operating_hours: c.operatingHours || '',
+        escalation_scope: c.escalationScope || '',
+        official_portal: c.officialPortal || '',
+        is_24x7: c.is24x7 ?? false,
+        priority_badge: c.priorityBadge || null,
+        updated_at: new Date().toISOString()
+      }));
+
       const { error: ecTableError } = await supabase
         .from('emergency_contacts')
-        .upsert(EMERGENCY_CONTACTS, { onConflict: 'id' });
+        .upsert(formattedContacts, { onConflict: 'id' });
       if (!ecTableError) {
-        console.log(`✅ Synchronized directly with 'emergency_contacts' table.`);
+        console.log(`✅ Synchronized directly with 'emergency_contacts' table (${formattedContacts.length} contacts).`);
+      } else {
+        console.warn(`Note on emergency_contacts table upsert: ${ecTableError.message}`);
       }
-    } catch {
-      // Table will be populated once schema is run
+    } catch (e: any) {
+      console.warn(`Note on emergency_contacts exception: ${e?.message}`);
     }
     results.emergencyContacts = EMERGENCY_CONTACTS.length;
 

@@ -435,7 +435,6 @@ export function App() {
           <LoginView 
             role="Admin" 
             onBack={() => setCurrentView('home')} 
-            onNavigateRegister={() => setCurrentView('register-admin')}
             onLoginSuccess={(email, sessId) => {
               setLoggedInEmail(email);
               setUserRole('Admin');
