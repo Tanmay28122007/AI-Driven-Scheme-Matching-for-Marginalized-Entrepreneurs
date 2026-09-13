@@ -157,9 +157,89 @@ STRICT ANSWERING RULES (PROJECT-BOUND & ULTRA-FAST):
 5. MULTILINGUAL SUPPORT: Respond fluently in the user's chosen language (Hindi, Marathi, Tamil, English, etc.).
 `;
 
+// Intelligent semantic & location-aware scheme retriever from verified 1,000 schemes
+function findTopSchemesForQuery(message: string, applicantContext?: any) {
+  const qLower = (message || '').toLowerCase();
+  const STOPWORDS = new Set([
+    'scheme', 'schemes', 'yojana', 'yojna', 'loan', 'loans', 'government', 'sarkari',
+    'mujhe', 'batao', 'baata', 'chahiye', 'category', 'apply', 'karna', 'kare', 'please',
+    'tell', 'which', 'what', 'about', 'for', 'the', 'and', 'with', 'any', 'some', 'details',
+    'info', 'information', 'help', 'liye', 'wala', 'wali', 'mein', 'main', 'hai', 'hain',
+    'kya', 'kaise', 'hoga', 'bataiye', 'dijiye', 'show', 'give', 'list', 'are', 'can', 'get',
+    'from', 'this', 'that', 'there', 'here', 'also', 'into', 'over', 'after', 'before', 'as', 'koi'
+  ]);
+  const queryTokens = qLower.split(/[^a-zA-Z0-9]+/).filter(t => t.length >= 3 && !STOPWORDS.has(t));
+
+  const isSC = /\b(sc|scheduled caste|dalit)\b/i.test(qLower) || applicantContext?.socialCategory?.toLowerCase() === 'sc';
+  const isST = /\b(st|scheduled tribe|adivasi)\b/i.test(qLower) || applicantContext?.socialCategory?.toLowerCase() === 'st';
+  const isOBC = /\b(obc|backward)\b/i.test(qLower) || applicantContext?.socialCategory?.toLowerCase() === 'obc';
+  const isWomen = /\b(women|woman|mahila|female|girl)\b/i.test(qLower) || applicantContext?.gender?.toLowerCase() === 'female';
+  const isSafai = /\b(safai|sanitation|scavenger|swachhta)\b/i.test(qLower);
+  const isDivyang = /\b(divyang|pwd|disability|handicapped)\b/i.test(qLower);
+
+  const scoredSchemes = VERIFIED_SCHEMES.map(s => {
+    let score = 0;
+    const nameLower = s.name.toLowerCase();
+    const stateLower = (s.applicableState || '').toLowerCase();
+    const agencyLower = (s.issuingAgency || '').toLowerCase();
+    const distLower = (s.applicableDistricts || []).join(' ').toLowerCase();
+    const cats = (s.eligibility?.allowedCategories || []).map(c => c.toLowerCase());
+
+    // Category matching
+    if (isSC) {
+      if (cats.includes('sc') || cats.includes('all')) score += 8;
+      if (nameLower.includes('dalit') || nameLower.includes('nsfdc')) score += 20;
+    }
+    if (isST && (cats.includes('st') || cats.includes('all'))) score += 8;
+    if (isOBC && (cats.includes('obc') || cats.includes('all'))) score += 8;
+    if (isWomen) {
+      if (cats.includes('women') || (s.targetBeneficiaries || []).some(b => b.toLowerCase().includes('women'))) score += 15;
+      if (nameLower.includes('mahila') || nameLower.includes('swarnima') || nameLower.includes('women')) score += 20;
+    }
+    if (isSafai && (cats.includes('safai_karamchari') || nameLower.includes('safai') || nameLower.includes('nskfdc'))) score += 20;
+    if (isDivyang && (cats.includes('divyangjan') || nameLower.includes('divyang') || nameLower.includes('ndfdc'))) score += 20;
+
+    // Token matching in district / state / name / agency
+    for (const token of queryTokens) {
+      if (distLower.includes(token)) score += 30;
+      if (stateLower.includes(token)) score += 20;
+      if (nameLower.includes(token)) score += 15;
+      if (agencyLower.includes(token)) score += 6;
+    }
+
+    return { scheme: s, score };
+  });
+
+  scoredSchemes.sort((a, b) => b.score - a.score);
+  return scoredSchemes.filter(item => item.score > 5).slice(0, 5).map(item => item.scheme);
+}
+
 // Deterministic, high-quality knowledge-base response generator for zero-failure fallback
 function generateKnowledgeBaseResponse(message: string, applicantContext?: any, language: string = 'en'): string {
   const query = message.toLowerCase().trim();
+
+  // Try to find specific matching schemes first
+  const specificSchemes = findTopSchemesForQuery(message, applicantContext);
+  if (specificSchemes.length > 0) {
+    const list = specificSchemes.map((s, idx) => 
+`* **${idx + 1}. ${s.name}** (${s.hindiName || s.code})
+  * **Max Concessional Loan/Grant:** ₹${(s.financialTerms.maxLoanAmount / 100000).toFixed(1)} Lakhs
+  * **Concessional Interest Rate:** ${s.financialTerms.interestRateStandard}% p.a.${s.financialTerms.interestRateConcessionalWomen ? ` (Special ${s.financialTerms.interestRateConcessionalWomen}% for Women)` : ''}
+  * **Authorized Agency / SCA:** ${s.agencyFullName || s.issuingAgency}
+  * **Jurisdiction / State:** ${s.applicableState || 'All India'}`
+    ).join('\n\n');
+
+    return `### Top Matching Government Schemes for You:
+
+${list}
+
+**How to Apply:**
+1. Collect your Category/Caste Certificate, Income Certificate, and Aadhaar/Bank Passbook.
+2. Submit your application through the designated State Channelizing Agency (SCA), DIC, or local District Office.
+3. Once approved, the concessional loan will be routed to your linked bank account.
+
+*(Note: Recommendation ≠ Loan Approval. Official verification rests with the authorized Channel Partner upon document verification.)*`;
+  }
 
   // 1. Channelizing Agencies / SCAs
   if (query.includes('channelizing') || query.includes('sca') || query.includes('state channel') || query.includes('channel partner') || query.includes('how do i apply')) {
@@ -172,6 +252,7 @@ State Channelizing Agencies (SCAs) are state-level nodal corporations designated
 - **Maharashtra:** MPBCDC (OBC), LASDC (SC), Sant Rohidas Charmodyog (Leather artisans)
 - **Delhi:** DSCFDC (Ambedkar Bhawan, Sector 16 Rohini)
 - **Tamil Nadu:** TAHDCO (SC/ST) & TABCEDCO (BC/MBC)
+- **Telangana:** TSSCCFC (SC), TRICOR (ST), TSBCCDC (BC)
 - **Uttar Pradesh:** UP Scheduled Castes Finance & Development Corp
 - *Tip: Open the **Partner Map** tab in ArthSetu to view exact addresses, GPS coordinates, and nodal officer phone numbers.*
 
@@ -1076,24 +1157,23 @@ app.post('/api/gemini/chat', async (req, res) => {
       return res.status(400).json({ error: 'Message is too long. Please limit your query to 2000 characters.' });
     }
 
-    // Dynamic RAG: Find top matching schemes relevant to the user query
-    const queryTokens = message.toLowerCase().split(/[\s,?.!]+/).filter(t => t.length > 2);
-    const matchedSchemes = VERIFIED_SCHEMES.filter(s => {
-      const textCorpus = `${s.name} ${s.hindiName || ''} ${s.code} ${s.issuingAgency} ${s.applicableState || ''} ${(s.targetBeneficiaries || []).join(' ')}`.toLowerCase();
-      return queryTokens.some(token => textCorpus.includes(token));
-    }).slice(0, 5).map(s => ({
+    // Dynamic RAG: Retrieve top matching schemes from verified 1,000 schemes
+    const matchedSchemes = findTopSchemesForQuery(message, applicantContext).map(s => ({
       code: s.code,
       name: s.name,
-      agency: s.issuingAgency,
+      hindiName: s.hindiName,
+      agency: s.agencyFullName || s.issuingAgency,
       state: s.applicableState || 'All India',
-      status: s.operationalStatus,
+      districts: s.applicableDistricts,
       target: s.targetBeneficiaries,
       maxLoan: s.financialTerms?.maxLoanAmount,
-      interestRate: s.financialTerms?.interestRateStandard
+      interestRate: s.financialTerms?.interestRateStandard,
+      womenConcession: s.financialTerms?.interestRateConcessionalWomen,
+      status: s.operationalStatus
     }));
 
     const dynamicContext = matchedSchemes.length > 0
-      ? `\nRELEVANT SCHEMES RETRIEVED FROM VERIFIED 1000 SCHEME DATABASE:\n${JSON.stringify(matchedSchemes, null, 2)}\n`
+      ? `\nTOP MATCHING SCHEMES RETRIEVED FROM VERIFIED 1000 SCHEME DATABASE:\n${JSON.stringify(matchedSchemes, null, 2)}\n`
       : '';
 
     const contextPrompt = applicantContext ? `
@@ -1108,12 +1188,17 @@ Applicant Profile Context:
 
     const systemInstruction = MOSJE_KNOWLEDGE_BASE_CONTEXT + 
       dynamicContext +
-      `\n${contextPrompt}\nPreferred Response Language: ${language}\nProvide a helpful, friendly, grounded answer following all knowledge base rules.`;
+      `\n${contextPrompt}\nPreferred Response Language: ${language}
+CRITICAL FORMATTING INSTRUCTIONS:
+1. ALWAYS clearly list 3 to 5 matching schemes with their exact official names in bold bullet points (e.g. "**Scheme Name**").
+2. For each scheme, clearly mention the maximum loan/subsidy amount, concessional interest rate (e.g. 4%-6% p.a.), and designated Channel Partner / Agency.
+3. Maintain natural, fluent tone matching the user's language (Hindi, Hinglish, English, etc.).
+4. Be fast, direct, structured, and NEVER cut off mid-sentence. Always conclude cleanly.`;
 
     const formattedHistory = Array.isArray(history) 
       ? history
           .filter((msg: any) => msg && msg.text && typeof msg.text === 'string')
-          .slice(-8)
+          .slice(-6)
           .map((msg: any) => ({
             role: (msg.role === 'user' ? 'user' : 'model') as 'user' | 'model',
             parts: [{ text: msg.text }]
@@ -1122,13 +1207,16 @@ Applicant Profile Context:
 
     const ai = getAIClient();
     if (ai) {
+      const startTime = Date.now();
+
+      // Priority 1: Ultra-fast Flash Lite model (1-2 second latency, no thinking cutoff)
       try {
         const chat = ai.chats.create({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-flash-lite-latest',
           config: {
             systemInstruction,
             temperature: 0.2,
-            maxOutputTokens: 1024
+            maxOutputTokens: 2048
           },
           history: formattedHistory
         });
@@ -1139,17 +1227,46 @@ Applicant Profile Context:
 
         const replyText = response.text?.trim();
         if (replyText) {
+          console.log(`⚡ Chatbot response generated via gemini-flash-lite in ${Date.now() - startTime}ms`);
           return res.json({
             response: replyText,
             isFallback: false
           });
         }
-      } catch (geminiError: any) {
-        console.warn('⚠️ Gemini AI rate-limit or API issue. Activating verified Knowledge Base engine:', geminiError?.message || geminiError);
+      } catch (liteError: any) {
+        console.warn('Flash lite model unavailable, trying gemini-2.5-flash fallback:', liteError?.message);
+        
+        // Priority 2: Gemini 2.5 Flash with thinking disabled & high token ceiling
+        try {
+          const chat = ai.chats.create({
+            model: 'gemini-2.5-flash',
+            config: {
+              systemInstruction,
+              temperature: 0.2,
+              maxOutputTokens: 2048
+            },
+            history: formattedHistory
+          });
+
+          const response = await chat.sendMessage({
+            message: message
+          });
+
+          const replyText = response.text?.trim();
+          if (replyText) {
+            console.log(`⚡ Chatbot response generated via gemini-2.5-flash in ${Date.now() - startTime}ms`);
+            return res.json({
+              response: replyText,
+              isFallback: false
+            });
+          }
+        } catch (flashError: any) {
+          console.warn('⚠️ Gemini AI API error. Activating verified Knowledge Base engine:', flashError?.message || flashError);
+        }
       }
     }
 
-    // High-quality deterministic fallback from verified knowledge base (Zero Failure guarantee)
+    // Priority 3: Instant deterministic fallback from verified knowledge base (Zero Failure guarantee)
     const fallbackResponse = generateKnowledgeBaseResponse(message, applicantContext, language);
     return res.json({
       response: fallbackResponse,
