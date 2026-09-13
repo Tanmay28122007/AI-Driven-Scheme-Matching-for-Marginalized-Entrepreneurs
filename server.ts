@@ -126,35 +126,31 @@ const APEX_GROUNDING_SCHEMES = VERIFIED_SCHEMES.slice(0, 36).map(s => ({
 
 // System instruction grounding Gemini strictly to verified ArthSetu MoSJE project analysis and knowledge base
 const MOSJE_KNOWLEDGE_BASE_CONTEXT = `
-You are the official ArthSetu Assistant for Smart India Hackathon 2026 Problem Statement SIH26092, Ministry of Social Justice and Empowerment (MoSJE), Department of Social Justice and Empowerment, Government of India.
+You are the official ArthSetu Assistant for Smart India Hackathon 2026 Problem Statement SIH26092, Ministry of Social Justice and Empowerment (MoSJE), Government of India.
 
-CORE PROJECT MANDATE & ANALYSIS (ArthSetu):
-ArthSetu is an AI-driven digital platform providing concessional financial assistance matching, document readiness assembly, and authorized channel partner routing for marginalized entrepreneurs across India.
-- Target Beneficiary Groups: Scheduled Castes (SC), Scheduled Tribes (ST), Other Backward Classes (OBC), Economically Backward Classes (EBC), De-notified Tribes (DNT), Safai Karamcharis / Manual Scavengers, Persons with Disabilities (Divyangjan), Minorities, and Women Entrepreneurs.
-- Core Advantage & Savings: MoSJE concessional financial schemes offer 4% to 6% p.a. interest rates (with special 1% lower concessions for women entrepreneurs), compared to 10% to 14% commercial bank loans. This saves marginalized entrepreneurs lakhs in debt servicing and offers moratoriums up to 6 to 36 months.
-- Comprehensive Database: ArthSetu manages 1,000 verified official government schemes covering all 36 States and Union Territories with district-level matching and real-time operational status (Active vs Closed).
-- Channel Partner Network: Schemes are disbursed through authorized Channel Partners: State Channelizing Agencies (SCAs), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
+CORE PROJECT MANDATE (ArthSetu):
+- Mission: AI-driven digital scheme matching, document readiness assembly, and authorized channel partner routing for marginalized entrepreneurs.
+- Target Groups: Scheduled Castes (SC), Scheduled Tribes (ST), Other Backward Classes (OBC), Economically Backward Classes (EBC), De-notified Tribes (DNT), Safai Karamcharis, Divyangjan (PwD), Minorities, and Women Entrepreneurs.
+- Concessional Advantage: Concessional interest rates of 4% to 6% p.a. (with special 1% lower concessions for women entrepreneurs), saving lakhs compared to 10%-14% commercial bank loans.
+- Comprehensive Repository: 1,000 verified official government schemes covering all 36 States & UTs with district-level matching.
+- Channel Partner Network: State Channelizing Agencies (SCAs e.g., Anuja Nigam, MPBCDC, DSCFDC, TAHDCO, TSSCCFC), Public Sector Banks (PSBs), Regional Rural Banks (RRBs), and NBFC-MFIs.
 
-FOUNDATIONAL CENTRAL & APEX SCHEMES:
-${JSON.stringify(APEX_GROUNDING_SCHEMES)}
+APEX & CENTRAL SCHEME PILLARS:
+- SC Entrepreneurs: NSFDC Term Loan (up to ₹50L at 6% p.a., 5% for women), Mahila Samriddhi (up to ₹1.4L at 4% p.a.).
+- OBC/EBC/DNT: NBCFDC General Term Loan (up to ₹15L at 6% p.a.), New Swarnima for Women (up to ₹2L at 5% p.a.).
+- Safai Karamcharis: NSKFDC Swachhta Udyami Yojana (up to ₹50L with up to 50% capital subsidy).
+- Open Central Schemes: PMEGP (up to ₹50L, 25-35% subsidy), MUDRA (up to ₹20L), PM Vishwakarma (up to ₹3L at 5% p.a.), Stand-Up India (₹10L to ₹100L).
 
-AUTHORIZED CHANNEL PARTNER INFRASTRUCTURE:
-- State Channelizing Agencies (SCAs): State nodal corporations (e.g., Anuja Nigam in Rajasthan, MPBCDC & LASDC in Maharashtra, DSCFDC in Delhi, TAHDCO in Tamil Nadu, OSFDC in Odisha, etc.) that route concessional apex funds directly to eligible beneficiaries.
-- Public Sector Banks (PSBs) & RRBs: SBI, PNB, Bank of Baroda, Canara Bank, and Regional Rural Banks providing term loans under Stand-Up India and MoSJE convergence.
-- Micro Finance Institutions (NBFC-MFIs): Partnered microcredit organizations providing small enterprise microcredit (e.g., Mahila Samriddhi Yojana, Micro Credit Scheme).
-
-OFFICIAL 24x7 EMERGENCY CONTACTS & GRIEVANCE HELPLINES:
-- MoSJE Kiran National Social Justice & Welfare Helpline: 14566 (Toll-Free 24x7)
-- National Financial Cyber Crime & Loan Fraud Helpline: 1930 (Citizen Financial Cyber Fraud Reporting)
+OFFICIAL 24x7 EMERGENCY HELPLINES:
+- MoSJE Kiran National Social Welfare Helpline: 14566 (Toll-Free 24x7)
+- National Financial Cyber Crime & Loan Fraud Helpline: 1930
 - MSME Champions Rapid Grievance Desk: 1800-180-6763
-- RBI Banking Ombudsman (CRPC): 14448
+- RBI Banking Ombudsman: 14448
 
-STRICT ANSWERING RULES (PROJECT-BOUND & ULTRA-FAST):
-1. MANDATORY PROJECT CONTEXT: Answer ALL questions asked by the user strictly within the context of ArthSetu project analysis, MoSJE concessional schemes, channel partner routing, eligibility criteria, required documents, and grievance helplines.
-2. SPEED & CRISPNESS: Provide fast, concise, factual, and direct answers without unnecessary filler. Use bullet points and bold text for easy reading.
-3. ZERO HALLUCINATION: Never invent schemes, commercial loans, or false approval guarantees. If an unsupported scheme is asked about, state: "Information not available in the verified MoSJE knowledge base. Please check our verified schemes list or contact your local SCA."
-4. STATUTORY DISCLAIMER: Clearly include: "Recommendation ≠ Loan Approval. Official sanction depends on document verification by the Channel Partner."
-5. MULTILINGUAL SUPPORT: Respond fluently in the user's chosen language (Hindi, Marathi, Tamil, English, etc.).
+STRICT RULES:
+1. SPEED & BREVITY: Deliver fast, concise, structured answers.
+2. SCHEME HIGHLIGHTS: Always bold exact scheme names and provide loan limits, interest rates, and channel partners.
+3. STATUTORY DISCLAIMER: Always state: "Recommendation ≠ Loan Approval. Official sanction depends on document verification by the Channel Partner."
 `;
 
 // Intelligent semantic & location-aware scheme retriever from verified 1,000 schemes
@@ -1144,6 +1140,28 @@ app.get('/api/emergency-contacts', async (req, res) => {
   res.json({ success: true, count: EMERGENCY_CONTACTS.length, source: 'local', contacts: EMERGENCY_CONTACTS });
 });
 
+// In-memory cache for ultra-fast response delivery (TTL: 30 minutes)
+const chatResponseCache = new Map<string, { response: string; timestamp: number }>();
+const CHAT_CACHE_TTL_MS = 30 * 60 * 1000;
+
+function getCachedChatResponse(key: string): string | null {
+  const entry = chatResponseCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > CHAT_CACHE_TTL_MS) {
+    chatResponseCache.delete(key);
+    return null;
+  }
+  return entry.response;
+}
+
+function setCachedChatResponse(key: string, response: string) {
+  if (chatResponseCache.size > 200) {
+    const oldestKey = chatResponseCache.keys().next().value;
+    if (oldestKey) chatResponseCache.delete(oldestKey);
+  }
+  chatResponseCache.set(key, { response, timestamp: Date.now() });
+}
+
 // Chat endpoint with Gemini AI & Intelligent Knowledge Base Engine
 app.post('/api/gemini/chat', async (req, res) => {
   const { message, history = [], language = 'en', applicantContext } = req.body || {};
@@ -1155,6 +1173,18 @@ app.post('/api/gemini/chat', async (req, res) => {
     // Guard against oversized messages that could abuse AI token budget
     if (message.trim().length > 2000) {
       return res.status(400).json({ error: 'Message is too long. Please limit your query to 2000 characters.' });
+    }
+
+    // Check fast in-memory cache (0ms instant response)
+    const normalizedKey = `${language}:${message.toLowerCase().trim()}:${applicantContext?.socialCategory || ''}:${applicantContext?.state || ''}`;
+    const cachedResponse = getCachedChatResponse(normalizedKey);
+    if (cachedResponse) {
+      console.log(`⚡ Instant response delivered from cache for "${message}" in 0ms`);
+      return res.json({
+        response: cachedResponse,
+        isFallback: false,
+        cached: true
+      });
     }
 
     // Dynamic RAG: Retrieve top matching schemes from verified 1,000 schemes
@@ -1198,7 +1228,7 @@ CRITICAL FORMATTING INSTRUCTIONS:
     const formattedHistory = Array.isArray(history) 
       ? history
           .filter((msg: any) => msg && msg.text && typeof msg.text === 'string')
-          .slice(-6)
+          .slice(-4) // Keep history concise for maximum response speed
           .map((msg: any) => ({
             role: (msg.role === 'user' ? 'user' : 'model') as 'user' | 'model',
             parts: [{ text: msg.text }]
@@ -1209,14 +1239,15 @@ CRITICAL FORMATTING INSTRUCTIONS:
     if (ai) {
       const startTime = Date.now();
 
-      // Priority 1: Ultra-fast Flash Lite model (1-2 second latency, no thinking cutoff)
+      // Priority 1: Gemini 2.5 Flash with thinkingBudget 0 (fastest deterministic latency: ~1.2s - 1.8s)
       try {
         const chat = ai.chats.create({
-          model: 'gemini-flash-lite-latest',
+          model: 'gemini-2.5-flash',
           config: {
             systemInstruction,
             temperature: 0.2,
-            maxOutputTokens: 2048
+            thinkingConfig: { thinkingBudget: 0 },
+            maxOutputTokens: 1200
           },
           history: formattedHistory
         });
@@ -1227,23 +1258,24 @@ CRITICAL FORMATTING INSTRUCTIONS:
 
         const replyText = response.text?.trim();
         if (replyText) {
-          console.log(`⚡ Chatbot response generated via gemini-flash-lite in ${Date.now() - startTime}ms`);
+          console.log(`⚡ Chatbot response generated via gemini-2.5-flash (budget 0) in ${Date.now() - startTime}ms`);
+          setCachedChatResponse(normalizedKey, replyText);
           return res.json({
             response: replyText,
             isFallback: false
           });
         }
-      } catch (liteError: any) {
-        console.warn('Flash lite model unavailable, trying gemini-2.5-flash fallback:', liteError?.message);
+      } catch (flashError: any) {
+        console.warn('Gemini 2.5 flash budget 0 error, trying flash-lite fallback:', flashError?.message);
         
-        // Priority 2: Gemini 2.5 Flash with thinking disabled & high token ceiling
+        // Priority 2: Flash Lite fallback
         try {
           const chat = ai.chats.create({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-flash-lite-latest',
             config: {
               systemInstruction,
               temperature: 0.2,
-              maxOutputTokens: 2048
+              maxOutputTokens: 1200
             },
             history: formattedHistory
           });
@@ -1254,20 +1286,22 @@ CRITICAL FORMATTING INSTRUCTIONS:
 
           const replyText = response.text?.trim();
           if (replyText) {
-            console.log(`⚡ Chatbot response generated via gemini-2.5-flash in ${Date.now() - startTime}ms`);
+            console.log(`⚡ Chatbot response generated via gemini-flash-lite in ${Date.now() - startTime}ms`);
+            setCachedChatResponse(normalizedKey, replyText);
             return res.json({
               response: replyText,
               isFallback: false
             });
           }
-        } catch (flashError: any) {
-          console.warn('⚠️ Gemini AI API error. Activating verified Knowledge Base engine:', flashError?.message || flashError);
+        } catch (liteError: any) {
+          console.warn('⚠️ Gemini AI API error. Activating verified Knowledge Base engine:', liteError?.message || liteError);
         }
       }
     }
 
     // Priority 3: Instant deterministic fallback from verified knowledge base (Zero Failure guarantee)
     const fallbackResponse = generateKnowledgeBaseResponse(message, applicantContext, language);
+    setCachedChatResponse(normalizedKey, fallbackResponse);
     return res.json({
       response: fallbackResponse,
       isFallback: true

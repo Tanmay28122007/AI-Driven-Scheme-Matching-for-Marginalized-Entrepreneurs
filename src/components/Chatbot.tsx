@@ -298,8 +298,9 @@ export function Chatbot({
           ))}
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-white border border-[#EBE8E0] rounded-2xl rounded-bl-sm p-3 shadow-sm">
-                <Loader2 className="w-5 h-5 animate-spin text-[#A85832]" />
+              <div className="bg-white border border-[#EBE8E0] rounded-2xl rounded-bl-sm p-3.5 shadow-sm flex items-center gap-2.5">
+                <Loader2 className="w-4 h-4 animate-spin text-[#A85832]" />
+                <span className="text-xs text-[#36453B] font-medium animate-pulse">Consulting 1,000 verified schemes...</span>
               </div>
             </div>
           )}
