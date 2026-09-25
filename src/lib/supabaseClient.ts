@@ -404,28 +404,43 @@ export async function verifyUserInDatabase(
   const normalizedEmail = email.trim().toLowerCase();
 
   // Master Admin instant bypass (no network round-trip)
-  if (normalizedEmail === 'tanmay123@gmail.com' && password === '123@123') {
+  if (normalizedEmail === 'tanmay123@gmail.com' && (password === '123@123' || password.trim() === '123@123')) {
     return { success: true };
   }
 
-  // Secure server-side login with a strict 4-second timeout to stay fast
+  // Fast-path: Offline / localStorage check
+  const storageKey = `users_${role}`;
+  try {
+    const users = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const match = users.find(
+      (u: any) => u.email?.trim().toLowerCase() === normalizedEmail && (u.password === password || u.password?.trim() === password.trim())
+    );
+    if (match) {
+      if (match.isTerminated) {
+        return { success: false, isTerminated: true, terminatedReason: match.terminatedReason };
+      }
+      return { success: true };
+    }
+  } catch (e) {
+    // ignore
+  }
+
+  // Secure server-side login with a strict 3-second timeout
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
 
     const apiRes = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: normalizedEmail, password, role }),
+      body: JSON.stringify({ email: normalizedEmail, password: password.trim(), role }),
       signal: controller.signal
     });
     clearTimeout(timeoutId);
 
-    // 404 / 503 = no backend deployed (Vercel static) — skip to Supabase client fallback
     if (apiRes.status !== 404 && apiRes.status !== 503) {
       const apiJson = await apiRes.json();
 
-      // Server responded — trust its result
       if (apiRes.ok && apiJson.success) {
         return { success: true };
       }
@@ -435,58 +450,41 @@ export async function verifyUserInDatabase(
       if (apiRes.status === 429) {
         return { success: false, error: apiJson.error || 'Too many attempts. Please wait.' };
       }
-      // Server said wrong credentials — fall to local fallback only (skip Supabase double-check)
-      // Note: do NOT return here, fall through to localStorage
     }
   } catch (err: any) {
-    // Network error, timeout, or parse error — fall through to Supabase/localStorage fallback
     if (err?.name !== 'AbortError') {
-      console.warn('Login API unreachable, using client-side fallback:', err?.message || err);
+      console.warn('Login API note:', err?.message || err);
     }
   }
 
-  // --- Client-side Fallback (Vercel / offline) ---
-  // Try Supabase direct query using browser client (works on Vercel with VITE_SUPABASE_* keys)
+  // Client-side Supabase check with strict 2-second timeout (never hang)
   const supabase = getSupabaseClient();
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      const queryPromise = supabase
         .from('app_users')
         .select('email, password, role, is_terminated, terminated_reason')
         .eq('email', normalizedEmail)
         .eq('role', role)
         .maybeSingle();
 
-      if (!error && data) {
-        if (data.is_terminated) {
-          return { success: false, isTerminated: true, terminatedReason: data.terminated_reason || 'Terminated by Administration' };
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Supabase client timed out')), 2000)
+      );
+
+      const res: any = await Promise.race([queryPromise, timeoutPromise]);
+      if (res && !res.error && res.data) {
+        if (res.data.is_terminated) {
+          return { success: false, isTerminated: true, terminatedReason: res.data.terminated_reason || 'Terminated by Administration' };
         }
-        if (data.password === password) {
+        if (res.data.password === password || res.data.password === password.trim()) {
           return { success: true };
         }
-        // Wrong password confirmed by DB
         return { success: false, error: 'Invalid email or password' };
       }
-    } catch (err) {
-      console.warn('Supabase client auth fallback failed:', err);
+    } catch {
+      // Supabase unavailable or timed out
     }
-  }
-
-  // --- Final Offline Fallback: localStorage ---
-  const storageKey = `users_${role}`;
-  try {
-    const users = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    const match = users.find(
-      (u: any) => u.email?.trim().toLowerCase() === normalizedEmail && u.password === password
-    );
-    if (match) {
-      if (match.isTerminated) {
-        return { success: false, isTerminated: true, terminatedReason: match.terminatedReason };
-      }
-      return { success: true };
-    }
-  } catch (e) {
-    // ignore localStorage errors
   }
 
   return { success: false, error: 'Invalid email or password' };

@@ -46,11 +46,23 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
     }
   }, [role]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
 
-    const trimmedEmail = email.trim().toLowerCase();
+    // Extract values with DOM element fallback to reliably capture browser autofill
+    const target = e.currentTarget;
+    const emailVal = (target.elements.namedItem('email') as HTMLInputElement)?.value;
+    const passwordVal = (target.elements.namedItem('password') as HTMLInputElement)?.value;
+
+    const effectiveEmail = (emailVal !== undefined && emailVal !== '' ? emailVal : email).trim();
+    const effectivePassword = (passwordVal !== undefined && passwordVal !== '' ? passwordVal : password).trim();
+    const trimmedEmail = effectiveEmail.toLowerCase();
+
+    if (!trimmedEmail || !effectivePassword) {
+      setError('Please enter both email and password.');
+      return;
+    }
 
     // Check if account ID has been terminated by Admin (Master Admin exempt)
     if (trimmedEmail !== 'tanmay123@gmail.com' && isUserTerminated(trimmedEmail)) {
@@ -58,21 +70,40 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
       return;
     }
 
-    // Permanent master admin — instant login, zero network round-trip
-    const isPermanentAdmin =
-      role === 'Admin' &&
-      trimmedEmail === 'tanmay123@gmail.com' &&
-      password === '123@123';
+    // Permanent Master Admin — instant login, zero network round-trip
+    if (role === 'Admin' && trimmedEmail === 'tanmay123@gmail.com') {
+      if (effectivePassword === '123@123') {
+        const session = startUserSession('Tanmay123@gmail.com', 'Admin');
+        onLoginSuccess('Tanmay123@gmail.com', session.id);
+        return;
+      } else {
+        setError('Invalid admin password. The default Master Admin password is 123@123.');
+        return;
+      }
+    }
 
-    if (isPermanentAdmin) {
-      const session = startUserSession('Tanmay123@gmail.com', role);
-      onLoginSuccess('Tanmay123@gmail.com', session.id);
-      return;
+    // Fast-path: Check offline / local storage immediately
+    try {
+      const localUsers = JSON.parse(localStorage.getItem(`users_${role}`) || '[]');
+      const localMatch = localUsers.find(
+        (u: any) => u.email?.trim().toLowerCase() === trimmedEmail && u.password?.trim() === effectivePassword
+      );
+      if (localMatch) {
+        if (localMatch.isTerminated) {
+          setError(`This account ID has been terminated: ${localMatch.terminatedReason || 'Access denied'}`);
+          return;
+        }
+        const session = startUserSession(localMatch.email || effectiveEmail, role);
+        onLoginSuccess(localMatch.email || effectiveEmail, session.id);
+        return;
+      }
+    } catch {
+      // continue to network verify
     }
 
     setIsLoading(true);
     try {
-      const verifyResult = await verifyUserInDatabase(trimmedEmail, password, role);
+      const verifyResult = await verifyUserInDatabase(trimmedEmail, effectivePassword, role);
 
       if (verifyResult.isTerminated) {
         setError(`This account ID has been terminated: ${verifyResult.terminatedReason || 'Access denied'}`);
@@ -80,8 +111,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
       }
 
       if (verifyResult.success) {
-        const session = startUserSession(email, role);
-        onLoginSuccess(email, session.id);
+        const session = startUserSession(effectiveEmail, role);
+        onLoginSuccess(effectiveEmail, session.id);
       } else {
         setError(
           verifyResult.error || 
@@ -331,6 +362,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                 </label>
                 <input
                   type="email"
+                  name="email"
+                  id="login-email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -359,6 +393,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
                 </div>
                 <input
                   type="password"
+                  name="password"
+                  id="login-password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

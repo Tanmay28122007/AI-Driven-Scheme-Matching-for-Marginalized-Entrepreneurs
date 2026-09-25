@@ -950,7 +950,7 @@ app.post('/api/auth/login', async (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   // Master Admin bypass
-  if (normalizedEmail === 'tanmay123@gmail.com' && password === '123@123') {
+  if (normalizedEmail === 'tanmay123@gmail.com' && (password === '123@123' || password?.trim() === '123@123')) {
     resetRateLimit(ip);
     return res.json({
       success: true,
@@ -965,12 +965,18 @@ app.post('/api/auth/login', async (req, res) => {
   const supabase = getSupabaseServerClient();
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      const queryPromise = supabase
         .from('app_users')
         .select('id, email, name, password, role, is_terminated, terminated_reason')
         .eq('email', normalizedEmail)
         .eq('role', role || 'Applicant')
         .maybeSingle();
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Supabase login query timed out')), 2500)
+      );
+
+      const { data, error }: any = await Promise.race([queryPromise, timeoutPromise]);
 
       if (!error && data) {
         if (data.is_terminated) {
