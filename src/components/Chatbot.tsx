@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Bot, Loader2, LogIn, ArrowRight } from 'lucide-react';
 import { getTimeGreeting, getApplicantFirstName } from '../utils/greetingHelper';
+import { generateKnowledgeBaseResponse } from '../services/knowledgeBase';
 
 interface Message {
   id: string;
@@ -164,7 +165,7 @@ export function Chatbot({
       });
 
       if (!response.ok) {
-        throw new Error('Failed to send message');
+        throw new Error(`Chat API responded with status ${response.status}`);
       }
 
       const data = await response.json();
@@ -172,18 +173,20 @@ export function Chatbot({
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'model',
-        text: data.response,
+        text: data.response || generateKnowledgeBaseResponse(userMessage.text),
       };
 
       setMessages((prev) => [...prev, botMessage]);
     } catch (error) {
-      console.error('Chat error:', error);
-      const errorMessage: Message = {
+      console.warn('Chat API offline/failed, delivering verified MoSJE knowledge base response:', error);
+      // Zero-failure fallback: deliver high-quality instant answer directly from local database
+      const fallbackText = generateKnowledgeBaseResponse(userMessage.text);
+      const botMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'model',
-        text: 'Sorry, I am having trouble connecting right now. Please try again later.',
+        text: fallbackText,
       };
-      setMessages((prev) => [...prev, errorMessage]);
+      setMessages((prev) => [...prev, botMessage]);
     } finally {
       setIsLoading(false);
     }
