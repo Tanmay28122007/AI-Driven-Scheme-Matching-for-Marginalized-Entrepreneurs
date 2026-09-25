@@ -264,27 +264,46 @@ export async function saveApplicantProfileToDatabase(
  */
 export async function getApplicantProfileFromDatabase(email: string): Promise<any | null> {
   const normalizedEmail = email.trim().toLowerCase();
-  const supabase = getSupabaseClient();
 
+  // Fast-path: Check local cache first (0ms instantaneous return)
+  const local = localStorage.getItem('onboarding_' + normalizedEmail);
+  if (local) {
+    try {
+      return JSON.parse(local);
+    } catch {
+      // ignore
+    }
+  }
+
+  const supabase = getSupabaseClient();
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      const queryPromise = supabase
         .from('applicant_profiles')
         .select('profile_data')
         .eq('user_email', normalizedEmail)
         .maybeSingle();
 
-      if (!error && data?.profile_data) {
-        return data.profile_data;
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Supabase client profile query timed out')), 1000)
+      );
+
+      const res: any = await Promise.race([queryPromise, timeoutPromise]);
+      if (res && !res.error && res.data?.profile_data) {
+        // Cache locally for instant future sign ins
+        try {
+          localStorage.setItem('onboarding_' + normalizedEmail, JSON.stringify(res.data.profile_data));
+        } catch {
+          // ignore
+        }
+        return res.data.profile_data;
       }
     } catch (err) {
       console.warn('Failed to get applicant profile from Supabase:', err);
     }
   }
 
-  // Local fallback
-  const local = localStorage.getItem('onboarding_' + normalizedEmail);
-  return local ? JSON.parse(local) : null;
+  return null;
 }
 
 /**
@@ -405,6 +424,11 @@ export async function verifyUserInDatabase(
 
   // Master Admin instant bypass (no network round-trip)
   if (normalizedEmail === 'tanmay123@gmail.com' && (password === '123@123' || password.trim() === '123@123')) {
+    return { success: true };
+  }
+
+  // Demo Applicant instant bypass (no network round-trip)
+  if (normalizedEmail === 'applicant@demo.in' && (password === 'demo@123' || password.trim() === 'demo@123' || password === 'demo123')) {
     return { success: true };
   }
 

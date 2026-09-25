@@ -1003,6 +1003,20 @@ app.post('/api/auth/login', async (req, res) => {
     });
   }
 
+  // Demo Applicant instant bypass
+  if (normalizedEmail === 'applicant@demo.in' && (password === 'demo@123' || password?.trim() === 'demo@123' || password === 'demo123')) {
+    resetRateLimit(ip);
+    return res.json({
+      success: true,
+      sessionId: `sess_applicant_${Date.now()}_demo`,
+      user: {
+        email: 'applicant@demo.in',
+        name: 'Ramesh Kumar (Demo)',
+        role: 'Applicant'
+      }
+    });
+  }
+
   const supabase = getSupabaseServerClient();
   if (supabase) {
     try {

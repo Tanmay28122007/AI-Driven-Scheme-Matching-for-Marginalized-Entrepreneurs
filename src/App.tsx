@@ -269,11 +269,31 @@ export function App() {
     sessId?: string, 
     targetView: ViewState = 'scheme-recommendations'
   ) => {
-    setLoggedInEmail(email);
+    const cleanEmail = email.trim().toLowerCase();
+    setLoggedInEmail(cleanEmail);
     setUserRole('Applicant');
     if (sessId) setActiveSessionId(sessId);
+
+    // Fast-path: check local onboarding cache first for 0ms instantaneous view transition
+    const savedData = localStorage.getItem('onboarding_' + cleanEmail);
+    if (savedData) {
+      try {
+        setApplicantData(JSON.parse(savedData));
+      } catch (_) {}
+      setCurrentView(targetView);
+
+      // Asynchronously refresh/sync with database in the background without blocking the UI
+      getApplicantProfileFromDatabase(cleanEmail).then(remoteProfile => {
+        if (remoteProfile) {
+          setApplicantData(remoteProfile);
+        }
+      }).catch(() => {});
+      return;
+    }
+
+    // If no local data, fetch from database
     try {
-      const profile = await getApplicantProfileFromDatabase(email);
+      const profile = await getApplicantProfileFromDatabase(cleanEmail);
       if (profile) {
         setApplicantData(profile);
         setCurrentView(targetView);
@@ -282,18 +302,11 @@ export function App() {
     } catch (e) {
       console.warn('Could not load profile from Supabase:', e);
     }
-    const savedData = localStorage.getItem('onboarding_' + email);
-    if (savedData) {
-      try {
-        setApplicantData(JSON.parse(savedData));
-      } catch (_) {}
+
+    if (targetView === 'schemes-directory' || targetView === 'channel-partners' || targetView === 'emergency-contacts') {
       setCurrentView(targetView);
     } else {
-      if (targetView === 'schemes-directory' || targetView === 'channel-partners') {
-        setCurrentView(targetView);
-      } else {
-        setCurrentView('onboarding-applicant');
-      }
+      setCurrentView('onboarding-applicant');
     }
   };
 
@@ -502,17 +515,8 @@ export function App() {
               role="Applicant" 
               onBack={() => setCurrentView('home')} 
               onNavigateRegister={() => setCurrentView('register-applicant')}
-              onLoginSuccess={async (email, sessId) => {
-                setLoggedInEmail(email);
-                setUserRole('Applicant');
-                if (sessId) setActiveSessionId(sessId);
-                try {
-                  const profile = await getApplicantProfileFromDatabase(email);
-                  if (profile) setApplicantData(profile);
-                } catch (e) {
-                  console.warn('Could not load profile from Supabase:', e);
-                }
-                setCurrentView('finance-lounge');
+              onLoginSuccess={(email, sessId) => {
+                handleApplicantLogin(email, sessId, 'finance-lounge');
               }} 
             />
           );
