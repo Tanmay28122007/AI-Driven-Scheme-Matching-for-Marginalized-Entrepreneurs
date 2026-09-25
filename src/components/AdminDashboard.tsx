@@ -2034,7 +2034,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       : 'text-[#5A6B5F] hover:text-emerald-700'
                   }`}
                 >
-                  {t('admin_partners_official', 'Verified MoSJE')} (47)
+                  {t('admin_partners_official', 'Verified MoSJE')} ({CHANNEL_PARTNERS.length})
                 </button>
                 <button
                   type="button"

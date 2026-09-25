@@ -69,6 +69,7 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
 
   const [selectedState, setSelectedState] = useState<string>(matchedState);
   const [selectedType, setSelectedType] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedSchemeId, setSelectedSchemeId] = useState<string>(initialScheme?.id || 'All');
   const [selectedDataset, setSelectedDataset] = useState<'all' | 'official' | 'demo'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -81,6 +82,7 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
   const handleResetFilters = () => {
     setSelectedState('All');
     setSelectedType('All');
+    setSelectedCategory('All');
     setSelectedSchemeId('All');
     setSelectedDataset('all');
     setSearchQuery('');
@@ -121,11 +123,18 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
       // 3. Partner Type filter (normalizing NBFC_MFI and NBFC-MFI)
       const matchType = selectedType === 'All' || normalizePartnerType(p.type) === normalizePartnerType(selectedType);
 
-      // 4. Scheme filter
+      // 4. Social Category / Beneficiary filter
+      const pCats = (p.categories || []).map((c: string) => c.toLowerCase());
+      const matchCategory = selectedCategory === 'All' ||
+        pCats.includes(selectedCategory.toLowerCase()) ||
+        pCats.includes('general') ||
+        pCats.includes('all');
+
+      // 5. Scheme filter
       const pSchemes = p.supportedSchemes || p.schemeIds || [];
       const matchScheme = selectedSchemeId === 'All' || pSchemes.includes(selectedSchemeId);
 
-      // 5. Search query
+      // 6. Search query
       const query = searchQuery.trim().toLowerCase();
       const matchQuery = !query || 
         p.name.toLowerCase().includes(query) ||
@@ -133,9 +142,9 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
         p.district.toLowerCase().includes(query) ||
         p.nodalOfficer.toLowerCase().includes(query);
 
-      return matchState && matchType && matchScheme && matchQuery;
+      return matchState && matchType && matchCategory && matchScheme && matchQuery;
     });
-  }, [selectedDataset, selectedState, selectedType, selectedSchemeId, searchQuery]);
+  }, [selectedDataset, selectedState, selectedType, selectedCategory, selectedSchemeId, searchQuery]);
 
   // Deterministic routing results when scheme and applicant profile are active
   const routingResults = useMemo<RoutedPartnerResult[]>(() => {
@@ -202,6 +211,14 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
     );
   };
 
+  // Set sample demonstration point (Delhi NCR)
+  const handleSetDemoLocationDelhi = () => {
+    setLocationError('');
+    setUserLocation({ lat: 28.6139, lng: 77.2090 });
+    setUserLocationLabel('Demo Point: Connaught Place, New Delhi (28.61, 77.21)');
+    setSelectedState('Delhi');
+  };
+
   // Set sample demonstration point (Jaipur)
   const handleSetDemoLocationJaipur = () => {
     setLocationError('');
@@ -216,6 +233,22 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
     setUserLocation({ lat: 19.0760, lng: 72.8777 });
     setUserLocationLabel('Demo Point: Mumbai, Maharashtra (19.08, 72.88)');
     setSelectedState('Maharashtra');
+  };
+
+  // Set sample demonstration point (Lucknow)
+  const handleSetDemoLocationLucknow = () => {
+    setLocationError('');
+    setUserLocation({ lat: 26.8467, lng: 80.9462 });
+    setUserLocationLabel('Demo Point: Lucknow, Uttar Pradesh (26.85, 80.95)');
+    setSelectedState('Uttar Pradesh');
+  };
+
+  // Set sample demonstration point (Bengaluru)
+  const handleSetDemoLocationBengaluru = () => {
+    setLocationError('');
+    setUserLocation({ lat: 12.9716, lng: 77.5946 });
+    setUserLocationLabel('Demo Point: Bengaluru, Karnataka (12.97, 77.59)');
+    setSelectedState('Karnataka');
   };
 
   const handleClearLocation = () => {
@@ -378,10 +411,18 @@ Generated on: ${new Date().toLocaleString('en-IN')}
 
             <button
               type="button"
+              onClick={handleSetDemoLocationDelhi}
+              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-blue-50 text-[#0A2540] hover:text-blue-700 font-bold border border-slate-200 hover:border-blue-300 transition-colors cursor-pointer"
+            >
+              <span>Demo: Delhi NCR (28.61, 77.21)</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleSetDemoLocationJaipur}
               className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-orange-50 text-[#0A2540] hover:text-orange-700 font-bold border border-slate-200 hover:border-orange-300 transition-colors cursor-pointer"
             >
-              <span>Demo Point: Jaipur (26.91, 75.79)</span>
+              <span>Demo: Jaipur (26.91, 75.79)</span>
             </button>
 
             <button
@@ -389,7 +430,23 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               onClick={handleSetDemoLocationMumbai}
               className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-emerald-50 text-[#0A2540] hover:text-emerald-700 font-bold border border-slate-200 hover:border-emerald-300 transition-colors cursor-pointer"
             >
-              <span>Demo Point: Mumbai (19.08, 72.88)</span>
+              <span>Demo: Mumbai (19.08, 72.88)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSetDemoLocationLucknow}
+              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-amber-50 text-[#0A2540] hover:text-amber-700 font-bold border border-slate-200 hover:border-amber-300 transition-colors cursor-pointer"
+            >
+              <span>Demo: Lucknow (26.85, 80.95)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSetDemoLocationBengaluru}
+              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-purple-50 text-[#0A2540] hover:text-purple-700 font-bold border border-slate-200 hover:border-purple-300 transition-colors cursor-pointer"
+            >
+              <span>Demo: Bengaluru (12.97, 77.59)</span>
             </button>
 
             {userLocation && (
@@ -451,7 +508,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                No centers found for state <strong>"{selectedState}"</strong>. Displaying all 47 verified government centers across India on the Google Map.
+                No centers found for current filter criteria. Displaying all {CHANNEL_PARTNERS.length} verified government centers across India on the Google Map.
               </span>
             </div>
             <button
@@ -459,7 +516,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               onClick={handleResetFilters}
               className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-1.5 rounded-xl cursor-pointer transition-colors shadow-xs"
             >
-              Show All 47 Centers
+              Show All {CHANNEL_PARTNERS.length} Centers
             </button>
           </div>
         )}
@@ -477,7 +534,7 @@ Generated on: ${new Date().toLocaleString('en-IN')}
 
       {/* Filter Toolbar */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-xs space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           {/* Search Box */}
           <div className="relative lg:col-span-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
@@ -518,6 +575,25 @@ Generated on: ${new Date().toLocaleString('en-IN')}
             </select>
           </div>
 
+          {/* Beneficiary Category Filter */}
+          <div>
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white font-semibold text-[#0A2540] focus:ring-2 focus:ring-orange-500 cursor-pointer"
+            >
+              <option value="All">{t('label_all_categories', 'All Social Categories')}</option>
+              <option value="SC">Scheduled Castes (SC)</option>
+              <option value="ST">Scheduled Tribes (ST)</option>
+              <option value="OBC">Other Backward Classes (OBC)</option>
+              <option value="Divyangjan">Divyangjan (PwD)</option>
+              <option value="SafaiKaramchari">Safai Karamchari / Waste Picker</option>
+              <option value="Women">Women Entrepreneurs</option>
+              <option value="Minority">Minority Communities</option>
+              <option value="General">General / All EWS</option>
+            </select>
+          </div>
+
           {/* Scheme Filter */}
           <div>
             <select
@@ -539,9 +615,9 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               onChange={(e) => setSelectedDataset(e.target.value as any)}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-orange-300 bg-orange-50/50 font-bold text-orange-950 focus:ring-2 focus:ring-orange-500 cursor-pointer"
             >
-              <option value="all">{t('pm_all_records', 'All Datasets (Official + Demo)')}</option>
-              <option value="official">{t('pm_official_network', 'Government Verified Only (47)')}</option>
-              <option value="demo">{t('pm_demo_records', 'Fictional Demo Only (20)')}</option>
+              <option value="all">{t('pm_all_records', `All Datasets (${ALL_PARTNERS.length})`)}</option>
+              <option value="official">{t('pm_official_network', `Government Verified Only (${CHANNEL_PARTNERS.length})`)}</option>
+              <option value="demo">{t('pm_demo_records', `Fictional Demo Only (${DEMO_PARTNERS.length})`)}</option>
             </select>
           </div>
         </div>
@@ -607,6 +683,19 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                       <p className="text-xs text-slate-600 line-clamp-2">
                         {partner.address}
                       </p>
+
+                      {partner.categories && partner.categories.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                          {partner.categories.map((cat) => (
+                            <span
+                              key={cat}
+                              className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200"
+                            >
+                              {cat}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Status badge */}
@@ -744,6 +833,20 @@ Generated on: ${new Date().toLocaleString('en-IN')}
                 <p className="text-xs text-slate-600 font-medium">
                   {activePartner.statusNote}
                 </p>
+
+                {activePartner.categories && activePartner.categories.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Eligible Categories:</span>
+                    {activePartner.categories.map((cat) => (
+                      <span
+                        key={cat}
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200"
+                      >
+                        {cat}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Status & Governance Metrics */}
