@@ -14,8 +14,15 @@ dotenv.config();
 
 const app = express();
 
-// --- Universal CORS & Preflight Handler for Vercel & Multi-Domain Hosting ---
+// Disable Express fingerprinting header
+app.disable('x-powered-by');
+
+// --- Universal Security Headers, CORS & Preflight Handler ---
 app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Role, X-Admin-Email, X-Requested-With');
@@ -25,17 +32,21 @@ app.use((req, res, next) => {
   next();
 });
 
-
-// Standard JSON parser
+// Standard JSON parser with safe payload limits
 app.use(express.json({ limit: '2mb' }));
 
 // Allow larger payloads only for document analysis (base64 file upload)
 app.use('/api/gemini/analyze-document', express.json({ limit: '10mb' }));
 
-// --- In-Memory Rate Limiter (Brute-Force Protection) ---
+// --- In-Memory Rate Limiter (Brute-Force & Abuse Protection) ---
 const loginAttempts = new Map<string, { count: number; firstAttemptAt: number }>();
+const registerAttempts = new Map<string, { count: number; firstAttemptAt: number }>();
+const aiAttempts = new Map<string, { count: number; firstAttemptAt: number }>();
+
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const RATE_LIMIT_MAX_ATTEMPTS = 10;
+const AI_WINDOW_MS = 60 * 1000; // 1 minute
+const AI_MAX_ATTEMPTS_PER_MIN = 45;
 
 function checkRateLimit(ip: string): { blocked: boolean; remainingMs?: number } {
   const now = Date.now();
@@ -58,6 +69,36 @@ function checkRateLimit(ip: string): { blocked: boolean; remainingMs?: number } 
 
 function resetRateLimit(ip: string) {
   loginAttempts.delete(ip);
+}
+
+function checkRegisterRateLimit(ip: string): { blocked: boolean; remainingMs?: number } {
+  const now = Date.now();
+  const entry = registerAttempts.get(ip);
+  if (!entry) {
+    registerAttempts.set(ip, { count: 1, firstAttemptAt: now });
+    return { blocked: false };
+  }
+  if (now - entry.firstAttemptAt > RATE_LIMIT_WINDOW_MS) {
+    registerAttempts.set(ip, { count: 1, firstAttemptAt: now });
+    return { blocked: false };
+  }
+  entry.count += 1;
+  if (entry.count > 10) {
+    const remainingMs = RATE_LIMIT_WINDOW_MS - (now - entry.firstAttemptAt);
+    return { blocked: true, remainingMs };
+  }
+  return { blocked: false };
+}
+
+function checkAiRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = aiAttempts.get(ip);
+  if (!entry || now - entry.firstAttemptAt > AI_WINDOW_MS) {
+    aiAttempts.set(ip, { count: 1, firstAttemptAt: now });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > AI_MAX_ATTEMPTS_PER_MIN;
 }
 
 // --- Supabase Server Client ---
@@ -521,10 +562,10 @@ app.post('/api/partners/route', (req, res) => {
   try {
     const { applicantLocation, applicantState, applicantCategory, selectedScheme, dataset, weights } = req.body;
 
-    if (!applicantState || !applicantCategory) {
+    if (!applicantState || !applicantCategory || typeof applicantState !== 'string' || typeof applicantCategory !== 'string' || applicantState.length > 100 || applicantCategory.length > 50) {
       return res.status(400).json({
         success: false,
-        error: 'Missing mandatory applicant state or category for candidate routing'
+        error: 'Missing or invalid mandatory applicant state or category for candidate routing'
       });
     }
 
@@ -1034,23 +1075,35 @@ app.post('/api/auth/login', async (req, res) => {
 
 // Secure Server-side User Registration
 app.post('/api/auth/register', async (req, res) => {
+  const ip = (req.headers['x-forwarded-for'] as string || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  const regCheck = checkRegisterRateLimit(ip);
+  if (regCheck.blocked) {
+    const waitMin = Math.ceil((regCheck.remainingMs || 0) / 60000);
+    return res.status(429).json({
+      success: false,
+      error: `Too many registration attempts from this IP. Please try again in ${waitMin} minute(s).`
+    });
+  }
+
   const { email, password, name, role } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ success: false, error: 'Email and password are required' });
   }
 
-  if (typeof name === 'string' && name.trim().length > 80) {
-    return res.status(400).json({ success: false, error: 'Name must not exceed 80 characters.' });
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (typeof email !== 'string' || !emailRegex.test(email.trim()) || email.trim().length > 254) {
+    return res.status(400).json({ success: false, error: 'Please provide a valid email address.' });
   }
-  if (typeof email === 'string' && email.trim().length > 254) {
-    return res.status(400).json({ success: false, error: 'Email address is too long.' });
+
+  if (typeof name === 'string' && (name.trim().length < 2 || name.trim().length > 80)) {
+    return res.status(400).json({ success: false, error: 'Name must be between 2 and 80 characters.' });
   }
-  if (typeof password !== 'string' || password.length < 6) {
-    return res.status(400).json({ success: false, error: 'Password must be at least 6 characters.' });
+  if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
+    return res.status(400).json({ success: false, error: 'Password must be between 6 and 128 characters.' });
   }
-  if (password.length > 128) {
-    return res.status(400).json({ success: false, error: 'Password must not exceed 128 characters.' });
-  }
+
+  const allowedRoles = ['Applicant', 'Admin'];
+  const assignedRole = role && allowedRoles.includes(role) ? role : 'Applicant';
 
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -1145,6 +1198,13 @@ function setCachedChatResponse(key: string, response: string) {
 
 // Chat endpoint with Gemini AI & Intelligent Knowledge Base Engine
 app.post('/api/gemini/chat', async (req, res) => {
+  const ip = (req.headers['x-forwarded-for'] as string || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  if (checkAiRateLimit(ip)) {
+    return res.status(429).json({
+      error: 'Too many AI requests. Please slow down and try again in a few moments.'
+    });
+  }
+
   const { message, history = [], language = 'en', applicantContext } = req.body || {};
 
   try {
