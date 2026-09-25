@@ -24,10 +24,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
   const [forgotResult, setForgotResult] = useState<{ type: 'success' | 'error' | 'admin'; message: string; password?: string } | null>(null);
   const [forgotLoading, setForgotLoading] = useState(false);
 
-  // Permanently seed Master Admin and Demo Applicant in localStorage
+  // Permanently seed Master Admin in localStorage
   React.useEffect(() => {
     restoreUser('Tanmay123@gmail.com');
-    restoreUser('applicant@demo.in');
 
     if (role === 'Admin') {
       const storageKey = 'users_Admin';
@@ -44,38 +43,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
           isPermanent: true
         });
         localStorage.setItem(storageKey, JSON.stringify(existingUsers));
-      }
-    } else {
-      const storageKey = 'users_Applicant';
-      const existingUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      const hasDemoUser = existingUsers.some(
-        (u: any) => u.email?.trim().toLowerCase() === 'applicant@demo.in'
-      );
-      if (!hasDemoUser) {
-        existingUsers.push({
-          name: 'Ramesh Kumar',
-          email: 'applicant@demo.in',
-          password: 'demo@123',
-          role: 'Applicant',
-          isPermanent: true
-        });
-        localStorage.setItem(storageKey, JSON.stringify(existingUsers));
-      }
-      if (!localStorage.getItem('onboarding_applicant@demo.in')) {
-        const demoProfile = {
-          fullName: 'Ramesh Kumar',
-          gender: 'Male',
-          age: 29,
-          socialCategory: 'SC',
-          locationState: 'Rajasthan',
-          locationDistrict: 'Jaipur',
-          annualFamilyIncome: 180000,
-          projectCost: 300000,
-          businessType: 'Manufacturing',
-          preferredTenureYears: 5,
-          applicantCategory: 'SC'
-        };
-        localStorage.setItem('onboarding_applicant@demo.in', JSON.stringify(demoProfile));
       }
     }
   }, [role]);
@@ -112,18 +79,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
         return;
       } else {
         setError('Invalid admin password. The default Master Admin password is 123@123.');
-        return;
-      }
-    }
-
-    // Demo Applicant — instant 0ms login, zero network round-trip
-    if (role === 'Applicant' && trimmedEmail === 'applicant@demo.in') {
-      if (effectivePassword === 'demo@123' || effectivePassword === 'demo123') {
-        const session = startUserSession('applicant@demo.in', 'Applicant');
-        onLoginSuccess('applicant@demo.in', session.id);
-        return;
-      } else {
-        setError('Invalid demo password. The default demo password is demo@123.');
         return;
       }
     }
@@ -271,55 +226,30 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess, onBack, on
           </p>
         </div>
 
-        {/* ── 1-CLICK INSTANT LOGIN BANNERS ── */}
-        {!showForgotPanel && (
-          role === 'Admin' ? (
-            <div 
-              onClick={() => {
-                const session = startUserSession('Tanmay123@gmail.com', 'Admin');
-                onLoginSuccess('Tanmay123@gmail.com', session.id);
-              }}
-              className="mb-6 relative z-10 bg-emerald-50/60 border border-emerald-200/80 hover:border-emerald-600/60 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-all shadow-xs cursor-pointer group hover:scale-[1.01]"
-              title="Click for instant 1-click access"
-            >
-              <div className="text-[#36453B] leading-tight">
-                <span className="font-bold block flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  {t('login_master_admin', 'Permanent Master Admin')}
-                </span>
-                <span className="text-[#467A63] font-mono font-semibold">Tanmay123@gmail.com</span>
-              </div>
-              <button
-                type="button"
-                className="px-3 py-1.5 bg-[#36453B] group-hover:bg-[#2A362E] text-white rounded-lg font-bold text-[11px] transition-all group-hover:scale-105 active:scale-95 shrink-0 shadow-xs flex items-center gap-1"
-              >
-                ⚡ 1-Click Login
-              </button>
+        {/* ── 1-CLICK INSTANT LOGIN BANNER (Admin only) ── */}
+        {!showForgotPanel && role === 'Admin' && (
+          <div 
+            onClick={() => {
+              const session = startUserSession('Tanmay123@gmail.com', 'Admin');
+              onLoginSuccess('Tanmay123@gmail.com', session.id);
+            }}
+            className="mb-6 relative z-10 bg-emerald-50/60 border border-emerald-200/80 hover:border-emerald-600/60 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-all shadow-xs cursor-pointer group hover:scale-[1.01]"
+            title="Click for instant 1-click access"
+          >
+            <div className="text-[#36453B] leading-tight">
+              <span className="font-bold block flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                {t('login_master_admin', 'Permanent Master Admin')}
+              </span>
+              <span className="text-[#467A63] font-mono font-semibold">Tanmay123@gmail.com</span>
             </div>
-          ) : (
-            <div 
-              onClick={() => {
-                const session = startUserSession('applicant@demo.in', 'Applicant');
-                onLoginSuccess('applicant@demo.in', session.id);
-              }}
-              className="mb-6 relative z-10 bg-amber-50/60 border border-amber-200/80 hover:border-amber-600/60 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-all shadow-xs cursor-pointer group hover:scale-[1.01]"
-              title="Click for instant demo applicant access"
+            <button
+              type="button"
+              className="px-3 py-1.5 bg-[#36453B] group-hover:bg-[#2A362E] text-white rounded-lg font-bold text-[11px] transition-all group-hover:scale-105 active:scale-95 shrink-0 shadow-xs flex items-center gap-1"
             >
-              <div className="text-[#36453B] leading-tight">
-                <span className="font-bold block flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                  Demo Applicant (Pre-loaded)
-                </span>
-                <span className="text-[#A26229] font-mono font-semibold">applicant@demo.in</span>
-              </div>
-              <button
-                type="button"
-                className="px-3 py-1.5 bg-[#36453B] group-hover:bg-[#2A362E] text-white rounded-lg font-bold text-[11px] transition-all group-hover:scale-105 active:scale-95 shrink-0 shadow-xs flex items-center gap-1"
-              >
-                ⚡ 1-Click Login
-              </button>
-            </div>
-          )
+              ⚡ 1-Click Login
+            </button>
+          </div>
         )}
 
         {/* ── FORGOT PASSWORD PANEL ── */}
