@@ -397,7 +397,7 @@ export async function registerUserInDatabase(user: {
       email: normalizedEmail,
       name: user.name,
       password: user.password,
-      role: user.role,
+      role: user.role === 'Admin' ? 'Applicant' : (user.role || 'Applicant'),
       is_permanent: false,
       is_terminated: false,
       updated_at: new Date().toISOString()

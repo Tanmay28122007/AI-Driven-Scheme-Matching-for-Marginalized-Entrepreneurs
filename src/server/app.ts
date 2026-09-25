@@ -705,7 +705,17 @@ app.get('/api/supabase/status', async (_req, res) => {
 });
 
 // Supabase Dataset Transfer Trigger
-app.post('/api/supabase/transfer', async (_req, res) => {
+app.post('/api/supabase/transfer', async (req, res) => {
+  const adminRole = req.headers['x-admin-role'];
+  const adminEmail = req.headers['x-admin-email'];
+
+  if (adminRole !== 'Admin' && (!adminEmail || !String(adminEmail).toLowerCase().includes('admin'))) {
+    return res.status(403).json({
+      success: false,
+      error: 'Unauthorized. Dataset transfer requires Admin privileges.'
+    });
+  }
+
   const supabase = getSupabaseServerClient();
   if (!supabase) {
     return res.status(400).json({
@@ -896,6 +906,8 @@ app.post('/api/auth/login', async (req, res) => {
             device_info: req.headers['user-agent'] || 'Web Client'
           });
 
+          resetRateLimit(ip);
+
           return res.json({
             success: true,
             sessionId: sessId,
@@ -957,8 +969,8 @@ app.post('/api/auth/register', async (req, res) => {
     return res.status(400).json({ success: false, error: 'Password must be between 6 and 128 characters.' });
   }
 
-  const allowedRoles = ['Applicant', 'Admin'];
-  const assignedRole = role && allowedRoles.includes(role) ? role : 'Applicant';
+  // Public self-registration is strictly restricted to the Applicant role
+  const assignedRole = 'Applicant';
 
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -983,7 +995,7 @@ app.post('/api/auth/register', async (req, res) => {
         email: normalizedEmail,
         name: name || normalizedEmail.split('@')[0],
         password: password,
-        role: role || 'Applicant',
+        role: assignedRole,
         is_permanent: false,
         is_terminated: false,
         updated_at: new Date().toISOString()

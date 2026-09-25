@@ -14,8 +14,9 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
       (req.headers['x-vercel-matched-path'] as string) || 
       (req.headers['x-forwarded-uri'] as string);
 
+    const queryString = req.url && req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
     if (matchedPath && matchedPath.startsWith('/api')) {
-      req.url = matchedPath;
+      req.url = matchedPath.includes('?') ? matchedPath : `${matchedPath}${queryString}`;
     } else if (req.url && !req.url.startsWith('/api')) {
       req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
     }

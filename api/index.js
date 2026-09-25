@@ -127727,7 +127727,15 @@ app.get("/api/supabase/status", async (_req, res) => {
     });
   }
 });
-app.post("/api/supabase/transfer", async (_req, res) => {
+app.post("/api/supabase/transfer", async (req, res) => {
+  const adminRole = req.headers["x-admin-role"];
+  const adminEmail = req.headers["x-admin-email"];
+  if (adminRole !== "Admin" && (!adminEmail || !String(adminEmail).toLowerCase().includes("admin"))) {
+    return res.status(403).json({
+      success: false,
+      error: "Unauthorized. Dataset transfer requires Admin privileges."
+    });
+  }
   const supabase = getSupabaseServerClient();
   if (!supabase) {
     return res.status(400).json({
@@ -127889,6 +127897,7 @@ app.post("/api/auth/login", async (req, res) => {
             status: "active",
             device_info: req.headers["user-agent"] || "Web Client"
           });
+          resetRateLimit(ip);
           return res.json({
             success: true,
             sessionId: sessId,
@@ -127941,8 +127950,7 @@ app.post("/api/auth/register", async (req, res) => {
   if (typeof password !== "string" || password.length < 6 || password.length > 128) {
     return res.status(400).json({ success: false, error: "Password must be between 6 and 128 characters." });
   }
-  const allowedRoles = ["Applicant", "Admin"];
-  const assignedRole = role && allowedRoles.includes(role) ? role : "Applicant";
+  const assignedRole = "Applicant";
   const normalizedEmail = email.trim().toLowerCase();
   if (normalizedEmail === "tanmay123@gmail.com") {
     return res.status(403).json({ success: false, error: "Super Administrator account cannot be registered or overwritten." });
@@ -127958,7 +127966,7 @@ app.post("/api/auth/register", async (req, res) => {
         email: normalizedEmail,
         name: name || normalizedEmail.split("@")[0],
         password,
-        role: role || "Applicant",
+        role: assignedRole,
         is_permanent: false,
         is_terminated: false,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -128224,8 +128232,9 @@ var app_default = app;
 function handler(req, res) {
   try {
     const matchedPath = req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"] || req.headers["x-forwarded-uri"];
+    const queryString = req.url && req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
     if (matchedPath && matchedPath.startsWith("/api")) {
-      req.url = matchedPath;
+      req.url = matchedPath.includes("?") ? matchedPath : `${matchedPath}${queryString}`;
     } else if (req.url && !req.url.startsWith("/api")) {
       req.url = `/api${req.url.startsWith("/") ? "" : "/"}${req.url}`;
     }
