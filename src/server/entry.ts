@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import app from '../src/server/app';
+import app from './app';
 
 /**
  * Vercel Serverless Function entrypoint.
