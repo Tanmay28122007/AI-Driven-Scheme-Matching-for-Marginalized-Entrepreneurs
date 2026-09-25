@@ -193,18 +193,23 @@ assert(
 
 // 7. PARTNER DATASET INTEGRITY
 console.log('\n--- 7. Testing Channel Partner Integrity ---');
-assert(CHANNEL_PARTNERS.length === 148, `Official channel partners count is exactly 148 (found ${CHANNEL_PARTNERS.length})`);
+assert(CHANNEL_PARTNERS.length === 176, `Official channel partners count is exactly 176 (found ${CHANNEL_PARTNERS.length})`);
 assert(DEMO_PARTNERS.length === 20, `Demo channel partners count is exactly 20`);
-assert(ALL_PARTNERS.length === 168, `Combined channel partners count is exactly 168 (found ${ALL_PARTNERS.length})`);
+assert(ALL_PARTNERS.length === 196, `Combined channel partners count is exactly 196 (found ${ALL_PARTNERS.length})`);
 
 const delhiCount = CHANNEL_PARTNERS.filter(p => p.state.toLowerCase() === 'delhi').length;
 const rajCount = CHANNEL_PARTNERS.filter(p => p.state.toLowerCase() === 'rajasthan').length;
 const mhCount = CHANNEL_PARTNERS.filter(p => p.state.toLowerCase() === 'maharashtra').length;
 const upCount = CHANNEL_PARTNERS.filter(p => p.state.toLowerCase() === 'uttar pradesh').length;
+const tgCount = CHANNEL_PARTNERS.filter(p => p.state.toLowerCase() === 'telangana').length;
+const hydCount = CHANNEL_PARTNERS.filter(p => p.state.toLowerCase() === 'telangana' && (p.city.toLowerCase() === 'hyderabad' || p.city.toLowerCase() === 'secunderabad')).length;
+
 assert(delhiCount >= 20, `Delhi has >= 20 channel partners (found ${delhiCount})`);
 assert(rajCount >= 20, `Rajasthan has >= 20 channel partners (found ${rajCount})`);
 assert(mhCount >= 20, `Maharashtra has >= 20 channel partners (found ${mhCount})`);
 assert(upCount >= 20, `Uttar Pradesh has >= 20 channel partners (found ${upCount})`);
+assert(tgCount >= 20, `Telangana has >= 20 channel partners (found ${tgCount})`);
+assert(hydCount >= 20, `Hyderabad & Secunderabad has >= 20 channel partners (found ${hydCount})`);
 
 console.log('\n========================================================');
 console.log(`📊 TEST RESULTS: ${passCount} PASSED, ${failCount} FAILED`);

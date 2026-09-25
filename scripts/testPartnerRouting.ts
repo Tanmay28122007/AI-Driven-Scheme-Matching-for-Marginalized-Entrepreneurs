@@ -20,14 +20,16 @@ console.log('======================================================\n');
 
 // 1. DATASET INTEGRITY
 console.log('--- 1. Dataset Integrity & Partner Counts ---');
-assert(CHANNEL_PARTNERS.length === 148, `Official channel partners count must be 148 (found ${CHANNEL_PARTNERS.length})`);
+assert(CHANNEL_PARTNERS.length === 176, `Official channel partners count must be 176 (found ${CHANNEL_PARTNERS.length})`);
 assert(DEMO_PARTNERS.length === 20, `Fictional demo partners count must be 20 (found ${DEMO_PARTNERS.length})`);
-assert(ALL_PARTNERS.length === 168, `Combined channel partners count must be 168 (148 official + 20 demo) (found ${ALL_PARTNERS.length})`);
+assert(ALL_PARTNERS.length === 196, `Combined channel partners count must be 196 (176 official + 20 demo) (found ${ALL_PARTNERS.length})`);
 
 const delhiPartners = ALL_PARTNERS.filter(p => p.state.toLowerCase() === 'delhi');
 assert(delhiPartners.length >= 20, `Delhi has >= 20 partners (found ${delhiPartners.length})`);
 const rajPartners = ALL_PARTNERS.filter(p => p.state.toLowerCase() === 'rajasthan');
 assert(rajPartners.length >= 20, `Rajasthan has >= 20 partners (found ${rajPartners.length})`);
+const tgPartners = ALL_PARTNERS.filter(p => p.state.toLowerCase() === 'telangana');
+assert(tgPartners.length >= 20, `Telangana has >= 20 partners (found ${tgPartners.length})`);
 
 // Verify all official partners have statusVerified: true and isDemo: false / undefined
 const allOfficialVerified = CHANNEL_PARTNERS.every(p => p.statusVerified === true && p.isDemo !== true);

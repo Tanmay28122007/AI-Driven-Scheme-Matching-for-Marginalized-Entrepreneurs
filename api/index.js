@@ -124866,6 +124866,1070 @@ var init_partnersData = __esm({
         "status": "AVAILABLE",
         "fundUtilization": 56,
         "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-tgscfdc-abids",
+        "name": "Telangana SC Co-operative Development Corporation - Hyderabad District Office",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0905\u0928\u0941\u0938\u0942\u091A\u093F\u0924 \u091C\u093E\u0924\u093F \u0938\u0939\u0915\u093E\u0930\u0940 \u0935\u093F\u0915\u093E\u0938 \u0928\u093F\u0917\u092E - \u0939\u0948\u0926\u0930\u093E\u092C\u093E\u0926 \u091C\u093F\u0932\u093E \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "4th Floor, Collectorate Complex, Chirag Ali Lane, Abids, Hyderabad",
+        "pincode": "500001",
+        "contactPhone": "+91 40 2320 2855",
+        "email": "ed-hyd@tssccdc.telangana.gov.in",
+        "nodalOfficer": "Smt. K. Saritha (Executive Director)",
+        "supportedSchemes": [
+          "nsfdc-term-loan",
+          "nsfdc-mahila-samriddhi",
+          "nskfdc-swachhta-udyami"
+        ],
+        "supportedAgencies": [
+          "NSFDC",
+          "NSKFDC",
+          "MoSJE"
+        ],
+        "lat": 17.3912,
+        "lng": 78.4735,
+        "statusVerified": true,
+        "statusNote": "District-level concessional sanctioning center for Scheduled Caste entrepreneurs.",
+        "onlinePortalUrl": "https://tssccdc.telangana.gov.in",
+        "categories": [
+          "SC",
+          "SafaiKaramchari",
+          "Women"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 48,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-tricor",
+        "name": "Telangana Girijan Co-operative Finance Corp. (TRICOR) - Tribal Enterprise Apex Desk",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0917\u093F\u0930\u093F\u0902\u091C\u0928 \u0938\u0939\u0915\u093E\u0930\u0940 \u0935\u093F\u0924\u094D\u0924 \u0928\u093F\u0917\u092E (\u091F\u094D\u0930\u093E\u0907\u0915\u094B\u0930) - \u092E\u0941\u0916\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "DSS Bhavan, 1st Floor, Masab Tank, Hyderabad",
+        "pincode": "500028",
+        "contactPhone": "+91 40 2339 9672",
+        "email": "md-tricor@telangana.gov.in",
+        "nodalOfficer": "Dr. E. Naveen Nicholas (Managing Director)",
+        "supportedSchemes": [
+          "nsfdc-term-loan",
+          "pm-vishwakarma",
+          "stand-up-india-scheme"
+        ],
+        "supportedAgencies": [
+          "NSTFDC",
+          "MoSJE",
+          "MoTA"
+        ],
+        "lat": 17.3986,
+        "lng": 78.4526,
+        "statusVerified": true,
+        "statusNote": "Apex statutory channelizer for Scheduled Tribe micro-enterprises and agro-processing units.",
+        "onlinePortalUrl": "https://tricor.telangana.gov.in",
+        "categories": [
+          "ST",
+          "Women"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 52,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-tsmfc",
+        "name": "Telangana State Minorities Finance Corporation (TSMFC) - Apex Nodal Centre",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0930\u093E\u091C\u094D\u092F \u0905\u0932\u094D\u092A\u0938\u0902\u0916\u094D\u092F\u0915 \u0935\u093F\u0924\u094D\u0924 \u0928\u093F\u0917\u092E - \u092E\u0941\u0916\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Haj House, 5th Floor, Opp. Public Gardens, Nampally, Hyderabad",
+        "pincode": "500001",
+        "contactPhone": "+91 40 2324 4501",
+        "email": "vc-tsmfc@telangana.gov.in",
+        "nodalOfficer": "Shri Mohd. Abdul Waheed (General Manager)",
+        "supportedSchemes": [
+          "nbcfdc-general-term-loan",
+          "stand-up-india-scheme",
+          "pmmy-mudra-shishu"
+        ],
+        "supportedAgencies": [
+          "NMDFC",
+          "MoSJE"
+        ],
+        "lat": 17.3948,
+        "lng": 78.4682,
+        "statusVerified": true,
+        "statusNote": "Concessional loans, transport vehicle subsidies, and artisan finance for minorities.",
+        "onlinePortalUrl": "https://tsmfc.telangana.gov.in",
+        "categories": [
+          "Minority",
+          "Women",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 44,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-tvcc-pwd",
+        "name": "Telangana Vikalangula Co-operative Corporation (TVCC) - Divyangjan Enterprise Hub",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0926\u093F\u0935\u094D\u092F\u093E\u0902\u0917 \u0938\u0939\u0915\u093E\u0930\u0940 \u0928\u093F\u0917\u092E - \u092E\u0941\u0916\u094D\u092F \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Vikalangula Bhavan, Malakpet Gunj, Malakpet, Hyderabad",
+        "pincode": "500036",
+        "contactPhone": "+91 40 2455 3110",
+        "email": "ed-tvcc@telangana.gov.in",
+        "nodalOfficer": "Smt. P. Vanaja (Deputy Director - Credit)",
+        "supportedSchemes": [
+          "nhfdc-divyangjan-term",
+          "pm-vishwakarma"
+        ],
+        "supportedAgencies": [
+          "NHFDC",
+          "NDFDC",
+          "MoSJE"
+        ],
+        "lat": 17.3752,
+        "lng": 78.5021,
+        "statusVerified": true,
+        "statusNote": "Dedicated apex center for assistive technology loans, motorized tricycle grants, and PwD business setup.",
+        "onlinePortalUrl": "https://wdsc.telangana.gov.in",
+        "categories": [
+          "Divyangjan",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 39,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-safaikaramchari",
+        "name": "Telangana State Safai Karamcharis & Sanitation Workers Credit Cell",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0938\u092B\u093E\u0908 \u0915\u0930\u094D\u092E\u091A\u093E\u0930\u0940 \u090F\u0935\u0902 \u0938\u094D\u0935\u091A\u094D\u091B\u0924\u093E \u0915\u093E\u0930\u094D\u092F\u0915\u0930\u094D\u0924\u093E \u0935\u093F\u0924\u094D\u0924 \u092A\u094D\u0930\u0915\u094B\u0937\u094D\u0920",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Directorate of Municipal Administration, AC Guards, Masab Tank, Hyderabad",
+        "pincode": "500004",
+        "contactPhone": "+91 40 2330 1888",
+        "email": "sanitation-credit@telangana.gov.in",
+        "nodalOfficer": "Shri M. Ramesh (Nodal Officer - Rehabilitation)",
+        "supportedSchemes": [
+          "nskfdc-swachhta-udyami",
+          "nskfdc-sanitation-mechanization"
+        ],
+        "supportedAgencies": [
+          "NSKFDC",
+          "MoSJE"
+        ],
+        "lat": 17.4012,
+        "lng": 78.4554,
+        "statusVerified": true,
+        "statusNote": "Sanitation enterprise loans, desludging vehicle financing, and waste management grants.",
+        "onlinePortalUrl": "https://cdma.cgg.gov.in",
+        "categories": [
+          "SafaiKaramchari",
+          "SC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 42,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-women-somajiguda",
+        "name": "Telangana Women's Cooperative Finance Corporation Ltd. (Mahila Nidhi)",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u092E\u0939\u093F\u0932\u093E \u0938\u0939\u0915\u093E\u0930\u0940 \u0935\u093F\u0924\u094D\u0924 \u0928\u093F\u0917\u092E (\u092E\u0939\u093F\u0932\u093E \u0928\u093F\u0927\u093F)",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Parishrama Bhavan, 4th Floor, Basheerbagh / Somajiguda, Hyderabad",
+        "pincode": "500004",
+        "contactPhone": "+91 40 2323 1555",
+        "email": "streenidhi@telangana.gov.in",
+        "nodalOfficer": "Smt. G. Sumathi (Chief General Manager)",
+        "supportedSchemes": [
+          "nbcfdc-new-swarnima",
+          "nsfdc-mahila-samriddhi",
+          "stand-up-india-scheme"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NBCFDC",
+          "SERP"
+        ],
+        "lat": 17.4025,
+        "lng": 78.4746,
+        "statusVerified": true,
+        "statusNote": "Fast-track micro-credit and working capital loans for women self-help group entrepreneurs.",
+        "onlinePortalUrl": "https://streenidhi.telangana.gov.in",
+        "categories": [
+          "Women",
+          "OBC",
+          "SC",
+          "ST"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 55,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-tgobcfdc-khairatabad",
+        "name": "Telangana Backward Classes Co-operative Finance Corp. - Regional Operations",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u092A\u093F\u091B\u0921\u093C\u093E \u0935\u0930\u094D\u0917 \u0938\u0939\u0915\u093E\u0930\u0940 \u0935\u093F\u0924\u094D\u0924 \u0928\u093F\u0917\u092E - \u0915\u094D\u0937\u0947\u0924\u094D\u0930\u0940\u092F \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Samkshema Bhavan, 3rd Floor, Masab Tank / Khairatabad, Hyderabad",
+        "pincode": "500028",
+        "contactPhone": "+91 40 2337 4522",
+        "email": "gm-credit@tgbcfc.cgg.gov.in",
+        "nodalOfficer": "Shri V. Srinivas Goud (General Manager)",
+        "supportedSchemes": [
+          "nbcfdc-general-term-loan",
+          "nbcfdc-new-swarnima",
+          "pm-vishwakarma"
+        ],
+        "supportedAgencies": [
+          "NBCFDC",
+          "MoSJE"
+        ],
+        "lat": 17.3995,
+        "lng": 78.4518,
+        "statusVerified": true,
+        "statusNote": "Subsidized capital loans for backward class traditional artisans, trades, and micro-enterprises.",
+        "onlinePortalUrl": "https://tgbcfc.cgg.gov.in",
+        "categories": [
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 50,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-tg-tsic-sanathnagar",
+        "name": "Telangana State Industrial Infrastructure Corp. (TGIIC) - MSME Facilitation Cell",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0930\u093E\u091C\u094D\u092F \u0914\u0926\u094D\u092F\u094B\u0917\u093F\u0915 \u0905\u0935\u0938\u0902\u0930\u091A\u0928\u093E \u0928\u093F\u0917\u092E - \u090F\u092E\u090F\u0938\u090F\u092E\u0908 \u0938\u0947\u0932",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Parisrama Bhavan, Fateh Maidan Road, Basheerbagh, Hyderabad",
+        "pincode": "500004",
+        "contactPhone": "+91 40 2323 7380",
+        "email": "msme@tgiic.telangana.gov.in",
+        "nodalOfficer": "Shri K. Prabhakar (Zonal Manager)",
+        "supportedSchemes": [
+          "stand-up-india-scheme",
+          "pmmy-mudra-kishore-tarun"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "MSME"
+        ],
+        "lat": 17.4031,
+        "lng": 78.4751,
+        "statusVerified": true,
+        "statusNote": "Industrial land allocation, shed allotment, and capital subsidy nodal facilitation for SC/ST units.",
+        "onlinePortalUrl": "https://tgiic.telangana.gov.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Women",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 46,
+        "overdueBlocked": false
+      },
+      {
+        "id": "rrb-tg-tgb-charminar",
+        "name": "Telangana Grameena Bank (TGB) - Charminar Old City Priority Lending Branch",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0917\u094D\u0930\u093E\u092E\u0940\u0923 \u092C\u0948\u0902\u0915 - \u091A\u093E\u0930\u092E\u0940\u0928\u093E\u0930 \u0936\u093E\u0916\u093E",
+        "typeName": "Regional Rural Bank (RRB)",
+        "type": "RRB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Door No. 22-7-269, Near Purani Haveli, Charminar, Hyderabad",
+        "pincode": "500002",
+        "contactPhone": "+91 40 2452 7811",
+        "email": "bm.charminar@tgbhyd.in",
+        "nodalOfficer": "Shri Syed Farooq Ahmed (Chief Branch Manager)",
+        "supportedSchemes": [
+          "pmmy-mudra-shishu",
+          "pm-vishwakarma",
+          "nbcfdc-general-term-loan"
+        ],
+        "supportedAgencies": [
+          "NABARD",
+          "NBCFDC",
+          "MoSJE"
+        ],
+        "lat": 17.3616,
+        "lng": 78.4747,
+        "statusVerified": true,
+        "statusNote": "Micro-credit for Old City artisans, pearl traders, lac bangle makers, and zardozi units.",
+        "onlinePortalUrl": "https://telanganagrameenabank.org",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Minority"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 54,
+        "overdueBlocked": false
+      },
+      {
+        "id": "rrb-tg-tgb-secunderabad",
+        "name": "Telangana Grameena Bank (TGB) - Secunderabad MG Road Branch",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0917\u094D\u0930\u093E\u092E\u0940\u0923 \u092C\u0948\u0902\u0915 - \u0938\u093F\u0915\u0902\u0926\u0930\u093E\u092C\u093E\u0926 \u0936\u093E\u0916\u093E",
+        "typeName": "Regional Rural Bank (RRB)",
+        "type": "RRB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Secunderabad",
+        "address": "120/A MG Road, Near Ranigunj Cross Road, Secunderabad",
+        "pincode": "500003",
+        "contactPhone": "+91 40 2771 4980",
+        "email": "bm.secunderabad@tgbhyd.in",
+        "nodalOfficer": "Smt. M. Anuradha (Senior Branch Manager)",
+        "supportedSchemes": [
+          "pmmy-mudra-kishore-tarun",
+          "pm-svanidhi-scheme",
+          "nsfdc-term-loan"
+        ],
+        "supportedAgencies": [
+          "NABARD",
+          "MoSJE"
+        ],
+        "lat": 17.4399,
+        "lng": 78.4983,
+        "statusVerified": true,
+        "statusNote": "Retail trade, transport operators, and small vendor credit sanction desk.",
+        "onlinePortalUrl": "https://telanganagrameenabank.org",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 49,
+        "overdueBlocked": false
+      },
+      {
+        "id": "rrb-tg-apgvb-warangal",
+        "name": "Andhra Pradesh Grameena Vikas Bank (APGVB) - Head Office & Regional Credit Hub",
+        "nameHi": "\u0906\u0902\u0927\u094D\u0930 \u092A\u094D\u0930\u0926\u0947\u0936 \u0917\u094D\u0930\u093E\u092E\u0940\u0923 \u0935\u093F\u0915\u093E\u0938 \u092C\u0948\u0902\u0915 (\u090F\u092A\u0940\u091C\u0940\u0935\u0940\u092C\u0940) - \u092A\u094D\u0930\u0927\u093E\u0928 \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F, \u0935\u093E\u0930\u0902\u0917\u0932",
+        "typeName": "Regional Rural Bank (RRB)",
+        "type": "RRB",
+        "state": "Telangana",
+        "district": "Warangal",
+        "city": "Warangal",
+        "address": "H.No. 2-5-8/1, Near Ambedkar Statue, Nakkalagutta, Hanamkonda, Warangal",
+        "pincode": "506001",
+        "contactPhone": "+91 870 257 7760",
+        "email": "priority@apgvbank.in",
+        "nodalOfficer": "Shri K. Sateesh Kumar (General Manager - Credit)",
+        "supportedSchemes": [
+          "nsfdc-term-loan",
+          "nbcfdc-general-term-loan",
+          "pmmy-mudra-kishore-tarun"
+        ],
+        "supportedAgencies": [
+          "NABARD",
+          "NSFDC",
+          "NBCFDC"
+        ],
+        "lat": 17.9784,
+        "lng": 79.5941,
+        "statusVerified": true,
+        "statusNote": "Northern Telangana flagship regional rural credit provider across 8 districts.",
+        "onlinePortalUrl": "https://apgvbank.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Women"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 51,
+        "overdueBlocked": false
+      },
+      {
+        "id": "rrb-tg-apgvb-hyderabad",
+        "name": "Andhra Pradesh Grameena Vikas Bank (APGVB) - Capital Liaison & Social Lending Desk",
+        "nameHi": "\u0906\u0902\u0927\u094D\u0930 \u092A\u094D\u0930\u0926\u0947\u0936 \u0917\u094D\u0930\u093E\u092E\u0940\u0923 \u0935\u093F\u0915\u093E\u0938 \u092C\u0948\u0902\u0915 - \u0939\u0948\u0926\u0930\u093E\u092C\u093E\u0926 \u0938\u0902\u092A\u0930\u094D\u0915 \u0936\u093E\u0916\u093E",
+        "typeName": "Regional Rural Bank (RRB)",
+        "type": "RRB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Street No. 3, Himayatnagar, Hyderabad",
+        "pincode": "500029",
+        "contactPhone": "+91 40 2766 8452",
+        "email": "hyd.liaison@apgvbank.in",
+        "nodalOfficer": "Shri P. Venkataiah (Deputy General Manager)",
+        "supportedSchemes": [
+          "stand-up-india-scheme",
+          "pmmy-mudra-shishu",
+          "pm-vishwakarma"
+        ],
+        "supportedAgencies": [
+          "NABARD",
+          "MoSJE"
+        ],
+        "lat": 17.4042,
+        "lng": 78.4891,
+        "statusVerified": true,
+        "statusNote": "State capital coordinating branch for concessional government guarantee schemes.",
+        "onlinePortalUrl": "https://apgvbank.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 47,
+        "overdueBlocked": false
+      },
+      {
+        "id": "rrb-tg-tgb-nizamabad",
+        "name": "Telangana Grameena Bank (TGB) - North Telangana Zonal Credit Desk",
+        "nameHi": "\u0924\u0947\u0932\u0902\u0917\u093E\u0928\u093E \u0917\u094D\u0930\u093E\u092E\u0940\u0923 \u092C\u0948\u0902\u0915 - \u0928\u093F\u091C\u093E\u092E\u093E\u092C\u093E\u0926 \u0906\u0902\u091A\u0932\u093F\u0915 \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "Regional Rural Bank (RRB)",
+        "type": "RRB",
+        "state": "Telangana",
+        "district": "Nizamabad",
+        "city": "Nizamabad",
+        "address": "Khaleelwadi, Subhash Nagar, Nizamabad",
+        "pincode": "503001",
+        "contactPhone": "+91 8462 224 810",
+        "email": "zm.nizamabad@tgbhyd.in",
+        "nodalOfficer": "Shri T. Lingamurthy (Zonal Manager)",
+        "supportedSchemes": [
+          "pm-vishwakarma",
+          "nbcfdc-general-term-loan",
+          "nsfdc-term-loan"
+        ],
+        "supportedAgencies": [
+          "NABARD",
+          "MoSJE"
+        ],
+        "lat": 18.6725,
+        "lng": 78.0941,
+        "statusVerified": true,
+        "statusNote": "Turmeric processing, beedi workers alternative employment, and agro-credit.",
+        "onlinePortalUrl": "https://telanganagrameenabank.org",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 45,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-sbi-banjara",
+        "name": "State Bank of India (SBI) - Specialized SME Credit Center (SMECCC) Banjara Hills",
+        "nameHi": "\u092D\u093E\u0930\u0924\u0940\u092F \u0938\u094D\u091F\u0947\u091F \u092C\u0948\u0902\u0915 (\u090F\u0938\u092C\u0940\u0906\u0908) - \u090F\u0938\u090F\u092E\u0908 \u090B\u0923 \u0915\u0947\u0902\u0926\u094D\u0930, \u092C\u0902\u091C\u093E\u0930\u093E \u0939\u093F\u0932\u094D\u0938",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Road No. 12, NBT Nagar, Banjara Hills, Hyderabad",
+        "pincode": "500034",
+        "contactPhone": "+91 40 2338 5210",
+        "email": "smeccc.banjara@sbi.co.in",
+        "nodalOfficer": "Shri N. Sreenivasa Rao (Assistant General Manager)",
+        "supportedSchemes": [
+          "stand-up-india-scheme",
+          "pmmy-mudra-kishore-tarun",
+          "pm-vishwakarma"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "SIDBI",
+          "MoF"
+        ],
+        "lat": 17.4156,
+        "lng": 78.4354,
+        "statusVerified": true,
+        "statusNote": "Dedicated high-capacity SME appraisal and sanction hub for tech, healthcare, and manufacturing start-ups.",
+        "onlinePortalUrl": "https://bank.sbi",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Women",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 56,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-canara-abids",
+        "name": "Canara Bank - Specialized MSME & Priority Sector Center Abids",
+        "nameHi": "\u0915\u0947\u0928\u0930\u093E \u092C\u0948\u0902\u0915 - \u090F\u092E\u090F\u0938\u090F\u092E\u0908 \u090F\u0935\u0902 \u092A\u094D\u0930\u093E\u0925\u092E\u093F\u0915\u0924\u093E \u0915\u094D\u0937\u0947\u0924\u094D\u0930 \u0915\u0947\u0902\u0926\u094D\u0930, \u0906\u092C\u093F\u0921\u094D\u0938",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "5-9-234, M.G. Road, Abids, Hyderabad",
+        "pincode": "500001",
+        "contactPhone": "+91 40 2343 8622",
+        "email": "cb0248@canarabank.com",
+        "nodalOfficer": "Smt. B. Padmavathi (Divisional Manager)",
+        "supportedSchemes": [
+          "pm-vishwakarma",
+          "stand-up-india-scheme",
+          "pmmy-mudra-shishu"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "MoMSME"
+        ],
+        "lat": 17.3897,
+        "lng": 78.4764,
+        "statusVerified": true,
+        "statusNote": "Specialized priority sector desk processing PM Vishwakarma and Stand-Up India files.",
+        "onlinePortalUrl": "https://canarabank.com",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Women"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 49,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-union-saifabad",
+        "name": "Union Bank of India - Nodal Social Inclusion & Priority Lending Center",
+        "nameHi": "\u092F\u0942\u0928\u093F\u092F\u0928 \u092C\u0948\u0902\u0915 \u0911\u092B \u0907\u0902\u0921\u093F\u092F\u093E - \u0938\u093E\u092E\u093E\u091C\u093F\u0915 \u0938\u092E\u093E\u0935\u0947\u0936\u0928 \u090F\u0935\u0902 \u092A\u094D\u0930\u093E\u0925\u092E\u093F\u0915\u0924\u093E \u090B\u0923 \u0915\u0947\u0902\u0926\u094D\u0930",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Andhra Bank Building, 5-9-11, Dr. Pattabhi Bhavan, Saifabad, Hyderabad",
+        "pincode": "500004",
+        "contactPhone": "+91 40 2346 8800",
+        "email": "fgmo.hyderabad@unionbankofindia.bank",
+        "nodalOfficer": "Shri G. V. Subrahmanyam (Field General Manager)",
+        "supportedSchemes": [
+          "nsfdc-term-loan",
+          "nbcfdc-general-term-loan",
+          "stand-up-india-scheme"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NSFDC",
+          "NBCFDC"
+        ],
+        "lat": 17.4055,
+        "lng": 78.4688,
+        "statusVerified": true,
+        "statusNote": "Apex zonal desk for unified social justice corporation refinancing in Telangana.",
+        "onlinePortalUrl": "https://unionbankofindia.co.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Divyangjan",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 53,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-bob-surabhi",
+        "name": "Bank of Baroda - Hyderabad Zonal MSME Credit Hub",
+        "nameHi": "\u092C\u0948\u0902\u0915 \u0911\u092B \u092C\u0921\u093C\u094C\u0926\u093E - \u0939\u0948\u0926\u0930\u093E\u092C\u093E\u0926 \u0906\u0902\u091A\u0932\u093F\u0915 \u090F\u092E\u090F\u0938\u090F\u092E\u0908 \u0915\u0947\u0902\u0926\u094D\u0930",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Surabhi Arcade, 3rd Floor, Bank Street, Koti, Hyderabad",
+        "pincode": "500095",
+        "contactPhone": "+91 40 2475 9931",
+        "email": "msme.hyderabad@bankofbaroda.com",
+        "nodalOfficer": "Shri R. Anjaneyulu (Chief Manager)",
+        "supportedSchemes": [
+          "pmmy-mudra-kishore-tarun",
+          "pm-svanidhi-scheme",
+          "stand-up-india-scheme"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "MoF"
+        ],
+        "lat": 17.3862,
+        "lng": 78.4831,
+        "statusVerified": true,
+        "statusNote": "Central commercial district hub dedicated to fast-tracked micro-enterprise sanctions.",
+        "onlinePortalUrl": "https://bankofbaroda.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 47,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-pnb-himayatnagar",
+        "name": "Punjab National Bank (PNB) - Hyderabad Circle Office & Marginalized Enterprise Desk",
+        "nameHi": "\u092A\u0902\u091C\u093E\u092C \u0928\u0947\u0936\u0928\u0932 \u092C\u0948\u0902\u0915 (\u092A\u0940\u090F\u0928\u092C\u0940) - \u092E\u0902\u0921\u0932 \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F, \u0939\u093F\u092E\u093E\u092F\u0924\u0928\u0917\u0930",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "PNB House, 3-6-289, Himayatnagar, Hyderabad",
+        "pincode": "500029",
+        "contactPhone": "+91 40 2322 0451",
+        "email": "cohyd@pnb.co.in",
+        "nodalOfficer": "Shri A. K. Sharma (Circle Head)",
+        "supportedSchemes": [
+          "pm-vishwakarma",
+          "stand-up-india-scheme",
+          "nsfdc-mahila-samriddhi"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NSFDC"
+        ],
+        "lat": 17.4019,
+        "lng": 78.4883,
+        "statusVerified": true,
+        "statusNote": "Fast-track processing for SC/ST and women entrepreneurs under Stand-Up India.",
+        "onlinePortalUrl": "https://pnbindia.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Women"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 52,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-iob-basheerbagh",
+        "name": "Indian Overseas Bank (IOB) - Regional Priority Lending Desk",
+        "nameHi": "\u0907\u0902\u0921\u093F\u092F\u0928 \u0913\u0935\u0930\u0938\u0940\u091C \u092C\u0948\u0902\u0915 - \u0915\u094D\u0937\u0947\u0924\u094D\u0930\u0940\u092F \u092A\u094D\u0930\u093E\u0925\u092E\u093F\u0915\u0924\u093E \u090B\u0923 \u0915\u0947\u0902\u0926\u094D\u0930",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "7-1-618/A, Mahesh Nagar, Ameerpet / Basheerbagh, Hyderabad",
+        "pincode": "500029",
+        "contactPhone": "+91 40 2323 4811",
+        "email": "hyderabadro@iobnet.co.in",
+        "nodalOfficer": "Smt. C. Jayasree (Senior Regional Manager)",
+        "supportedSchemes": [
+          "pmmy-mudra-shishu",
+          "nhfdc-divyangjan-term",
+          "pm-svanidhi-scheme"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NHFDC"
+        ],
+        "lat": 17.4374,
+        "lng": 78.4482,
+        "statusVerified": true,
+        "statusNote": "Street vendor micro-loans, artisan working capital, and Divyangjan business loans.",
+        "onlinePortalUrl": "https://iob.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 44,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-indian-lakdikapul",
+        "name": "Indian Bank - Zonal MSME Development Center",
+        "nameHi": "\u0907\u0902\u0921\u093F\u092F\u0928 \u092C\u0948\u0902\u0915 - \u091C\u094B\u0928\u0932 \u090F\u092E\u090F\u0938\u090F\u092E\u0908 \u0935\u093F\u0915\u093E\u0938 \u0915\u0947\u0902\u0926\u094D\u0930",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "5-9-161, Liberty Plaza, Himayatnagar / Basheerbagh, Hyderabad",
+        "pincode": "500029",
+        "contactPhone": "+91 40 2322 1762",
+        "email": "zohyderabad@indianbank.co.in",
+        "nodalOfficer": "Shri M. Venkataramana (Zonal Manager)",
+        "supportedSchemes": [
+          "pm-vishwakarma",
+          "nbcfdc-general-term-loan",
+          "stand-up-india-scheme"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NBCFDC"
+        ],
+        "lat": 17.4045,
+        "lng": 78.4812,
+        "statusVerified": true,
+        "statusNote": "Artisan tool-kit finance and backward class enterprise sanction unit.",
+        "onlinePortalUrl": "https://indianbank.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 50,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-tg-ubi-warangal",
+        "name": "Union Bank of India - Warangal Rural & MSME Hub",
+        "nameHi": "\u092F\u0942\u0928\u093F\u092F\u0928 \u092C\u0948\u0902\u0915 \u0911\u092B \u0907\u0902\u0921\u093F\u092F\u093E - \u0935\u093E\u0930\u0902\u0917\u0932 \u090F\u092E\u090F\u0938\u090F\u092E\u0908 \u0915\u0947\u0902\u0926\u094D\u0930",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Telangana",
+        "district": "Warangal",
+        "city": "Warangal",
+        "address": "H.No. 8-11-89, J.P.N. Road, Mandi Bazar, Warangal",
+        "pincode": "506002",
+        "contactPhone": "+91 870 242 5611",
+        "email": "ro.warangal@unionbankofindia.bank",
+        "nodalOfficer": "Shri K. Sudhakar (Regional Manager)",
+        "supportedSchemes": [
+          "nsfdc-term-loan",
+          "pm-vishwakarma",
+          "pmmy-mudra-kishore-tarun"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NSFDC"
+        ],
+        "lat": 17.9689,
+        "lng": 79.6012,
+        "statusVerified": true,
+        "statusNote": "Handloom weaver, brass artisan, and rural micro-enterprise lending.",
+        "onlinePortalUrl": "https://unionbankofindia.co.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 48,
+        "overdueBlocked": false
+      },
+      {
+        "id": "mfi-tg-asmitha-himayatnagar",
+        "name": "Asmitha Microfin Ltd. - Central Telangana Operations Hub",
+        "nameHi": "\u0905\u0938\u094D\u092E\u093F\u0924\u093E \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093F\u0928 \u0932\u093F\u092E\u093F\u091F\u0947\u0921 - \u0915\u0947\u0902\u0926\u094D\u0930\u0940\u092F \u092A\u0930\u093F\u091A\u093E\u0932\u0928 \u0915\u093E\u0930\u094D\u092F\u093E\u0932\u092F",
+        "typeName": "NBFC-MFI (Microfinance)",
+        "type": "NBFC-MFI",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Plot 14, Gagan Mahal Road, Domalguda, Himayatnagar, Hyderabad",
+        "pincode": "500029",
+        "contactPhone": "+91 40 2767 8990",
+        "email": "info@asmithamicrofin.com",
+        "nodalOfficer": "Smt. S. Aruna (State Operations Head)",
+        "supportedSchemes": [
+          "nbcfdc-micro-credit",
+          "nsfdc-mahila-samriddhi",
+          "pmmy-mudra-shishu"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NBCFDC",
+          "NSFDC"
+        ],
+        "lat": 17.4068,
+        "lng": 78.4905,
+        "statusVerified": true,
+        "statusNote": "Direct doorstep micro-loans for women joint-liability groups and small vendors.",
+        "onlinePortalUrl": "https://asmithamicrofin.com",
+        "categories": [
+          "Women",
+          "OBC",
+          "SC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 46,
+        "overdueBlocked": false
+      },
+      {
+        "id": "mfi-tg-muthoot-dilsukhnagar",
+        "name": "Muthoot Microfin Ltd. - East Hyderabad Microcredit Hub",
+        "nameHi": "\u092E\u0941\u0925\u0942\u091F \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093F\u0928 - \u0926\u093F\u0932\u0938\u0941\u0916\u0928\u0917\u0930 \u0936\u093E\u0916\u093E",
+        "typeName": "NBFC-MFI (Microfinance)",
+        "type": "NBFC-MFI",
+        "state": "Telangana",
+        "district": "Hyderabad",
+        "city": "Hyderabad",
+        "address": "Pillar No. 1530, Main Road, Dilsukhnagar, Hyderabad",
+        "pincode": "500060",
+        "contactPhone": "+91 40 2404 1288",
+        "email": "hyd.dilsukhnagar@muthootmicrofin.com",
+        "nodalOfficer": "Shri P. Rajesh (Branch Credit Manager)",
+        "supportedSchemes": [
+          "nbcfdc-micro-credit",
+          "pmmy-mudra-shishu",
+          "nsfdc-term-loan"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NBCFDC"
+        ],
+        "lat": 17.3688,
+        "lng": 78.5247,
+        "statusVerified": true,
+        "statusNote": "Quick collateral-free enterprise loans for women petty traders and tailors.",
+        "onlinePortalUrl": "https://muthootmicrofin.com",
+        "categories": [
+          "Women",
+          "SC",
+          "OBC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 48,
+        "overdueBlocked": false
+      },
+      {
+        "id": "mfi-tg-share-kukatpally",
+        "name": "Share Microfin Ltd. - Cyberabad West Nodal Branch",
+        "nameHi": "\u0936\u0947\u092F\u0930 \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093F\u0928 \u0932\u093F\u092E\u093F\u091F\u0947\u0921 - \u0915\u0941\u0915\u091F\u092A\u0932\u094D\u0932\u0940 \u0936\u093E\u0916\u093E",
+        "typeName": "NBFC-MFI (Microfinance)",
+        "type": "NBFC-MFI",
+        "state": "Telangana",
+        "district": "Medchal-Malkajgiri",
+        "city": "Hyderabad",
+        "address": "Plot 42, Beside Metro Station, KPHB Colony, Kukatpally, Hyderabad",
+        "pincode": "500072",
+        "contactPhone": "+91 40 2315 6701",
+        "email": "kphb@sharemicrofin.com",
+        "nodalOfficer": "Smt. K. Lalitha (Area Manager)",
+        "supportedSchemes": [
+          "nsfdc-mahila-samriddhi",
+          "pmmy-mudra-shishu"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NSFDC"
+        ],
+        "lat": 17.4934,
+        "lng": 78.3982,
+        "statusVerified": true,
+        "statusNote": "Serving marginalized self-employed women and peri-urban micro-entrepreneurs.",
+        "onlinePortalUrl": "https://sharemicrofin.com",
+        "categories": [
+          "Women",
+          "SC",
+          "ST",
+          "OBC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 43,
+        "overdueBlocked": false
+      },
+      {
+        "id": "mfi-tg-annapurna-karimnagar",
+        "name": "Annapurna Finance - North Telangana Inclusive Finance Branch",
+        "nameHi": "\u0905\u0928\u094D\u0928\u092A\u0942\u0930\u094D\u0923\u093E \u092B\u093E\u0907\u0928\u0947\u0902\u0938 - \u0915\u0930\u0940\u092E\u0928\u0917\u0930 \u0936\u093E\u0916\u093E",
+        "typeName": "NBFC-MFI (Microfinance)",
+        "type": "NBFC-MFI",
+        "state": "Telangana",
+        "district": "Karimnagar",
+        "city": "Karimnagar",
+        "address": "3-1-314, Near Collectorate Complex, Christian Colony, Karimnagar",
+        "pincode": "505001",
+        "contactPhone": "+91 878 223 9100",
+        "email": "karimnagar@annapurnafinance.in",
+        "nodalOfficer": "Shri D. Srinivas (Branch Head)",
+        "supportedSchemes": [
+          "nbcfdc-micro-credit",
+          "pmmy-mudra-shishu",
+          "nsfdc-term-loan"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "NBCFDC"
+        ],
+        "lat": 18.4386,
+        "lng": 79.1288,
+        "statusVerified": true,
+        "statusNote": "Silver filigree artisans, handloom weavers, and rural women dairy enterprise credit.",
+        "onlinePortalUrl": "https://annapurnafinance.in",
+        "categories": [
+          "Women",
+          "SC",
+          "ST",
+          "OBC"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 50,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-delhi-dsfdc-karkardooma",
+        "name": "Delhi SC/ST/OBC Financial Corp (DSFDC) - East Delhi Zonal Desk",
+        "nameHi": "\u0926\u093F\u0932\u094D\u0932\u0940 \u090F\u0938\u0938\u0940/\u090F\u0938\u091F\u0940/\u0913\u092C\u0940\u0938\u0940 \u0935\u093F\u0924\u094D\u0924 \u0928\u093F\u0917\u092E - \u092A\u0942\u0930\u094D\u0935\u0940 \u0926\u093F\u0932\u094D\u0932\u0940 \u0906\u0902\u091A\u0932\u093F\u0915 \u0921\u0947\u0938\u094D\u0915",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Delhi",
+        "district": "East",
+        "city": "Delhi",
+        "address": "Institutional Area, Vikas Marg Extension, Karkardooma, Delhi",
+        "pincode": "110092",
+        "contactPhone": "+91 11 2237 8109",
+        "email": "eastdesk-dsfdc@delhi.gov.in",
+        "nodalOfficer": "Shri O. P. Gautam (Assistant General Manager)",
+        "supportedSchemes": [
+          "nsfdc-term-loan",
+          "nsfdc-mahila-samriddhi",
+          "nskfdc-swachhta-udyami"
+        ],
+        "supportedAgencies": [
+          "NSFDC",
+          "NSKFDC",
+          "MoSJE"
+        ],
+        "lat": 28.6534,
+        "lng": 77.3012,
+        "statusVerified": true,
+        "statusNote": "Dedicated application receipt and appraisal desk for trans-Yamuna entrepreneurs.",
+        "onlinePortalUrl": "https://dsfdc.delhi.gov.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Minority",
+          "SafaiKaramchari"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 51,
+        "overdueBlocked": false
+      },
+      {
+        "id": "sca-delhi-dsfdc-saket",
+        "name": "Delhi SC/ST/OBC Financial Corp (DSFDC) - South Delhi Zonal Desk",
+        "nameHi": "\u0926\u093F\u0932\u094D\u0932\u0940 \u090F\u0938\u0938\u0940/\u090F\u0938\u091F\u0940/\u0913\u092C\u0940\u0938\u0940 \u0935\u093F\u0924\u094D\u0924 \u0928\u093F\u0917\u092E - \u0926\u0915\u094D\u0937\u093F\u0923 \u0926\u093F\u0932\u094D\u0932\u0940 \u0921\u0947\u0938\u094D\u0915",
+        "typeName": "State Channelizing Agency (SCA)",
+        "type": "SCA",
+        "state": "Delhi",
+        "district": "South",
+        "city": "New Delhi",
+        "address": "District Centre, Sector 6, Pushp Vihar / Saket, New Delhi",
+        "pincode": "110017",
+        "contactPhone": "+91 11 2956 3411",
+        "email": "southdesk-dsfdc@delhi.gov.in",
+        "nodalOfficer": "Smt. Sunita Rani (Deputy Manager)",
+        "supportedSchemes": [
+          "nhfdc-divyangjan-term",
+          "nbcfdc-general-term-loan",
+          "nsfdc-term-loan"
+        ],
+        "supportedAgencies": [
+          "NHFDC",
+          "NBCFDC",
+          "NSFDC",
+          "MoSJE"
+        ],
+        "lat": 28.5245,
+        "lng": 77.2189,
+        "statusVerified": true,
+        "statusNote": "Specialized service desk for Divyangjan and women applicants in South & South-East Delhi.",
+        "onlinePortalUrl": "https://dsfdc.delhi.gov.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "Divyangjan",
+          "Women"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 44,
+        "overdueBlocked": false
+      },
+      {
+        "id": "psb-delhi-pnb-narela",
+        "name": "Punjab National Bank (PNB) - Specialized MSME Branch, Narela Industrial Complex",
+        "nameHi": "\u092A\u0902\u091C\u093E\u092C \u0928\u0947\u0936\u0928\u0932 \u092C\u0948\u0902\u0915 - \u0928\u0930\u0947\u0932\u093E \u0914\u0926\u094D\u092F\u094B\u0917\u093F\u0915 \u0915\u094D\u0937\u0947\u0924\u094D\u0930 \u0936\u093E\u0916\u093E",
+        "typeName": "Public Sector Bank (PSB)",
+        "type": "PSB",
+        "state": "Delhi",
+        "district": "North",
+        "city": "Delhi",
+        "address": "DSIIDC Industrial Complex, Main Road, Narela, Delhi",
+        "pincode": "110040",
+        "contactPhone": "+91 11 2778 1902",
+        "email": "bo3481@pnb.co.in",
+        "nodalOfficer": "Shri Vivek Saxena (Senior Branch Manager)",
+        "supportedSchemes": [
+          "stand-up-india-scheme",
+          "pmmy-mudra-kishore-tarun",
+          "pm-vishwakarma"
+        ],
+        "supportedAgencies": [
+          "MoSJE",
+          "SIDBI",
+          "MoF"
+        ],
+        "lat": 28.8524,
+        "lng": 77.0912,
+        "statusVerified": true,
+        "statusNote": "Heavy priority MSME lending center for factory setup, machinery leasing, and rural outskirts.",
+        "onlinePortalUrl": "https://pnbindia.in",
+        "categories": [
+          "SC",
+          "ST",
+          "OBC",
+          "General"
+        ],
+        "status": "AVAILABLE",
+        "fundUtilization": 57,
+        "overdueBlocked": false
       }
     ];
     DEMO_PARTNERS = (saarthi_demo_data_default.partners || []).map((p) => ({

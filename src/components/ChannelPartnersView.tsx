@@ -251,6 +251,14 @@ export const ChannelPartnersView: React.FC<ChannelPartnersViewProps> = ({
     setSelectedState('Karnataka');
   };
 
+  // Set sample demonstration point (Hyderabad, Telangana)
+  const handleSetDemoLocationHyderabad = () => {
+    setLocationError('');
+    setUserLocation({ lat: 17.3850, lng: 78.4867 });
+    setUserLocationLabel('Demo Point: Hyderabad, Telangana (17.39, 78.49)');
+    setSelectedState('Telangana');
+  };
+
   const handleClearLocation = () => {
     setUserLocation(null);
     setUserLocationLabel('');
@@ -447,6 +455,14 @@ Generated on: ${new Date().toLocaleString('en-IN')}
               className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-purple-50 text-[#0A2540] hover:text-purple-700 font-bold border border-slate-200 hover:border-purple-300 transition-colors cursor-pointer"
             >
               <span>Demo: Bengaluru (12.97, 77.59)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSetDemoLocationHyderabad}
+              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-teal-50 text-[#0A2540] hover:text-teal-700 font-bold border border-slate-200 hover:border-teal-300 transition-colors cursor-pointer"
+            >
+              <span>Demo: Hyderabad (17.39, 78.49)</span>
             </button>
 
             {userLocation && (
