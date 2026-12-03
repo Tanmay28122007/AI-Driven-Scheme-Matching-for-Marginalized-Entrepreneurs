@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertOctagon, ShieldAlert, KeyRound, Unlock, RefreshCw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { verifyUserInDatabase } from '../lib/supabaseClient';
 import { getWebsiteLockdown, setWebsiteLockdown, formatDateTime, WebsiteLockdownState } from '../utils/sessionManager';
 
 interface EmergencyLockdownViewProps {
@@ -10,14 +11,16 @@ export const EmergencyLockdownView: React.FC<EmergencyLockdownViewProps> = ({ on
   const [lockdownState, setLockdownState] = useState<WebsiteLockdownState>(getWebsiteLockdown());
   const [showOverrideModal, setShowOverrideModal] = useState(false);
   const [overridePassword, setOverridePassword] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [overrideError, setOverrideError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     setOverrideError('');
 
-    if (overridePassword === '123@123') {
+    const result = await verifyUserInDatabase(adminEmail, overridePassword, 'Admin');
+    if (result.success) {
       setWebsiteLockdown(false);
       setSuccessMsg('Central lockdown lifted. Restoring normal portal operations...');
       setTimeout(() => {
@@ -132,13 +135,14 @@ export const EmergencyLockdownView: React.FC<EmergencyLockdownViewProps> = ({ on
                 </label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input type="email" required value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="Administrator email" className="w-full p-3 text-black" />
                   <input
                     type="password"
                     required
                     autoFocus
                     value={overridePassword}
                     onChange={(e) => setOverridePassword(e.target.value)}
-                    placeholder="Enter admin password (123@123)"
+                    placeholder="Administrator password"
                     className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm font-mono"
                   />
                 </div>

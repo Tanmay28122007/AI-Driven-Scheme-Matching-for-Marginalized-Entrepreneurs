@@ -1,0 +1,65 @@
+SECURITY AUDIT AND REMEDIATION — 2026-12-04
+Repository: Tanmay28122007/AI-Driven-Scheme-Matching-for-Marginalized-Entrepreneurs
+Baseline main: 229091b089393705cbb5fb0eb4ccafe6a5c1cb7e
+Branch: security/remove-exposed-credentials-20261204
+
+CONFIRMED EXPOSURE
+A hardcoded administrator password associated with an email identity was publicly committed. No credential values are included in this report. This is consistent with the reported Company Email Password category, but mailbox ownership, password reuse, validity, and the exact GitGuardian incident cannot be verified from source code.
+Baseline affected locations:
+- src/components/LoginView.tsx:41,76,81,147 (seed, bypass, error hint, recovery)
+- src/components/EmergencyLockdownView.tsx:20,141 (unlock and visible placeholder)
+- src/lib/supabaseClient.ts:426,759 (bypass and seed)
+- src/server/app.ts:845 (server bypass)
+- scripts/transferToSupabase.ts:179 (database seed)
+- supabase/schema.sql:84 (SQL seed)
+- api/index.js:126624,127848 (generated server bundle)
+Historical server.ts also contains the exposed value.
+Earliest reachable introduction: f6673a50337f283a844c11e73b4c6812f4e3111f, committed September 10, 2026. Commit dates do not prove push times. The December 3, 2026 22:40:24 UTC push attribution needs GitGuardian incident URL/commit details or GitHub push evidence.
+
+CHANGES
+- Removed administrator and demo login bypasses, one-click administrator access, password retrieval/display, and default account seeds.
+- Administrator login now requires server-only ADMIN_EMAIL and ADMIN_PASSWORD; blank or missing settings disable it. Invalid admin login cannot fall through to the old database credential. Timing-safe password digest comparison is used.
+- Login verification now requires the backend and fails closed rather than trusting localStorage or querying password columns from the browser.
+- Lockdown credential check uses server verification. Lockdown state itself still needs authoritative server enforcement.
+- Added empty environment examples; retained .env exclusions and added private key and generated API exclusions.
+- Removed tracked api/index.js; existing build:api/vercel-build scripts regenerate it for deployment. Verify deployment function discovery in a preview deployment.
+- Applied compatible lockfile security updates, with no forced major upgrade.
+
+DEPENDENCY RESULTS
+Before: 7 npm advisories (1 critical, 4 high, 2 moderate).
+- body-parser: high; fixed locked version 1.20.9
+- express: moderate; fixed locked version 4.22.3
+- proxy-addr: critical; fixed locked version 2.0.8
+- qs: moderate; fixed locked version 6.17.1
+- source-map-js: high; fixed locked version 1.3.0
+- vite: high; fixed locked version 6.4.6
+- ws: high; fixed locked version 8.23.1
+After: npm audit fix reported 0 vulnerabilities. This is the registry advisory result for the resolved tree, not proof of no possible vulnerabilities.
+
+SECRET SCAN COVERAGE
+Scanned all 72 commits reachable from fetched branches/tags (678 reachable Git objects) using custom redacted checks for the exposed literal and common Google API, GitHub, AWS, JWT, and private-key formats. Found the administrator literal in 49 historical blobs across 8 path names. No additional matches for those credential formats. Current high-entropy literal review found HTML/data URL material, not an additional confirmed credential. Only .env.example is tracked. No SMTP configuration or separate mailbox credential was confirmed.
+Gitleaks/TruffleHog are not installed; this is a bounded heuristic audit, not a GitGuardian rescan. Unreachable commits, PR-only refs, forks, deployment logs, artifacts, and external accounts were not scanned.
+
+VALIDATION
+- TypeScript check: passed.
+- Production build (client, API, server): passed.
+- Existing partner routing tests: all 18 passed.
+- Added tests/security-auth.ts: missing config denies admin; configured random password succeeds; wrong password fails; clearing password disables login; malformed email/role rejected; response does not reveal password. Passed.
+- Exposed literal absent from current source, generated API, and build output.
+- Whitespace diff check passed.
+- No live production database changes or deployment were performed.
+
+OUTSTANDING SECURITY BLOCKERS
+The application is not production-safe merely because the exposed literal is removed:
+- Applicant passwords remain plaintext in app_users and registration still mirrors them into browser storage. Migrate to a managed identity service or salted password hashing, remove browser password copies, and force password resets.
+- src/server/app.ts administrative routes inspect client-supplied x-admin-role/x-admin-email headers. These are forgeable; replace with verified server sessions and authorization for every privileged route. The login endpoint does not yet provide cryptographically authenticated sessions.
+- Browser session and lockdown state are client controlled. Enforce permissions and lockdown on the server.
+- Supabase schema files are not evidence of deployed policies. Review live RLS without exposing data; use the service role only on the backend.
+- Rotation, mailbox/session revocation, deployed database cleanup, cache invalidation, and GitGuardian incident resolution require the account owner/provider access.
+
+ROTATION — DO FIRST
+Treat the exposed password as compromised. Change it anywhere it was reused, including the mailbox if applicable; revoke active sessions/app passwords and review access/security logs. Remove or reset existing seeded database admin accounts; source changes do not remove existing rows. Set a new unique strong ADMIN_PASSWORD and ADMIN_EMAIL in server deployment settings, never VITE_ variables. Redeploy after review, invalidate old static assets, and clear stored browser credential records. Do not paste replacement values into GitHub, issues, PRs, or chat. Confirm the incident in GitGuardian after rotation.
+
+HISTORY REMEDIATION — SEPARATE APPROVAL REQUIRED
+No remote history was rewritten or force-pushed. The PR removes the exposure from the new tree; existing history still contains it. After rotation, decide whether history cleanup is required. If explicitly approved, use git-filter-repo in a disposable mirror, replace the exposed value across all affected paths/refs, review ref changes, coordinate collaborator fresh clones, and only then perform an approved force update. Forks/caches/PR references may require owner coordination and GitHub Support; rewriting cannot recall downloaded copies.
+Official guidance: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
