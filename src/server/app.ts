@@ -1,3 +1,4 @@
+import { timingSafeEqual, createHash } from 'node:crypto';
 import express from 'express';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
@@ -835,37 +836,23 @@ app.post('/api/auth/login', async (req, res) => {
   }
 
   const { email, password, role } = req.body || {};
-  if (!email || !password) {
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || !['Admin', 'Applicant'].includes(role)) {
     return res.status(400).json({ success: false, error: 'Email and password are required' });
   }
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Master Admin bypass
-  if (normalizedEmail === 'tanmay123@gmail.com' && (password === '123@123' || password?.trim() === '123@123')) {
-    resetRateLimit(ip);
-    return res.json({
-      success: true,
-      user: {
-        email: 'tanmay123@gmail.com',
-        name: 'Tanmay (Super Administrator)',
-        role: 'Admin'
-      }
-    });
-  }
-
-  // Demo Applicant instant bypass
-  if (normalizedEmail === 'applicant@demo.in' && (password === 'demo@123' || password?.trim() === 'demo@123' || password === 'demo123')) {
-    resetRateLimit(ip);
-    return res.json({
-      success: true,
-      sessionId: `sess_applicant_${Date.now()}_demo`,
-      user: {
-        email: 'applicant@demo.in',
-        name: 'Ramesh Kumar (Demo)',
-        role: 'Applicant'
-      }
-    });
+  // Optional administrator login is server-only and disabled unless fully configured.
+  if (role === 'Admin') {
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const digest = (value: string) => createHash('sha256').update(value).digest();
+    if (adminEmail && adminPassword && normalizedEmail === adminEmail &&
+        timingSafeEqual(digest(password), digest(adminPassword))) {
+      resetRateLimit(ip);
+      return res.json({ success: true, user: { email: adminEmail, name: 'Administrator', role: 'Admin' } });
+    }
+    return res.status(401).json({ success: false, error: 'Invalid administrator credentials.' });
   }
 
   const supabase = getSupabaseServerClient();
@@ -922,19 +909,6 @@ app.post('/api/auth/login', async (req, res) => {
     } catch (err: any) {
       console.warn('Backend login query note:', err.message);
     }
-  }
-
-  // Fallback demo user
-  if (normalizedEmail === 'applicant@demo.in' && password === 'demo@123') {
-    resetRateLimit(ip);
-    return res.json({
-      success: true,
-      user: {
-        email: 'applicant@demo.in',
-        name: 'Ramesh Kumar',
-        role: 'Applicant'
-      }
-    });
   }
 
   res.status(401).json({ success: false, error: 'Invalid email or password' });
