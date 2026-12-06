@@ -170,39 +170,8 @@ export async function transferDatasetToSupabase() {
     }
     results.emergencyContacts = EMERGENCY_CONTACTS.length;
 
-    // 4. Ensure Master Admin & Default Applicant in app_users
-    console.log(`\n⏳ [4/7] Securing Accounts in 'app_users'...`);
-    const usersToSync = [
-      {
-        email: 'tanmay123@gmail.com',
-        name: 'Tanmay (Super Administrator)',
-        password: '123@123',
-        role: 'Admin',
-        is_permanent: true,
-        is_terminated: false,
-        updated_at: new Date().toISOString()
-      },
-      {
-        email: 'applicant@demo.in',
-        name: 'Ramesh Kumar (SC Entrepreneur)',
-        password: 'demo@123',
-        role: 'Applicant',
-        is_permanent: false,
-        is_terminated: false,
-        updated_at: new Date().toISOString()
-      }
-    ];
-
-    const { error: userError } = await supabase
-      .from('app_users')
-      .upsert(usersToSync, { onConflict: 'email' });
-
-    if (userError) {
-      console.warn(`Note on app_users seed: ${userError.message}`);
-    } else {
-      console.log(`✅ App users (${usersToSync.length}) synchronized with Supabase.`);
-    }
-    results.users = usersToSync.length;
+    // Credentials must not be seeded by data transfer.
+    results.users = 0;
 
     // 5. Transfer Applicant Profiles to applicant_profiles
     console.log(`\n⏳ [5/7] Transferring Beneficiary Profiles to 'applicant_profiles'...`);

@@ -422,33 +422,6 @@ export async function verifyUserInDatabase(
 ): Promise<{ success: boolean; isTerminated?: boolean; terminatedReason?: string; error?: string }> {
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Master Admin instant bypass (no network round-trip)
-  if (normalizedEmail === 'tanmay123@gmail.com' && (password === '123@123' || password.trim() === '123@123')) {
-    return { success: true };
-  }
-
-  // Demo Applicant instant bypass (no network round-trip)
-  if (normalizedEmail === 'applicant@demo.in' && (password === 'demo@123' || password.trim() === 'demo@123' || password === 'demo123')) {
-    return { success: true };
-  }
-
-  // Fast-path: Offline / localStorage check
-  const storageKey = `users_${role}`;
-  try {
-    const users = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    const match = users.find(
-      (u: any) => u.email?.trim().toLowerCase() === normalizedEmail && (u.password === password || u.password?.trim() === password.trim())
-    );
-    if (match) {
-      if (match.isTerminated) {
-        return { success: false, isTerminated: true, terminatedReason: match.terminatedReason };
-      }
-      return { success: true };
-    }
-  } catch (e) {
-    // ignore
-  }
-
   // Secure server-side login with a strict 3-second timeout
   try {
     const controller = new AbortController();
@@ -457,7 +430,7 @@ export async function verifyUserInDatabase(
     const apiRes = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: normalizedEmail, password: password.trim(), role }),
+      body: JSON.stringify({ email: normalizedEmail, password, role }),
       signal: controller.signal
     });
     clearTimeout(timeoutId);
@@ -481,37 +454,7 @@ export async function verifyUserInDatabase(
     }
   }
 
-  // Client-side Supabase check with strict 2-second timeout (never hang)
-  const supabase = getSupabaseClient();
-  if (supabase) {
-    try {
-      const queryPromise = supabase
-        .from('app_users')
-        .select('email, password, role, is_terminated, terminated_reason')
-        .eq('email', normalizedEmail)
-        .eq('role', role)
-        .maybeSingle();
-
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Supabase client timed out')), 2000)
-      );
-
-      const res: any = await Promise.race([queryPromise, timeoutPromise]);
-      if (res && !res.error && res.data) {
-        if (res.data.is_terminated) {
-          return { success: false, isTerminated: true, terminatedReason: res.data.terminated_reason || 'Terminated by Administration' };
-        }
-        if (res.data.password === password || res.data.password === password.trim()) {
-          return { success: true };
-        }
-        return { success: false, error: 'Invalid email or password' };
-      }
-    } catch {
-      // Supabase unavailable or timed out
-    }
-  }
-
-  return { success: false, error: 'Invalid email or password' };
+  return { success: false, error: 'Unable to verify login. Please try again when the server is available.' };
 }
 
 /**
@@ -751,28 +694,7 @@ export async function transferDatasetToSupabase(): Promise<{
     await supabase.from('schemes').upsert(formattedSchemes, { onConflict: 'id' });
     await supabase.from('channel_partners').upsert(formattedPartners, { onConflict: 'id' });
 
-    // Sync Master Admin & registered users
-    const usersToSync = [
-      {
-        email: 'tanmay123@gmail.com',
-        name: 'Tanmay (Super Administrator)',
-        password: '123@123',
-        role: 'Admin',
-        is_permanent: true,
-        is_terminated: false,
-        updated_at: new Date().toISOString()
-      },
-      {
-        email: 'applicant@demo.in',
-        name: 'Ramesh Kumar (SC Entrepreneur)',
-        password: 'demo@123',
-        role: 'Applicant',
-        is_permanent: false,
-        is_terminated: false,
-        updated_at: new Date().toISOString()
-      }
-    ];
-    await supabase.from('app_users').upsert(usersToSync, { onConflict: 'email' });
+    // Account credentials are provisioned only on the server.
 
     // Sync system settings
     await supabase.from('system_settings').upsert({
@@ -785,7 +707,7 @@ export async function transferDatasetToSupabase(): Promise<{
       success: true,
       schemesCount: formattedSchemes.length,
       partnersCount: formattedPartners.length,
-      usersCount: usersToSync.length,
+      usersCount: 0,
       sessionsCount: 1
     };
   } catch (err: any) {

@@ -79,13 +79,7 @@ CREATE TABLE IF NOT EXISTS app_users (
 CREATE INDEX IF NOT EXISTS idx_app_users_email ON app_users(email);
 CREATE INDEX IF NOT EXISTS idx_app_users_role ON app_users(role);
 
--- Seed Master Administrator Tanmay
-INSERT INTO app_users (email, name, password, role, is_permanent, is_terminated)
-VALUES ('tanmay123@gmail.com', 'Tanmay (Super Administrator)', '123@123', 'Admin', TRUE, FALSE)
-ON CONFLICT (email) DO UPDATE SET 
-  is_permanent = TRUE,
-  is_terminated = FALSE,
-  role = 'Admin';
+-- Administrator credentials are configured only in server environment variables.
 
 -- 4. APPLICANT PROFILES TABLE (Submitted onboarding forms & matching assessments)
 CREATE TABLE IF NOT EXISTS applicant_profiles (

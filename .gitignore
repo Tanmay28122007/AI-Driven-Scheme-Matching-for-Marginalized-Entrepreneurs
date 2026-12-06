@@ -7,3 +7,8 @@ coverage/
 .env*
 !.env.example
 .vercel/
+
+# Local credentials and generated server bundle
+*.pem
+*.key
+api/index.js
